@@ -271,6 +271,7 @@
       (mtp ? '<p class="kw-note">Tu Kindle es de 2021 en adelante: se conecta por MTP. ' + (os === "mac" ? "En Mac no aparece en Finder; usa OpenMTP para ver sus archivos." : "En la compu no aparece como memoria USB, sino como dispositivo; igual puedes arrastrar archivos.") + "</p>" : "") +
       "</div>" +
       steps.map(function (s, i) { return '<section class="kw-step"><h4><span>' + (i + 1) + "</span>" + s[0] + "</h4>" + s[1] + "</section>"; }).join("") +
+      '<div class="cta-follow mini"><p class="kw-kicker">Cuando termines</p><h3>Mándame foto de tu Kindle</h3><p>Sígueme en Threads: ahí contesto dudas de la guía y subo la siguiente.</p><a class="pill dark" href="https://www.threads.com/@lavidadeuncreativo" target="_blank" rel="noopener">Seguir a @lavidadeuncreativo ↗</a></div>' +
       '<p class="kw-src">Datos de compatibilidad: ' + a(KM, "KindleModding") + " (CC BY-NC 4.0), copia del 20 de noviembre de 2026. Confírmalo siempre en su " + a(KM + "/jailbreak-wizard.html", "asistente oficial") + ".</p>";
     addCopy(out);
     out.focus();
