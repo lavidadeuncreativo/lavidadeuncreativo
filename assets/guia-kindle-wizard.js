@@ -148,7 +148,6 @@
       s += "<p>Abre la terminal, pega esto y dale Enter:</p>" + code("curl -fsSL " + FILLER_SH + " | bash");
       s += "<p>Contesta <code>1</code> (llenar), <code>2</code> (dejar 50 MB) y <code>y</code> (confirmar).</p>";
     }
-    s += "<p>Al final, en Información del dispositivo deben quedar entre 50 y 90 MB libres.</p>";
     return s;
   }
 
@@ -160,8 +159,8 @@
       case "SpiderCat":
         L = ["Descarga " + a(KM + "/spidercat/spidercat.azw3", "spidercat.azw3") + " (es un archivo que parece libro) y arrástralo a la carpeta <code>documents</code> del Kindle. (O desde el navegador del Kindle entra a <code>kindlemodding.org/spidercat</code> y descárgalo ahí.)",
              "Expulsa el Kindle, quita el modo avión y conéctate a WiFi.",
-             "Abre el libro SpiderCat. Primero se queda en blanco unos segundos y luego empieza a bajar texto. Si sale \"application error\", ignóralo.",
-             "No toques nada hasta que diga \"Restarting Kindle\" y se reinicie solo."];
+             "Revisa en Ajustes &gt; WiFi y redes que diga <strong>Conectado</strong>. Luego abre el libro SpiderCat desde tu biblioteca. Si sale \"application error\", ignóralo.",
+             "No cierres el libro. Toca el centro de la pantalla cada 30 segundos para que no se duerma, hasta que diga \"Restarting Kindle\" y se reinicie solo."];
         break;
       case "Véra":
         L = ["Quita el modo avión y conéctate a WiFi.",
@@ -244,6 +243,10 @@
     return s;
   }
 
+  function block(cls, title, inner) { return '<div class="kw-box ' + cls + '"><p class="kw-box-t">' + title + "</p>" + inner + "</div>"; }
+  function checks(items) { return '<ul class="check">' + items.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; }
+  function fails(pairs) { return '<ul class="kw-fail">' + pairs.map(function (p) { return "<li><strong>" + p[0] + "</strong> " + p[1] + "</li>"; }).join("") + "</ul>"; }
+
   function render(os, model, fw, blacklisted, ads) {
     var out = $("#kw-out"), mtp = MTP.indexOf(model.n) !== -1;
     var jbs = findJbs(model.n, fw, blacklisted, ads);
@@ -256,34 +259,120 @@
     }
     var jb = jbs[0], others = jbs.slice(1).map(function (x) { return x.name; });
     var guide = KM + "/" + String(jb.url).replace(/^\/+/, "");
-    var steps = [];
-    steps.push(["Antes de empezar", "<ul class=\"check\"><li>Pon el Kindle en <strong>modo avión</strong> ya.</li><li>Batería arriba del 50% y un cable USB que pase datos.</li><li>" + openKindle(os, mtp) + "</li><li>Respaldo: copia la carpeta <code>documents</code> del Kindle a tu compu.</li><li>Cada vez que vayas a desconectarlo, usa <strong>Expulsar</strong> antes de quitar el cable (" + (os === "mac" ? "el ícono ⏏ junto a Kindle" : os === "win" ? "clic derecho en Kindle &gt; Expulsar" : "botón de expulsar en tu gestor de archivos") + ").</li></ul>"]);
-    if (jb.name === "SpringBreak") steps.push(["Bloquear actualizaciones", "<p>Con SpringBreak <strong>no</strong> llenes la memoria tú: el programa lo hace solo y si ya está llena puede fallar.</p>"]);
-    else steps.push(["Bloquear actualizaciones llenando la memoria", fillerStep(os, mtp)]);
-    steps.push(["El jailbreak con " + esc(jb.name), "<ol>" + jbSteps(jb.name, os, mtp).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol><p>Guía oficial con imágenes: " + a(guide, jb.name + " en kindlemodding.org") + ". Si algo no coincide, manda la oficial.</p>"]);
-    steps.push(["Limpieza", jb.name === "SpringBreak" ? "<p>Ya lo hiciste al correr SpringBreak por segunda vez. Si quedó algún archivo <code>update...bin</code> en la raíz del Kindle, bórralo.</p>"
-      : "<p>Conecta el Kindle y borra la carpeta <code>fill_disk</code> (o los archivos de relleno) y cualquier archivo <code>update...bin</code> de la raíz. " + trash(os) + "</p><p>Si ves <code>libkh</code> o <code>privesc_marker.txt</code>, déjalos: son del jailbreak.</p>"]);
-    steps.push(["Instalar KOReader", "<ol><li>Con WiFi, en la barra de búsqueda del inicio del Kindle escribe <code>;kpm update</code> y Enter.</li><li>Luego <code>;kpm install koreader</code> y Enter.</li><li>Abre el nuevo \"libro\" KOReader. Para ponerlo en español: toca arriba &gt; engrane &gt; Language &gt; Español.</li></ol>"]);
-    steps.push(["Inicio con rachas y metas (SimpleUI)", "<ol><li>Cierra KOReader (arriba &gt; ☰ &gt; Salir).</li><li>Descarga " + a("https://github.com/doctorhetfield-cmd/simpleui.koplugin/releases/latest", "simpleui.koplugin.zip") + " (en Assets) y " + unzip(os) + ".</li><li>Conecta el Kindle y copia la carpeta <code>simpleui.koplugin</code> dentro de <code>koreader/plugins</code>. Adentro debe estar <code>main.lua</code> directo, sin otra carpeta en medio.</li><li>Abre KOReader, elige un diseño y en Ajustes (abajo) activa Leyendo actualmente, Objetivos y Racha. Pon la meta en minutos, no en horas.</li></ol>"]);
-    steps.push(["Biblioteca ordenada", libraryStep(os, mtp)]);
-    steps.push(["Lo opcional", "<p>Tu propio protector de pantalla: " + '<a href="#paso-7">paso 7</a>' + ". IA dentro del libro con Gemini gratis: " + '<a href="#paso-8">paso 8</a>' + ". Los plugins se instalan igual que SimpleUI: copiando su carpeta a <code>koreader/plugins</code>.</p>"]);
+    var term = os === "mac" ? "Terminal" : os === "win" ? "PowerShell" : "la terminal";
+    var closeTerm = os === "mac" ? "Cierra Terminal: con la ventana al frente presiona Cmd + Q." : os === "win" ? "Cierra PowerShell con la X de la ventana." : "Cierra la terminal.";
+    var eject = os === "mac" ? (mtp ? "Cierra OpenMTP y quita el cable." : "Expulsa el Kindle: en Finder, ícono ⏏ junto a \"Kindle\". Luego quita el cable.")
+      : os === "win" ? "Expulsa el Kindle: en el Explorador, clic derecho en Kindle &gt; Expulsar. Luego quita el cable."
+      : "Expulsa el Kindle desde tu gestor de archivos y quita el cable.";
+    var wifiOn = "WiFi <strong>conectado</strong>: arriba en el Kindle debe verse el ícono de WiFi, no el avión. Revísalo en Ajustes &gt; WiFi y redes: debe decir Conectado.";
+    var cableMethods = ["Shadow", "SpringBreak"];
+    var noFiller = jb.name === "SpringBreak";
+    var S = [];
+
+    S.push({t: "Antes de empezar",
+      body: checks(["Pon el Kindle en <strong>modo avión</strong> ya: desliza desde arriba de la pantalla (o toca arriba) y toca el ícono del avión.",
+        "Batería arriba del 50%.", "Usa el cable con el que lo cargas, que pase datos.", openKindle(os, mtp),
+        "Respaldo: arrastra la carpeta <code>documents</code> del Kindle a tu escritorio."]),
+      see: "Al conectarlo, la pantalla del Kindle puede parpadear mucho y cambiar a un modo de \"conectado a la computadora\". Es normal.",
+      fail: [["¿No aparece en tu compu?", "Ese cable quizá solo carga. Prueba otro cable u otro puerto USB."],
+        ["¿Mac y no sale en Finder?", "Si tu Kindle es de 2021 en adelante, es normal: usa OpenMTP."]],
+      after: ["Déjalo conectado para el siguiente paso."]});
+
+    if (noFiller) {
+      S.push({t: "Bloquear actualizaciones", body: "<p>Con SpringBreak <strong>no</strong> llenes la memoria tú: el programa lo hace solo, y si ya está llena puede fallar. Sáltate este paso.</p>", after: []});
+    } else {
+      S.push({t: "Bloquear actualizaciones llenando la memoria",
+        before: ["El Kindle conectado y visible en tu compu.", "Modo avión todavía activado."],
+        body: fillerStep(os, mtp),
+        see: "Una barra que avanza hasta 100% y luego <strong>\"Disk fill complete!\"</strong>. Puede tardar de 5 a 30 minutos: entre más memoria tenga tu Kindle, más tarda. No es que esté trabado.",
+        fail: [["¿Dice \"No such file or directory\" o \"Failed to find disk\"?", "El Kindle no estaba conectado. Conéctalo, espera a que aparezca en tu compu y vuelve a pegar el comando."],
+          ["¿La última línea se quedó escrita y no pasa nada?", "Presiona Enter otra vez."],
+          os === "mac" ? ["¿Dice \"Operation not permitted\"?", "Ve a Ajustes del Sistema &gt; Privacidad y seguridad &gt; Acceso total al disco y activa Terminal. Vuelve a intentar."]
+            : ["¿PowerShell no deja correr el comando?", "Ábrelo otra vez como administrador: clic derecho en PowerShell &gt; Ejecutar como administrador."],
+          ["¿La barra va muy lenta?", "Mientras avance, aunque sea poco, déjala terminar."]],
+        after: [closeTerm, eject, "En el Kindle revisa Ajustes &gt; Opciones del dispositivo &gt; Información del dispositivo: deben quedar entre 50 y 90 MB libres."]});
+    }
+
+    var needsCable = cableMethods.indexOf(jb.name) !== -1;
+    var jbSee = jb.name === "SpiderCat"
+      ? "Primero la pantalla se queda en blanco unos segundos. Luego empiezan a bajar letras. Después dice <strong>\"Running system patch script\"</strong> y se queda así un rato (es normal). Al final dice \"Restarting Kindle\" y <strong>se reinicia solo</strong>."
+      : "Corre texto en la pantalla del Kindle y al final <strong>se reinicia solo</strong>.";
+    var jbFail = jb.name === "SpiderCat"
+      ? [["¿Se quedó en \"jailbreak in progress\" y no salen letras?", "No tiene internet. Sal del libro, conéctate a WiFi y vuelve a abrir SpiderCat."],
+         ["¿Se durmió a la mitad y quedó la pantalla congelada?", "Mantén presionado el botón de encendido unos 40 segundos para reiniciarlo y vuelve a abrir SpiderCat. Esta vez toca el centro de la pantalla cada 30 segundos para que no se duerma."],
+         ["¿Sale \"application error\"?", "Ignóralo y espera."],
+         ["¿Sale \"abort:no-firm\"?", "Tu versión no es compatible con este método. Revisa en " + a(KM + "/jailbreak-wizard.html", "el asistente oficial") + "."]]
+      : [["¿Se durmió a la mitad?", "Reinicio forzado (botón de encendido 40 segundos) y repite este paso. Toca la pantalla de vez en cuando para que no se duerma."],
+         ["¿No pasa nada?", needsCable ? "Revisa que el cable esté conectado y que la compu vea el Kindle." : "Revisa que el WiFi esté conectado."],
+         ["¿Algo distinto a lo que dice aquí?", "Sigue " + a(guide, "la guía oficial con imágenes") + "."]];
+    S.push({t: "El jailbreak con " + esc(jb.name),
+      before: needsCable ? ["Kindle conectado a la compu con el cable.", "Batería arriba del 50%."] : ["Batería arriba del 50%.", "Ten a la mano el nombre y la contraseña de tu WiFi: lo vas a necesitar.", "Antes de arrancar el jailbreak, el WiFi tiene que decir <strong>Conectado</strong> y el cable tiene que estar <strong>desconectado</strong>. Los pasos te dicen cuándo."],
+      body: "<ol>" + jbSteps(jb.name, os, mtp).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>",
+      see: jbSee + '<p style="margin-top:8px"><strong>Señal de que funcionó:</strong> después del reinicio aparece <strong>JAILBROKEN</strong> en tu biblioteca, o al conectar el Kindle a la compu ves la carpeta <code>libkh</code> y el archivo <code>privesc_marker.txt</code>.</p>',
+      fail: jbFail,
+      after: ["El libro o archivo del método seguirá en tu biblioteca: es normal, se borra en el siguiente paso.", "Guía oficial con imágenes: " + a(guide, jb.name + " en kindlemodding.org") + "."]});
+
+    S.push({t: "Limpieza",
+      before: ["Ya confirmaste que funcionó (JAILBROKEN o <code>libkh</code>).", "Conecta el Kindle a la compu."],
+      body: jb.name === "SpringBreak" ? "<p>Ya lo hiciste al correr SpringBreak por segunda vez. Si quedó algún archivo <code>update...bin</code> en la carpeta principal del Kindle, bórralo.</p>"
+        : "<p>Abre el Kindle en tu compu y borra estas cosas si las ves:</p>" + checks(["La carpeta <code>fill_disk</code> (el relleno).", "El archivo <code>Filler.sh</code>.", "Dentro de <code>documents</code>: el libro del método (por ejemplo <code>spidercat.azw3</code>).", "Cualquier archivo que empiece con <code>update</code> y termine en <code>.bin</code>."]) + "<p>" + trash(os) + "</p><p><strong>No borres</strong> <code>libkh</code> ni <code>privesc_marker.txt</code>: son del jailbreak.</p>",
+      see: "Al vaciar la papelera, el Kindle recupera su espacio. Lo puedes revisar en Información del dispositivo.",
+      fail: [["¿No se liberó el espacio?", "Te faltó vaciar la papelera de tu compu con el Kindle conectado."]],
+      after: [eject, "El siguiente paso se hace desde el Kindle, sin la compu."]});
+
+    S.push({t: "Instalar KOReader",
+      before: [wifiOn, "Cable desconectado."],
+      body: "<ol><li>En la pantalla de inicio del Kindle, toca la barra de búsqueda de arriba (donde buscas libros).</li><li>Escribe exactamente <code>;kpm update</code> (con el punto y coma al inicio, sin espacio) y presiona Enter en el teclado de la pantalla.</li><li>Cuando regrese al inicio, escribe <code>;kpm install koreader</code> y Enter.</li></ol>",
+      see: "Después de cada Enter, la pantalla puede mostrar texto un momento y regresar al inicio. Tras el segundo, en tu biblioteca aparece un \"libro\" llamado <strong>KOReader</strong> (a veces tarda unos segundos o sale más abajo en la lista).",
+      fail: [["¿Se puso a buscar en la tienda?", "Revisa que empiece con punto y coma y que no tenga espacios antes."],
+        ["¿No aparece KOReader?", "Espera un minuto y repite <code>;kpm install koreader</code>."],
+        ["¿Nada de esto funciona?", "El jailbreak no quedó completo: vuelve al paso del jailbreak."]],
+      after: ["Abre KOReader. La primera vez sale su manual (Quickstart Guide): toca la franja de arriba de la pantalla y luego el ícono de carpeta para salir.", "Ponlo en español: toca arriba &gt; engrane &gt; Language &gt; Español, y acepta reiniciar.", "Para volver al Kindle normal (tus libros de Amazon): toca arriba &gt; ☰ &gt; Salir."]});
+
+    S.push({t: "Inicio con rachas y metas (SimpleUI)",
+      before: ["<strong>KOReader cerrado</strong>: toca arriba &gt; ☰ &gt; Salir. Si queda abierto, puede borrar lo que copies.", "Kindle conectado a la compu."],
+      body: "<ol><li>Descarga " + a("https://github.com/doctorhetfield-cmd/simpleui.koplugin/releases/latest", "simpleui.koplugin.zip") + " (está en la sección Assets) y " + unzip(os) + ".</li><li>Abre el Kindle en tu compu y entra a <code>koreader</code> &gt; <code>plugins</code>.</li><li>Arrastra ahí la carpeta <code>simpleui.koplugin</code>.</li></ol>",
+      see: "Al abrir KOReader sale una pantalla de bienvenida de SimpleUI para elegir un diseño.",
+      fail: [["¿No sale nada nuevo?", "Entra a <code>koreader/plugins/simpleui.koplugin</code>: adentro debe estar <code>main.lua</code> directo. Si ves otra carpeta en medio, saca su contenido."],
+        ["¿Sigue sin salir?", "Cierra KOReader (☰ &gt; Salir) y ábrelo otra vez."]],
+      after: [eject, "Abre KOReader, elige un diseño y en Ajustes (barra de abajo) activa Leyendo actualmente, Objetivos y Racha.", "Pon la meta diaria en minutos: que diga \"m\", no \"h\"."]});
+
+    S.push({t: "Biblioteca ordenada",
+      before: ["KOReader cerrado (☰ &gt; Salir).", "Kindle conectado a la compu."],
+      body: libraryStep(os, mtp),
+      see: "En KOReader &gt; Biblioteca solo ves tus PDF y EPUB, ordenados.",
+      fail: [["¿Dice \"No hay elementos\"?", "Tus libros comprados en Amazon no salen en KOReader (traen candado DRM). Esos se leen en el Kindle normal."],
+        ["¿Abriste el diccionario de Amazon y se congeló?", "Reinicio forzado (botón de encendido 40 segundos). No se pierde nada; no lo vuelvas a abrir en KOReader."]],
+      after: [eject]});
+
+    S.push({t: "Lo opcional", body: "<p>Tu propio protector de pantalla: <a href=\"#paso-7\">paso 7</a>. IA dentro del libro con Gemini gratis: <a href=\"#paso-8\">paso 8</a>. Los plugins se instalan igual que SimpleUI: copiando su carpeta a <code>koreader/plugins</code> con KOReader cerrado.</p>", after: []});
 
     var howto = os === "mac" ? "Para abrir Terminal: presiona Cmd + Espacio, escribe Terminal y presiona Enter. Para pegar: Cmd + V."
       : os === "win" ? "Para abrir PowerShell: presiona la tecla Windows, escribe PowerShell y presiona Enter. Para pegar: Ctrl + V (o clic derecho)."
       : "Para abrir la terminal: Ctrl + Alt + T en la mayoría de los Linux. Para pegar: Ctrl + Shift + V.";
-    steps.forEach(function (st) { if (st[1].indexOf("<pre") !== -1) st[1] = '<p class="kw-howto">' + howto + "</p>" + st[1]; });
     var help = '<div class="calm" style="margin-top:24px"><h3>¿Te atoraste?</h3><ul><li>Lee el paso otra vez, despacio. La mayoría de los errores son por saltarse algo.</li>' +
       '<li>Revisa <a href="#errores">lo que me salió mal a mí</a>: seguro está ahí.</li>' +
       "<li>Si el Kindle se congela: mantén presionado el botón de encendido unos 40 segundos. No se pierde nada.</li>" +
       "<li>Pregúntame en Threads con una foto de la pantalla.</li></ul></div>";
+
+    var html = S.map(function (s, i) {
+      var body = s.body.indexOf("<pre") !== -1 ? '<p class="kw-howto">' + howto + "</p>" + s.body : s.body;
+      return '<section class="kw-step"><h4><span>' + (i + 1) + "</span>" + s.t + "</h4>" +
+        (s.before && s.before.length ? block("pre-b", "Antes de seguir", checks(s.before)) : "") +
+        body +
+        (s.see ? block("see", "Lo que vas a ver", "<p>" + s.see + "</p>") : "") +
+        (s.fail && s.fail.length ? block("fail", "Si algo no pasa así", fails(s.fail)) : "") +
+        (s.after && s.after.length ? block("after", "Al terminar", "<ol>" + s.after.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol>") : "") +
+        '<button type="button" class="pill kw-done">Ya lo hice ✓</button></section>';
+    }).join("");
+
     out.innerHTML = '<div class="kw-card"><p class="kw-kicker">Tu guía personalizada</p>' +
       "<h3>" + esc(model.name) + " · " + esc(fw) + " · " + osName + "</h3>" +
       "<p>Tu método: <strong>" + esc(jb.name) + "</strong>." + (others.length ? " Alternativas si algo falla: " + others.map(esc).join(", ") + "." : " Es el único disponible para tu combinación, así que sigue los pasos con calma.") + "</p>" +
       (mtp ? '<p class="kw-note">Tu Kindle es de 2021 en adelante: se conecta por MTP. ' + (os === "mac" ? "En Mac no aparece en Finder; usa OpenMTP para ver sus archivos." : "En la compu no aparece como memoria USB, sino como dispositivo; igual puedes arrastrar archivos.") + "</p>" : "") +
-      "</div>" +
-      steps.map(function (s, i) { return '<section class="kw-step"><h4><span>' + (i + 1) + "</span>" + s[0] + "</h4>" + s[1] + '<button type="button" class="pill kw-done">Ya lo hice ✓</button></section>'; }).join("") +
-      help +
-      '<div class="cta-follow mini"><p class="kw-kicker">Cuando termines</p><h3>Mándame foto de tu Kindle</h3><p>Sígueme en Threads: ahí contesto dudas de la guía y subo la siguiente.</p><a class="pill dark" href="https://www.threads.com/@lavidadeuncreativo" target="_blank" rel="noopener">Seguir a @lavidadeuncreativo ↗</a></div>' +
+      "<p>Ve un paso a la vez. Cuando termines uno, toca <strong>Ya lo hice ✓</strong> y te llevo al siguiente.</p></div>" +
+      html + help +
+      "<div class=\"cta-follow mini\"><p class=\"kw-kicker\">Cuando termines</p><h3>Mándame foto de tu Kindle</h3><p>Sígueme en Threads: ahí contesto dudas de la guía y subo la siguiente.</p><a class=\"pill dark\" href=\"https://www.threads.com/@lavidadeuncreativo\" target=\"_blank\" rel=\"noopener\">Seguir a @lavidadeuncreativo ↗</a></div>" +
       '<p class="kw-src">Datos de compatibilidad: ' + a(KM, "KindleModding") + " (CC BY-NC 4.0), copia del 20 de noviembre de 2026. Confírmalo siempre en su " + a(KM + "/jailbreak-wizard.html", "asistente oficial") + ".</p>";
     addCopy(out);
     Array.prototype.forEach.call(out.querySelectorAll(".kw-done"), function (btn) {

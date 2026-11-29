@@ -73,6 +73,19 @@ details.full{border:1.5px solid var(--ink);border-radius:22px;background:#fff;pa
 details.full>summary{cursor:pointer;font-weight:700;font-size:18px;line-height:1.35}
 details.full[open]>summary{margin-bottom:14px}
 details.full>*+*{margin-top:1.1em}
+.kw-box{border-radius:14px;padding:10px 14px;margin-top:12px;font-size:15.5px;line-height:1.5}
+.kw-box-t{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.kw-box.pre-b{background:#fff6a8;border:1.5px solid var(--ink)}
+.kw-box.see{background:#e8f4ec}
+.kw-box.see .kw-box-t{color:#1f7a4d}
+.kw-box.fail{background:#ffeceb}
+.kw-box.fail .kw-box-t{color:#b3261e}
+.kw-box.after{background:#eef0ff}
+.kw-box.after .kw-box-t{color:#3d3aa8}
+.kw-box ul,.kw-box ol{margin-top:0}
+.kw-box li+li{margin-top:.4em}
+.kw-fail{list-style:none;padding-left:0}
+.kw-box .check li::before{top:.28em}
 .kw-done{margin-top:12px;font-size:14px;padding:7px 14px;cursor:pointer;background:#fff}
 .kw-step.done{opacity:.55}
 .kw-step.done h4 span{background:#1f7a4d}
@@ -208,7 +221,9 @@ chmod +x Filler.sh
 <li>Si sale "application error", ignóralo. No toques nada.</li>
 <li>Cuando diga "Restarting Kindle", se reinicia solo. Listo.</li>
 </ol>
-<p>La primera vez no pasó nada: el WiFi no estaba bien conectado. Lo revisé, lo abrí otra vez y arrancó.</p>
+<p class="callout"><strong>Antes de abrir SpiderCat:</strong> confirma que el WiFi diga Conectado (Ajustes &gt; WiFi y redes) y que el cable esté desconectado. Mientras corre, toca el centro de la pantalla cada 30 segundos para que no se duerma.</p>
+<p><strong>Lo que vas a ver:</strong> pantalla en blanco, luego letras bajando, luego "Running system patch script" un rato, y al final "Restarting Kindle". La señal de éxito es que <strong>se reinicia solo</strong> y aparece JAILBROKEN en tu biblioteca.</p>
+<p><strong>Si se queda en "jailbreak in progress"</strong>, no tiene internet: conéctalo y abre SpiderCat otra vez. <strong>Si se durmió a la mitad</strong>, mantén presionado el botón de encendido 40 segundos y repítelo. Las dos me pasaron con el Kindle de mi novia.</p>
 <p>Señal de que funcionó: todo se ve igual que antes, pero en tu biblioteca aparece un elemento que dice JAILBROKEN. Así es, el cambio visible viene en el paso 4.</p>
 <h3>Limpieza</h3>
 <p><span class="os-tag">Windows</span>Abre el Kindle en el Explorador y borra la carpeta <code>fill_disk</code>, el archivo <code>spidercat.azw3</code> (dentro de <code>documents</code>) y cualquier archivo <code>update...bin</code> de la raíz.</p>
@@ -335,6 +350,9 @@ Get-ChildItem Libros</code></pre>
 <tr><td>Terminal decía "no matches found" y no borró nada</td><td>En Mac, si un comando busca archivos que no existen, cancela toda la línea</td><td>Borrar solo los archivos que sí existen, como en la limpieza del paso 3</td></tr>
 <tr><td>"Failed to find disk /Volumes/Kindle"</td><td>El Kindle no estaba conectado (lo había expulsado)</td><td>Conectarlo y esperar a que salga en Finder antes de pegar comandos</td></tr>
 <tr><td>SpiderCat no hacía nada</td><td>El WiFi no estaba conectado</td><td>Confirmar WiFi y abrir el libro otra vez</td></tr>
+<tr><td>SpiderCat se quedó en "jailbreak in progress"</td><td>Sin WiFi no puede bajar la pieza del jailbreak</td><td>Conectar WiFi, salir del libro y abrirlo otra vez</td></tr>
+<tr><td>El Kindle se durmió a la mitad y la pantalla quedó congelada</td><td>Se apaga la pantalla por inactividad y corta el proceso</td><td>Reinicio forzado (40 segundos) y repetir, tocando la pantalla cada 30 segundos</td></tr>
+<tr><td>El primer comando tardó muchísimo</td><td>Entre más memoria tiene el Kindle, más archivos de relleno escribe</td><td>Esperar: mientras la barra avance, va bien</td></tr>
 <tr><td>La biblioteca de KOReader decía "No hay elementos"</td><td>KOReader estaba en otra carpeta y mis compras de Amazon no se ven ahí</td><td>Paso 6: carpeta <code>Libros</code> como carpeta de inicio</td></tr>
 <tr><td>Abrí el diccionario de Amazon en KOReader y se trabó todo</td><td>Es un archivo de Amazon pesadísimo, hecho para el Kindle normal</td><td>Reinicio forzado: botón de encendido presionado unos 40 segundos. No se pierde nada</td></tr>
 <tr><td>KOReader me mostraba el diccionario como "leyendo"</td><td>Recuerda el último libro abierto</td><td>Historial > mantener presionado > Eliminar del historial</td></tr>
