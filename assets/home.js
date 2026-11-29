@@ -50,6 +50,13 @@
     });
   }
 
+  /* Marca la página actual en el menú */
+  $$(".hm-links a").forEach(function (a) {
+    try { var u = new URL(a.href, location.href);
+      if (u.origin === location.origin && u.pathname.replace(/\/$/, "") === location.pathname.replace(/\/$/, "")) a.setAttribute("aria-current", "page");
+    } catch (e) {}
+  });
+
   $$("[data-clock]").forEach(function (el) {
     var tz = el.getAttribute("data-tz") || "America/Mexico_City";
     function tick() {

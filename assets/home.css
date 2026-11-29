@@ -132,3 +132,33 @@ a.hm-vinyl:hover .hm-disc{animation-duration:1.4s}
 background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.22),transparent 60%)}
 .hm-card:hover::after,.hb-card:hover::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.hsplit .hw>span{transform:none;transition:none}}
+/* Celular: barra flotante abajo y tarjetas en 2 columnas para que la página sea corta */
+@media (max-width:640px){
+.hm-links{display:flex;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;gap:2px;padding:6px;border-radius:999px;
+background:rgba(250,250,249,.78);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.hm-dark .hm-links{background:rgba(31,31,30,.78);border-color:rgba(255,255,255,.08)}
+.hm-links a{padding:10px 14px;border-radius:999px;font-size:14px;font-weight:500;white-space:nowrap;text-decoration:none}
+.hm-links a[aria-current=page]{background:var(--ink);color:var(--bg)}
+body.hm{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.hm-cta{padding:9px 14px;font-size:13.5px}
+}
+@media (max-width:560px){
+.hm-bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px}
+.hm-card.big,.hm-card.wide{grid-column:1/-1}.hm-card.big{min-height:280px}
+.hm-card:not(.big){min-height:172px;padding:12px;border-radius:18px}
+.hm-card:not(.big) h3{font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hm-card:not(.big) .hm-emoji{font-size:26px}
+.hm-card:not(.big) .hm-label{font-size:11px;padding:5px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-card:not(.big) .hm-go{display:none}
+.hm-card:not(.big) .hm-subs{gap:4px;flex-wrap:wrap}.hm-card:not(.big) .hm-subs a{font-size:11.5px;padding:5px 8px}
+.hm-vinyl small{display:none}
+.hm-vinyl .hm-disc{width:120px;height:120px;right:-34px;bottom:-34px}
+.hm-vinyl .hm-arm{display:none}
+.hm-intro{font-size:16px}
+.hm-wrap > header .hm-row{gap:6px}
+}
+@media (max-width:640px){
+.hm-nav{backdrop-filter:none;-webkit-backdrop-filter:none;background:none}
+.hm-nav::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+}
+@media (max-width:560px){.hm-card:not(.big) .hm-emoji{display:none}}

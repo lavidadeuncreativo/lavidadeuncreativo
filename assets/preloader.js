@@ -15,7 +15,7 @@
     ".pl{visibility:visible;position:fixed;inset:0;z-index:2147483645;background:#0f0f0e;color:#f4f1ea;display:grid;place-items:center;padding:6vw;" +
     "transition:transform 1s cubic-bezier(.76,0,.24,1);will-change:transform}" +
     ".pl.up{transform:translateY(-100%)}" +
-    ".pl p{margin:0;white-space:nowrap;text-align:center;font:400 min(6.8vw,76px)/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em}" +
+    ".pl p{margin:0;white-space:nowrap;text-align:center;font:400 min(7.4vw,76px)/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em}" +
     ".pl p em{font-family:\"Instrument Serif\",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em}" +
     ".pl .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .02em .1em;margin:-.04em -.02em -.1em}" +
     ".pl .w>span{display:inline-block;transform:translateY(110%) rotate(4deg);filter:blur(8px);opacity:0;" +
@@ -52,6 +52,15 @@
       return '<span class="w"><span>' + t + "</span></span>";
     }).join(" ") + "</p><small>Toca para entrar</small>";
     d.body.appendChild(pl);
+    /* Que la frase siempre quepa en una línea, con la fuente que sea */
+    var para = pl.querySelector("p");
+    function fit() {
+      para.style.fontSize = "";
+      var max = Math.min(window.innerWidth * 0.84, 1100), w = para.scrollWidth;
+      if (w > max) para.style.fontSize = (parseFloat(getComputedStyle(para).fontSize) * max / w).toFixed(1) + "px";
+    }
+    fit();
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
     var spans = pl.querySelectorAll(".w>span");
     for (var i = 0; i < spans.length; i++) spans[i].style.transitionDelay = (i * 0.11) + "s";
     requestAnimationFrame(function () { requestAnimationFrame(function () { pl.classList.add("go"); }); });
