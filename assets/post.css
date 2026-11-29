@@ -92,3 +92,28 @@ body.pg .foot{border-top:1px solid var(--ln)}
 
 @media (prefers-reduced-motion:reduce){.rv .rv-i{opacity:1;filter:none;transform:none}}
 body.pg .prose :not(pre)>code{overflow-wrap:anywhere}
+/* Barra flotante del artículo (solo celular y tablet) */
+.pg-dock{display:none}
+@media (max-width:900px){
+.pg-edge{display:none}
+.pg-dock{display:flex;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;gap:2px;padding:6px;border-radius:999px;overflow:hidden;
+background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.pg-dock a,.pg-dock button{padding:10px 16px;border-radius:999px;font:500 14px/1 var(--sans);color:#141414;text-decoration:none;background:none;border:0;white-space:nowrap}
+.pg-dock button{background:#141414;color:#fff}
+.pg-dock-p{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(var(--pgp,0));background:linear-gradient(90deg,#ff4fd8,#7b5cff,#3fa9ff,#ff8a3d);transition:transform .15s linear}
+body.pg{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.pg-sheet{position:fixed;inset:0;z-index:80}
+.pg-sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.32);opacity:0;transition:opacity .3s}
+.pg-sheet-in{position:absolute;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:18px 20px calc(24px + env(safe-area-inset-bottom));
+transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.pg-sheet.on .pg-sheet-bg{opacity:1}.pg-sheet.on .pg-sheet-in{transform:none}
+.pg-sheet-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
+.pg-sheet-h button{border:0;background:#f1f0ed;width:34px;height:34px;border-radius:50%;font-size:14px}
+.pg-sheet ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.pg-sheet li a{display:block;padding:13px 2px;border-bottom:1px solid var(--ln);color:#141414;text-decoration:none;font-size:16px;line-height:1.35}
+html.pg-lock{overflow:hidden}
+}
+@media (max-width:640px){
+.pg-meta{gap:8px 14px}.pg-meta .who{flex-basis:100%;justify-content:center}.pg-meta i:first-of-type{display:none}
+}
+@media (prefers-reduced-motion:reduce){.pg-sheet-in,.pg-sheet-bg,.pg-dock-p{transition:none}}

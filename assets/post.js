@@ -95,6 +95,7 @@
     p = p < 0 ? 0 : p > 1 ? 1 : p;
     cw.concat(ccw).forEach(function (el) { el.style.strokeDasharray = (L * p) + " " + (L + 10); });
     svg.style.opacity = p > 0 ? 1 : 0;
+    document.documentElement.style.setProperty("--pgp", p.toFixed(4));
   }
   var liveT, ang = 0, last = 0;
   function spin(t) {
@@ -122,4 +123,35 @@
   window.addEventListener("resize", shape);
   shape(); spy();
   if (!reduce) requestAnimationFrame(spin);
+})();
+
+/* Celular: barra flotante abajo con Inicio, Blog e Índice, y el progreso de lectura adentro */
+(function () {
+  "use strict";
+  var d = document;
+  var heads = Array.prototype.slice.call(d.querySelectorAll(".prose h2[id]"));
+  var bar = d.createElement("nav");
+  bar.className = "pg-dock"; bar.setAttribute("aria-label", "Navegación del artículo");
+  bar.innerHTML = '<a href="/">Inicio</a><a href="/blog">Blog</a>' +
+    (heads.length ? '<button type="button" aria-expanded="false" aria-controls="pg-sheet">Índice</button>' : "") +
+    '<span class="pg-dock-p" aria-hidden="true"></span>';
+  d.body.appendChild(bar);
+  if (!heads.length) return;
+  var sheet = d.createElement("div");
+  sheet.className = "pg-sheet"; sheet.id = "pg-sheet"; sheet.hidden = true;
+  sheet.innerHTML = '<div class="pg-sheet-bg"></div><div class="pg-sheet-in" role="dialog" aria-label="Índice"><div class="pg-sheet-h"><b>En este artículo</b><button type="button" aria-label="Cerrar">✕</button></div><ol>' +
+    heads.map(function (h) { return '<li><a href="#' + h.id + '">' + h.textContent.replace(/[<>&]/g, "") + "</a></li>"; }).join("") + "</ol></div>";
+  d.body.appendChild(sheet);
+  var btn = bar.querySelector("button");
+  function open(v) {
+    if (v) { sheet.hidden = false; requestAnimationFrame(function () { sheet.classList.add("on"); }); }
+    else { sheet.classList.remove("on"); setTimeout(function () { sheet.hidden = true; }, 320); }
+    btn.setAttribute("aria-expanded", v ? "true" : "false");
+    d.documentElement.classList.toggle("pg-lock", v);
+  }
+  btn.addEventListener("click", function () { open(sheet.hidden); });
+  sheet.addEventListener("click", function (e) {
+    if (e.target.closest(".pg-sheet-bg") || e.target.closest(".pg-sheet-h button") || e.target.closest("a")) open(false);
+  });
+  d.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) open(false); });
 })();
