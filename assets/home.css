@@ -36,7 +36,8 @@ a.hm-card:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(0,0,0,.04),
 .hm-card.wide{grid-column:span 2}
 @media (max-width:560px){.hm-card.big,.hm-card.wide{grid-column:auto}.hm-card.big{min-height:340px}}
 .hm-label{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;position:relative;z-index:2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hm-card h3{font-size:clamp(17px,1.6vw,20px);font-weight:600;line-height:1.2;letter-spacing:-.02em;position:relative;z-index:2}
+.hm-card:not(.big) h3{overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.hm-card h3{font-size:clamp(16px,1.45vw,19px);font-weight:600;line-height:1.2;letter-spacing:-.02em;position:relative;z-index:2}
 .hm-card.big h3{font-size:clamp(22px,2.4vw,30px)}
 .hm-card small{display:block;margin-top:6px;font-size:13px;color:var(--mut);line-height:1.4;position:relative;z-index:2}
 .hm-go{position:absolute;right:14px;bottom:14px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:15px;transition:transform .35s}
@@ -90,3 +91,34 @@ a.hm-card.photo:hover img{transform:scale(1.05)}
 @keyframes hmSiri{0%{opacity:0;--a:0deg}15%{opacity:1}70%{opacity:.9}100%{opacity:0;--a:300deg}}
 
 @media (prefers-reduced-motion:reduce){.rv .rv-i{opacity:1;filter:none;transform:none}.hm-siri{display:none}.hm-dot{animation:none}}
+
+/* Monograma cuando no hay foto */
+.hm-av.mono{background:#141414;color:#f4f1ea;font-family:var(--serif);font-style:italic;font-size:46px;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 10px 24px -14px rgba(0,0,0,.5)}
+.hm-dark .hm-av.mono{background:#f4f1ea;color:#141414}
+
+/* Tarjeta con link principal y links extra */
+.hm-card .hm-main{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.hm-card:has(.hm-main):hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 22px 40px -22px rgba(0,0,0,.35)}
+.hm-card:has(.hm-main):hover .hm-go{transform:rotate(-45deg)}
+.hm-subs{display:flex;flex-wrap:nowrap;overflow:hidden;gap:6px;position:relative;z-index:3;margin-top:10px;padding-right:40px}
+.hm-subs a{font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--ln);background:var(--bg);border-radius:999px;padding:5px 10px}
+.hm-subs a:hover{border-color:var(--mut)}
+
+/* Vinil girando */
+.hm-vinyl{justify-content:space-between}
+.hm-disc{position:absolute;right:-46px;bottom:-46px;width:176px;height:176px;border-radius:50%;background:radial-gradient(circle at 50% 50%,#d9c3a5 0 16%,#141414 16.5% 18%,transparent 18.5%),repeating-radial-gradient(circle at 50% 50%,#121212 0 1.6px,#1d1d1d 1.6px 3.2px);box-shadow:0 14px 30px -12px rgba(0,0,0,.6);animation:hmSpin 3.2s linear infinite}
+.hm-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 12%,rgba(255,255,255,.14) 16%,transparent 22% 62%,rgba(255,255,255,.1) 66%,transparent 72%)}
+.hm-disc::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:#141414}
+.hm-disc i{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:var(--card);z-index:2}
+a.hm-vinyl:hover .hm-disc{animation-duration:1.4s}
+.hm-arm{position:absolute;right:26px;top:34px;width:5px;height:78px;border-radius:4px;background:linear-gradient(#d4d4d4,#9a9a9a);transform-origin:50% 5px;transform:rotate(28deg);z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.hm-arm::before{content:"";position:absolute;left:-5px;top:-5px;width:15px;height:15px;border-radius:50%;background:#bdbdbd;box-shadow:inset 0 0 0 3px #a5a5a5}
+.hm-arm::after{content:"";position:absolute;left:-2px;bottom:-7px;width:9px;height:13px;border-radius:2px;background:#8a8a8a}
+.hm-vinyl .hm-text{max-width:58%;padding-right:0}
+.hm-vinyl h3{font-size:17px}
+.hm-vinyl .hm-label{max-width:calc(100% - 40px)}
+.hm-vinyl small{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hm-vinyl .hm-go{right:auto;left:auto;position:relative;bottom:auto;margin-top:10px}
+@keyframes hmSpin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion:reduce){.hm-disc{animation-duration:12s}}
