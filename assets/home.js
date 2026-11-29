@@ -4,6 +4,27 @@
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Título que entra palabra por palabra */
+  function splitWords(h) {
+    var out = [];
+    Array.prototype.slice.call(h.childNodes).forEach(function (n) {
+      if (n.nodeType === 3) {
+        n.textContent.split(/(\s+)/).forEach(function (w) {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { out.push(document.createTextNode(w)); return; }
+          var o = document.createElement("span"); o.className = "hw"; var i = document.createElement("span"); i.textContent = w; o.appendChild(i); out.push(o);
+        });
+      } else { var o2 = document.createElement("span"); o2.className = "hw"; var i2 = document.createElement("span"); i2.appendChild(n.cloneNode(true)); o2.appendChild(i2); out.push(o2); }
+    });
+    h.textContent = ""; out.forEach(function (n) { h.appendChild(n); });
+    h.querySelectorAll(".hw>span").forEach(function (sp, k) { sp.style.transitionDelay = (0.08 + k * 0.09) + "s"; });
+    h.classList.add("hsplit");
+  }
+  var heads = $$(".hm-h1, .hb-head h1");
+  if (!reduce) heads.forEach(splitWords);
+
+  function go() {
+  heads.forEach(function (h) { h.classList.add("hgo"); });
   if (!reduce && "IntersectionObserver" in window) {
     var items = $$(".hm-wrap > header > *, .hm-card, .hb-head > *, .hb-filters, .hb-card, .hm-foot");
     items.forEach(function (el, i) { el.classList.add("rv-i"); el.style.transitionDelay = Math.min(i * 60, 600) + "ms"; });
@@ -15,6 +36,18 @@
     setTimeout(function () { items.forEach(function (el) { el.style.transitionDelay = ""; }); }, 1500);
     var s = document.createElement("div"); s.className = "hm-siri"; s.setAttribute("aria-hidden", "true");
     document.body.appendChild(s); setTimeout(function () { s.remove(); }, 2600);
+  }
+  }
+  if (document.documentElement.classList.contains("pl-on")) window.addEventListener("pl:done", go, {once: true}); else go();
+
+  /* Luz suave que sigue al mouse dentro de cada tarjeta */
+  if (!reduce && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    $$(".hm-card, .hb-card").forEach(function (c) {
+      c.addEventListener("pointermove", function (e) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+      }, {passive: true});
+    });
   }
 
   $$("[data-clock]").forEach(function (el) {

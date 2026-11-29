@@ -1,29 +1,52 @@
-/* Cursor de flecha grande que sigue al mouse con resorte y gira hacia donde se mueve. Se apaga en pantallas táctiles. */
+/* Cursor tipo puntero redondeado. La punta va exactamente donde está el mouse (sin retraso);
+   solo la inclinación y la etiqueta usan suavizado. Se apaga en pantallas táctiles. */
 (function () {
   "use strict";
   if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   var st = document.createElement("style");
-  st.textContent = "html.cur,html.cur *{cursor:none!important}html.cur :is(input,textarea,select,[contenteditable]){cursor:auto!important}" +
-    ".cur-a{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:26px;height:26px;margin:0;transform-origin:0 0;will-change:transform;opacity:0;transition:opacity .2s}" +
-    ".cur-a svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28));transition:transform .25s cubic-bezier(.3,1.6,.5,1)}" +
-    ".cur-a.hov svg{transform:scale(1.25)}.cur-a.down svg{transform:scale(.85)}.cur-a.off{opacity:0!important}";
+  st.textContent =
+    "html.cur,html.cur *{cursor:none!important}html.cur :is(input,textarea,select,[contenteditable]){cursor:auto!important}" +
+    ".cur-a{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:28px;height:28px;margin:-4px 0 0 -4px;opacity:0;transition:opacity .18s;will-change:transform;contain:layout style}" +
+    ".cur-a i{display:block;width:100%;height:100%;transform-origin:4px 4px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}" +
+    ".cur-a svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22)) drop-shadow(0 8px 18px rgba(0,0,0,.12))}" +
+    ".cur-a.hov i{transform:scale(1.14)}.cur-a.down i{transform:scale(.86);transition-duration:.12s}.cur-a.off{opacity:0!important}" +
+    ".cur-l{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;padding:7px 12px 7px 11px;border-radius:999px;background:#111;color:#fff;" +
+    "font:500 12.5px/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.18);" +
+    "opacity:0;transform-origin:0 0;will-change:transform}" +
+    ".cur-l b{display:inline-block;font-weight:500;transform:scale(.6);opacity:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .2s}" +
+    ".cur-l.on{opacity:1}.cur-l.on b{transform:none;opacity:1}";
   document.head.appendChild(st);
+
   var el = document.createElement("div");
   el.className = "cur-a"; el.setAttribute("aria-hidden", "true");
-  /* Flecha apuntando a la derecha con la punta en (0,0) */
-  el.innerHTML = '<svg viewBox="0 0 34 34"><path d="M2 2 L2 26 L9 19.5 L14 30 L18.5 27.8 L13.6 17.6 L23 17.6 Z" fill="#141414" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>';
-  document.body.appendChild(el);
+  el.innerHTML = '<i><svg viewBox="0 0 32 32"><path d="M5.6 4.3c-.9-.4-1.7.4-1.3 1.3l7.4 20.7c.3.9 1.6.9 1.9 0l2.8-8.3c.1-.3.4-.6.7-.7l8.3-2.8c.9-.3.9-1.6 0-1.9Z" fill="#111" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg></i>';
+  var tilt = el.firstChild;
+  var lab = document.createElement("div");
+  lab.className = "cur-l"; lab.setAttribute("aria-hidden", "true"); lab.innerHTML = "<b></b>";
+  var labText = lab.firstChild;
+  document.body.appendChild(lab); document.body.appendChild(el);
   document.documentElement.classList.add("cur");
 
-  var mx = -100, my = -100, x = -100, y = -100, vx = 0, vy = 0, ang = 0, seen = false;
-  var K = reduce ? 1 : 0.26, D = reduce ? 0 : 0.7;
+  var mx = -100, my = -100, lx = -100, ly = -100, px = -100, vx = 0, rot = 0, seen = false, dirty = true, label = "";
+
+  function labelFor(t) {
+    if (!t.closest) return "";
+    var d = t.closest("[data-cursor]");
+    if (d) return d.getAttribute("data-cursor");
+    if (t.closest(".hm-vinyl, .hm-disc")) return "Dale play";
+    var c = t.closest(".hm-card, .hb-card");
+    if (c) { var a = c.closest("a") || c.querySelector("a"); return a && a.target === "_blank" ? "Abrir ↗" : "Leer"; }
+    return "";
+  }
+
   window.addEventListener("pointermove", function (e) {
     if (e.pointerType && e.pointerType !== "mouse") return;
-    mx = e.clientX; my = e.clientY;
-    if (!seen) { x = mx; y = my; seen = true; el.style.opacity = 1; }
+    mx = e.clientX; my = e.clientY; dirty = true;
+    if (!seen) { seen = true; lx = mx; ly = my; px = mx; el.style.opacity = 1; }
   }, {passive: true});
-  document.addEventListener("pointerleave", function () { el.style.opacity = 0; seen = false; });
+  document.addEventListener("pointerleave", function () { el.style.opacity = 0; lab.classList.remove("on"); seen = false; });
   document.addEventListener("pointerenter", function () { if (seen) el.style.opacity = 1; });
   window.addEventListener("pointerdown", function () { el.classList.add("down"); });
   window.addEventListener("pointerup", function () { el.classList.remove("down"); });
@@ -31,18 +54,23 @@
     var t = e.target;
     el.classList.toggle("hov", !!(t.closest && t.closest("a,button,label,summary,[role=button]")));
     el.classList.toggle("off", !!(t.closest && t.closest("input,textarea,select,[contenteditable]")));
+    var l = labelFor(t);
+    if (l !== label) { label = l; if (l) labText.textContent = l; lab.classList.toggle("on", !!l); }
   });
 
   function frame() {
-    /* Resorte: acelera hacia el mouse y se frena con amortiguación */
-    vx = (vx + (mx - x) * K) * D; vy = (vy + (my - y) * K) * D;
-    if (reduce) { x = mx; y = my; } else { x += vx; y += vy; }
-    var sp = Math.sqrt(vx * vx + vy * vy);
-    var target = sp > 1.2 ? Math.max(-14, Math.min(14, Math.atan2(vy, vx) * 180 / Math.PI * 0.12)) : 0;
-    if (sp <= 1.2) target = 0;
-    var diff = ((target - ang + 540) % 360) - 180;
-    ang += reduce ? 0 : diff * (sp > 1.2 ? 0.12 : 0.08);
-    el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + ang.toFixed(1) + "deg)";
+    /* Punta pegada al mouse: cero retraso */
+    if (dirty) { el.style.transform = "translate3d(" + mx + "px," + my + "px,0)"; dirty = false; }
+    if (!reduce) {
+      /* Inclinación ligera según la velocidad horizontal */
+      vx += ((mx - px) - vx) * 0.25; px = mx;
+      var target = Math.max(-12, Math.min(12, vx * 0.9));
+      rot += (target - rot) * 0.18;
+      if (Math.abs(rot) > 0.05) tilt.style.rotate = rot.toFixed(2) + "deg"; else if (rot) { rot = 0; tilt.style.rotate = "0deg"; }
+      /* Etiqueta: sigue con suavizado */
+      lx += (mx - lx) * 0.2; ly += (my - ly) * 0.2;
+    } else { lx = mx; ly = my; }
+    if (label) lab.style.transform = "translate3d(" + (lx + 20).toFixed(1) + "px," + (ly + 24).toFixed(1) + "px,0)";
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
