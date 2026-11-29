@@ -24,9 +24,10 @@
     '<fieldset><legend>1. ¿Qué computadora vas a usar?</legend><div class="kw-row">' +
     '<label class="kw-opt"><input type="radio" name="os" value="mac"> Mac</label>' +
     '<label class="kw-opt"><input type="radio" name="os" value="win"> Windows</label>' +
-    '<label class="kw-opt"><input type="radio" name="os" value="linux"> Linux</label></div></fieldset>' +
+    '<label class="kw-opt"><input type="radio" name="os" value="linux"> Linux</label></div>' +
+    '<p class="kw-help" style="margin-top:8px">Si tu compu tiene una manzana en la tapa, es Mac. Casi todas las demás son Windows.</p></fieldset>' +
     '<fieldset><legend>2. Número de serie de tu Kindle</legend>' +
-    '<p class="kw-help">En el Kindle: Ajustes &gt; Opciones del dispositivo &gt; Información del dispositivo. Basta con los primeros 6 caracteres (ejemplo: G090VB).</p>' +
+    '<p class="kw-help">En tu Kindle: toca los 3 puntitos de arriba a la derecha &gt; Ajustes &gt; Opciones del dispositivo &gt; Información del dispositivo. Basta con escribir los primeros 6 caracteres (ejemplo: G090VB).</p>' +
     '<input class="kw-in" id="kw-serial" autocomplete="off" spellcheck="false" placeholder="G090VB" maxlength="20">' +
     '<p class="kw-status" id="kw-serial-st" aria-live="polite"></p>' +
     '<details class="kw-alt"><summary>No encuentro el número, prefiero elegir mi modelo</summary>' +
@@ -37,11 +38,13 @@
     '<p class="kw-status" id="kw-fw-st" aria-live="polite"></p></fieldset>' +
     '<fieldset><legend>4. ¿Tu Kindle se puede registrar en una cuenta de Amazon?</legend><div class="kw-row">' +
     '<label class="kw-opt"><input type="radio" name="reg" value="1"> Sí</label>' +
-    '<label class="kw-opt"><input type="radio" name="reg" value="0"> No (Amazon no lo deja)</label></div></fieldset>' +
+    '<label class="kw-opt"><input type="radio" name="reg" value="0"> No (Amazon no lo deja)</label></div>' +
+    '<p class="kw-help" style="margin-top:8px">Si ya compraste o descargaste libros de Amazon en él, la respuesta es Sí.</p></fieldset>' +
     '<fieldset><legend>5. ¿Muestra anuncios en la pantalla de bloqueo?</legend><div class="kw-row">' +
     '<label class="kw-opt"><input type="radio" name="ads" value="1"> Sí</label>' +
     '<label class="kw-opt"><input type="radio" name="ads" value="0"> No</label>' +
-    '<label class="kw-opt"><input type="radio" name="ads" value="0"> No sé</label></div></fieldset>' +
+    '<label class="kw-opt"><input type="radio" name="ads" value="0"> No sé</label></div>' +
+    '<p class="kw-help" style="margin-top:8px">Cuando lo apagas, ¿sale el anuncio de un libro? Si sale una imagen normal o un dibujo, es No.</p></fieldset>' +
     '<button type="submit" class="pill dark kw-go">Armar mi paso a paso</button>' +
     '<p class="kw-status" id="kw-form-st" aria-live="polite"></p></form>' +
     '<div class="kw-out" id="kw-out" tabindex="-1"></div>';
@@ -155,7 +158,7 @@
     var L = [];
     switch (name) {
       case "SpiderCat":
-        L = ["Descarga " + a(KM + "/spidercat/spidercat.azw3", "spidercat.azw3") + " y cópialo a la carpeta <code>documents</code> del Kindle. (O desde el navegador del Kindle entra a <code>kindlemodding.org/spidercat</code> y descárgalo ahí.)",
+        L = ["Descarga " + a(KM + "/spidercat/spidercat.azw3", "spidercat.azw3") + " (es un archivo que parece libro) y arrástralo a la carpeta <code>documents</code> del Kindle. (O desde el navegador del Kindle entra a <code>kindlemodding.org/spidercat</code> y descárgalo ahí.)",
              "Expulsa el Kindle, quita el modo avión y conéctate a WiFi.",
              "Abre el libro SpiderCat. Primero se queda en blanco unos segundos y luego empieza a bajar texto. Si sale \"application error\", ignóralo.",
              "No toques nada hasta que diga \"Restarting Kindle\" y se reinicie solo."];
@@ -254,7 +257,7 @@
     var jb = jbs[0], others = jbs.slice(1).map(function (x) { return x.name; });
     var guide = KM + "/" + String(jb.url).replace(/^\/+/, "");
     var steps = [];
-    steps.push(["Antes de empezar", "<ul class=\"check\"><li>Pon el Kindle en <strong>modo avión</strong> ya.</li><li>Batería arriba del 50% y un cable USB que pase datos.</li><li>" + openKindle(os, mtp) + "</li><li>Respaldo: copia la carpeta <code>documents</code> del Kindle a tu compu.</li></ul>"]);
+    steps.push(["Antes de empezar", "<ul class=\"check\"><li>Pon el Kindle en <strong>modo avión</strong> ya.</li><li>Batería arriba del 50% y un cable USB que pase datos.</li><li>" + openKindle(os, mtp) + "</li><li>Respaldo: copia la carpeta <code>documents</code> del Kindle a tu compu.</li><li>Cada vez que vayas a desconectarlo, usa <strong>Expulsar</strong> antes de quitar el cable (" + (os === "mac" ? "el ícono ⏏ junto a Kindle" : os === "win" ? "clic derecho en Kindle &gt; Expulsar" : "botón de expulsar en tu gestor de archivos") + ").</li></ul>"]);
     if (jb.name === "SpringBreak") steps.push(["Bloquear actualizaciones", "<p>Con SpringBreak <strong>no</strong> llenes la memoria tú: el programa lo hace solo y si ya está llena puede fallar.</p>"]);
     else steps.push(["Bloquear actualizaciones llenando la memoria", fillerStep(os, mtp)]);
     steps.push(["El jailbreak con " + esc(jb.name), "<ol>" + jbSteps(jb.name, os, mtp).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol><p>Guía oficial con imágenes: " + a(guide, jb.name + " en kindlemodding.org") + ". Si algo no coincide, manda la oficial.</p>"]);
@@ -265,15 +268,31 @@
     steps.push(["Biblioteca ordenada", libraryStep(os, mtp)]);
     steps.push(["Lo opcional", "<p>Tu propio protector de pantalla: " + '<a href="#paso-7">paso 7</a>' + ". IA dentro del libro con Gemini gratis: " + '<a href="#paso-8">paso 8</a>' + ". Los plugins se instalan igual que SimpleUI: copiando su carpeta a <code>koreader/plugins</code>.</p>"]);
 
+    var howto = os === "mac" ? "Para abrir Terminal: presiona Cmd + Espacio, escribe Terminal y presiona Enter. Para pegar: Cmd + V."
+      : os === "win" ? "Para abrir PowerShell: presiona la tecla Windows, escribe PowerShell y presiona Enter. Para pegar: Ctrl + V (o clic derecho)."
+      : "Para abrir la terminal: Ctrl + Alt + T en la mayoría de los Linux. Para pegar: Ctrl + Shift + V.";
+    steps.forEach(function (st) { if (st[1].indexOf("<pre") !== -1) st[1] = '<p class="kw-howto">' + howto + "</p>" + st[1]; });
+    var help = '<div class="calm" style="margin-top:24px"><h3>¿Te atoraste?</h3><ul><li>Lee el paso otra vez, despacio. La mayoría de los errores son por saltarse algo.</li>' +
+      '<li>Revisa <a href="#errores">lo que me salió mal a mí</a>: seguro está ahí.</li>' +
+      "<li>Si el Kindle se congela: mantén presionado el botón de encendido unos 40 segundos. No se pierde nada.</li>" +
+      "<li>Pregúntame en Threads con una foto de la pantalla.</li></ul></div>";
     out.innerHTML = '<div class="kw-card"><p class="kw-kicker">Tu guía personalizada</p>' +
       "<h3>" + esc(model.name) + " · " + esc(fw) + " · " + osName + "</h3>" +
       "<p>Tu método: <strong>" + esc(jb.name) + "</strong>." + (others.length ? " Alternativas si algo falla: " + others.map(esc).join(", ") + "." : " Es el único disponible para tu combinación, así que sigue los pasos con calma.") + "</p>" +
       (mtp ? '<p class="kw-note">Tu Kindle es de 2021 en adelante: se conecta por MTP. ' + (os === "mac" ? "En Mac no aparece en Finder; usa OpenMTP para ver sus archivos." : "En la compu no aparece como memoria USB, sino como dispositivo; igual puedes arrastrar archivos.") + "</p>" : "") +
       "</div>" +
-      steps.map(function (s, i) { return '<section class="kw-step"><h4><span>' + (i + 1) + "</span>" + s[0] + "</h4>" + s[1] + "</section>"; }).join("") +
+      steps.map(function (s, i) { return '<section class="kw-step"><h4><span>' + (i + 1) + "</span>" + s[0] + "</h4>" + s[1] + '<button type="button" class="pill kw-done">Ya lo hice ✓</button></section>'; }).join("") +
+      help +
       '<div class="cta-follow mini"><p class="kw-kicker">Cuando termines</p><h3>Mándame foto de tu Kindle</h3><p>Sígueme en Threads: ahí contesto dudas de la guía y subo la siguiente.</p><a class="pill dark" href="https://www.threads.com/@lavidadeuncreativo" target="_blank" rel="noopener">Seguir a @lavidadeuncreativo ↗</a></div>' +
       '<p class="kw-src">Datos de compatibilidad: ' + a(KM, "KindleModding") + " (CC BY-NC 4.0), copia del 20 de noviembre de 2026. Confírmalo siempre en su " + a(KM + "/jailbreak-wizard.html", "asistente oficial") + ".</p>";
     addCopy(out);
+    Array.prototype.forEach.call(out.querySelectorAll(".kw-done"), function (btn) {
+      btn.addEventListener("click", function () {
+        var sec = btn.parentNode, done = sec.classList.toggle("done");
+        btn.textContent = done ? "Hecho ✓ (toca para deshacer)" : "Ya lo hice ✓";
+        if (done) { var next = sec.nextElementSibling; if (next && next.classList.contains("kw-step")) next.scrollIntoView({behavior: "smooth", block: "start"}); }
+      });
+    });
     out.focus();
     out.scrollIntoView({behavior: "smooth", block: "start"});
   }

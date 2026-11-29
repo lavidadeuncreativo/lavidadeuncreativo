@@ -23,3 +23,20 @@
     pre.appendChild(btn);
   });
 })();
+/* Abre la guía completa si un enlace apunta a algo dentro de ella */
+(function () {
+  "use strict";
+  var full = document.getElementById("guia-completa");
+  if (!full) return;
+  function openFor(hash) {
+    if (!hash || hash.length < 2) return;
+    var el = document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (el && full.contains(el) && !full.open) { full.open = true; setTimeout(function () { el.scrollIntoView(); }, 30); }
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a) openFor(a.getAttribute("href"));
+  });
+  window.addEventListener("hashchange", function () { openFor(location.hash); });
+  openFor(location.hash);
+})();

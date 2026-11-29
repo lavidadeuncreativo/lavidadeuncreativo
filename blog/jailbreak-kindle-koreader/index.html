@@ -61,6 +61,23 @@
 .kw-step li+li{margin-top:.45em}
 .kw-src{margin-top:22px;font-size:13.5px;color:var(--muted)}
 .os-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px;margin-right:6px;vertical-align:2px}
+.start3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.start3>div{border:1.5px solid var(--ink);border-radius:18px;background:#fff;padding:14px 14px 12px}
+.start3 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:14px;margin-bottom:6px}
+.start3 strong{display:block;font-size:17px;line-height:1.25}
+.start3 p{font-size:15px;line-height:1.45;margin-top:6px;color:var(--muted)}
+.calm{border-radius:20px;background:#f1eee8;padding:16px 18px}
+.calm h3{margin-top:0!important}
+.calm>*+*{margin-top:.7em}
+details.full{border:1.5px solid var(--ink);border-radius:22px;background:#fff;padding:14px 18px}
+details.full>summary{cursor:pointer;font-weight:700;font-size:18px;line-height:1.35}
+details.full[open]>summary{margin-bottom:14px}
+details.full>*+*{margin-top:1.1em}
+.kw-done{margin-top:12px;font-size:14px;padding:7px 14px;cursor:pointer;background:#fff}
+.kw-step.done{opacity:.55}
+.kw-step.done h4 span{background:#1f7a4d}
+.kw-howto{font-size:14.5px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px;padding:8px 12px}
+@media (max-width:760px){.start3{grid-template-columns:1fr}}
 .cta-follow{border:1.5px solid var(--ink);border-radius:24px;background:#fff6a8;padding:20px 20px 22px;box-shadow:6px 7px 0 var(--ink)}
 .cta-follow h3{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.05;margin:4px 0 10px}
 .cta-follow p{font-size:17px}
@@ -69,21 +86,13 @@
 .cta-follow.mini h3{font-size:26px}
 @media (max-width:760px){.kw-wrap{padding:18px 14px}.prose pre{font-size:13px}.prose table{font-size:14.5px}}
 </style></head>
-<body><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Cómo hacerle jailbreak a tu Kindle y dejarlo como el de mi post (guía 2026)","description":"Convierte tu Kindle con KOReader: inicio con rachas, biblioteca ordenada, protector propio e IA gratis. Guía fácil, con los errores comunes y cómo resolverlos.","datePublished":"2026-11-27","dateModified":"2026-11-27","inLanguage":"es-MX","author":{"@type":"Person","name":"Isra","url":"https://lavidadeuncreativo.com"},"publisher":{"@type":"Person","name":"lavidadeuncreativo"},"mainEntityOfPage":"https://lavidadeuncreativo.com/blog/jailbreak-kindle-koreader","image":"https://lavidadeuncreativo.com/media/2026-11/kindle-koreader-inicio-1984.jpg","keywords":"jailbreak kindle, koreader, koreader español, personalizar kindle, kindle con IA"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Qué es hacerle jailbreak a un Kindle?","acceptedAnswer":{"@type":"Answer","text":"Es quitarle el bloqueo de Amazon para poder instalar programas propios, como KOReader. Tu Kindle sigue funcionando igual, solo que ahora también puede correr cosas que Amazon no incluye."}},{"@type":"Question","name":"¿Mi Kindle es compatible?","acceptedAnswer":{"@type":"Answer","text":"Depende de tu modelo y tu versión de software. Revísalo en el asistente de kindlemodding.org: te dice si hay método para tu caso y cuál."}},{"@type":"Question","name":"¿Pierdo mis libros de Amazon?","acceptedAnswer":{"@type":"Answer","text":"No. Siguen ahí y los lees en la interfaz normal del Kindle. KOReader no los abre porque traen DRM, pero puedes cambiar entre los dos cuando quieras."}},{"@type":"Question","name":"¿Puedo seguir comprando en Amazon?","acceptedAnswer":{"@type":"Answer","text":"Sí. Lo que compras se lee como siempre en el Kindle normal."}},{"@type":"Question","name":"¿Es legal hacerle jailbreak a un Kindle?","acceptedAnswer":{"@type":"Answer","text":"Modificar tu propio dispositivo para uso personal es algo que mucha gente hace, pero no soy abogado y las reglas cambian por país. Lo que sí está mal es usarlo para piratear libros. Puede afectar tu garantía."}},{"@type":"Question","name":"¿Puedo romper mi Kindle?","acceptedAnswer":{"@type":"Answer","text":"El riesgo es bajo si sigues la guía exacta de tu modelo, pero no es cero. El error típico es usar un método que no corresponde a tu versión."}},{"@type":"Question","name":"¿Qué pasa si el Kindle se actualiza solo?","acceptedAnswer":{"@type":"Answer","text":"Antes del jailbreak, puedes perder la oportunidad de hacerlo; por eso el modo avión y llenar la memoria. Después, los jailbreaks actuales bloquean las actualizaciones automáticas."}},{"@type":"Question","name":"¿Necesito Mac?","acceptedAnswer":{"@type":"Answer","text":"No. Funciona con Windows o Linux. Los pasos también se pueden hacer arrastrando archivos."}},{"@type":"Question","name":"¿Qué formatos lee KOReader?","acceptedAnswer":{"@type":"Answer","text":"EPUB, PDF, MOBI y AZW3 sin DRM, cómics (CBZ), entre otros."}},{"@type":"Question","name":"¿La IA en el Kindle cuesta?","acceptedAnswer":{"@type":"Answer","text":"Con Gemini es gratis, con límites diarios que para leer sobran. Con Claude u OpenAI por API pagas por uso."}},{"@type":"Question","name":"¿Gasta más batería?","acceptedAnswer":{"@type":"Answer","text":"Lo que más gasta es el WiFi. Apágalo cuando no lo uses y la batería te dura semanas, como siempre."}}]}</script><article>
-<header class="post-head"><div class="topbar"><div class="group"><a class="pill" href="/blog">← Blog</a><a class="pill" href="/">Inicio</a></div><div class="meta"><span class="pill">27 de noviembre de 2026</span><span class="pill">12 min de lectura</span></div></div>
+<body><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Cómo hacerle jailbreak a tu Kindle y dejarlo como el de mi post (guía 2026)","description":"Convierte tu Kindle con KOReader: inicio con rachas, biblioteca ordenada, protector propio e IA gratis. Guía fácil, con los errores comunes y cómo resolverlos.","datePublished":"2026-11-27","dateModified":"2026-11-28","inLanguage":"es-MX","author":{"@type":"Person","name":"Isra","url":"https://lavidadeuncreativo.com"},"publisher":{"@type":"Person","name":"lavidadeuncreativo"},"mainEntityOfPage":"https://lavidadeuncreativo.com/blog/jailbreak-kindle-koreader","image":"https://lavidadeuncreativo.com/media/2026-11/kindle-koreader-inicio-1984.jpg","keywords":"jailbreak kindle, koreader, koreader español, personalizar kindle, kindle con IA"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Qué es hacerle jailbreak a un Kindle?","acceptedAnswer":{"@type":"Answer","text":"Es quitarle el bloqueo de Amazon para poder instalar programas propios, como KOReader. Tu Kindle sigue funcionando igual, solo que ahora también puede correr cosas que Amazon no incluye."}},{"@type":"Question","name":"¿Mi Kindle es compatible?","acceptedAnswer":{"@type":"Answer","text":"Depende de tu modelo y tu versión de software. Revísalo en el asistente de kindlemodding.org: te dice si hay método para tu caso y cuál."}},{"@type":"Question","name":"¿Pierdo mis libros de Amazon?","acceptedAnswer":{"@type":"Answer","text":"No. Siguen ahí y los lees en la interfaz normal del Kindle. KOReader no los abre porque traen DRM, pero puedes cambiar entre los dos cuando quieras."}},{"@type":"Question","name":"¿Puedo seguir comprando en Amazon?","acceptedAnswer":{"@type":"Answer","text":"Sí. Lo que compras se lee como siempre en el Kindle normal."}},{"@type":"Question","name":"¿Es legal hacerle jailbreak a un Kindle?","acceptedAnswer":{"@type":"Answer","text":"Modificar tu propio dispositivo para uso personal es algo que mucha gente hace, pero no soy abogado y las reglas cambian por país. Lo que sí está mal es usarlo para piratear libros. Puede afectar tu garantía."}},{"@type":"Question","name":"¿Puedo romper mi Kindle?","acceptedAnswer":{"@type":"Answer","text":"El riesgo es bajo si sigues la guía exacta de tu modelo, pero no es cero. El error típico es usar un método que no corresponde a tu versión."}},{"@type":"Question","name":"¿Qué pasa si el Kindle se actualiza solo?","acceptedAnswer":{"@type":"Answer","text":"Antes del jailbreak, puedes perder la oportunidad de hacerlo; por eso el modo avión y llenar la memoria. Después, los jailbreaks actuales bloquean las actualizaciones automáticas."}},{"@type":"Question","name":"¿Necesito Mac?","acceptedAnswer":{"@type":"Answer","text":"No. Funciona con Windows o Linux. Los pasos también se pueden hacer arrastrando archivos."}},{"@type":"Question","name":"¿Qué formatos lee KOReader?","acceptedAnswer":{"@type":"Answer","text":"EPUB, PDF, MOBI y AZW3 sin DRM, cómics (CBZ), entre otros."}},{"@type":"Question","name":"¿La IA en el Kindle cuesta?","acceptedAnswer":{"@type":"Answer","text":"Con Gemini es gratis, con límites diarios que para leer sobran. Con Claude u OpenAI por API pagas por uso."}},{"@type":"Question","name":"¿Gasta más batería?","acceptedAnswer":{"@type":"Answer","text":"Lo que más gasta es el WiFi. Apágalo cuando no lo uses y la batería te dura semanas, como siempre."}}]}</script><article>
+<header class="post-head"><div class="topbar"><div class="group"><a class="pill" href="/blog">← Blog</a><a class="pill" href="/">Inicio</a></div><div class="meta"><span class="pill">Actualizada: 28 nov 2026</span><span class="pill">12 min de lectura</span></div></div>
 <h1 class="post-title">Le hice jailbreak a mi Kindle. Así lo puedes hacer tú.</h1><p class="post-lede">La guía que les prometí en Threads: inicio con rachas, biblioteca ordenada, protector propio e IA gratis. Paso a paso y con los errores que me pasaron, para que tú no los sufras.</p></header>
 <div class="post-cover"><img src="/media/2026-11/kindle-koreader-inicio-1984.jpg" alt="Kindle Basic con KOReader y SimpleUI: pantalla de inicio con 1984 en Leyendo actualmente, meta diaria y racha de 2 días" width="642" height="856"></div>
 <div class="prose">
-<p>Va, se los debo. Subí a Threads una foto de mi Kindle con pantalla de inicio, rachas de lectura y estadísticas, y muchísimos me pidieron el tutorial. Dije que haría video, pero mejor escribí esto: una guía que puedes tener abierta mientras lo haces, con los links y los errores que me pasaron a mí.</p>
+<p>Va, se los debo. Subí a Threads una foto de mi Kindle con pantalla de inicio, rachas y estadísticas, y muchísimos me pidieron el tutorial. Aquí está, explicado para que lo pueda hacer cualquiera: no necesitas saber de computadoras, solo seguir los pasos con calma.</p>
 
-<div class="thread"><div class="who"><span>✦</span>lavidadeuncreativo <small>en Threads</small></div>
-<p>Le hice jailbreak a mi Kindle y no sé cómo viví tanto tiempo sin esto 😭</p>
-<p>Ahora todo se ve mejor, tengo mis estadísticas, mi racha y todo en un lugar. Estoy empezando 1984 y ya llevo 2 días, 25 páginas esta semana.</p>
-<p>¿Qué están leyendo ustedes ahorita?</p>
-<p>Gracias <a href="https://www.threads.com/@ro.aguilars" target="_blank" rel="noopener">@ro.aguilars</a>, buen pedo por compartirlo.</p>
-<a class="pill dark" href="https://www.threads.com/share/DlRfFxwti" target="_blank" rel="noopener">Ver el post en Threads ↗</a></div>
-
-<p><strong>¿Tienes Windows o un Kindle distinto al mío?</strong> Usa el <a href="#asistente">asistente</a>: te arma tu guía exacta. Y la guía completa de abajo trae instrucciones para Mac y Windows.</p>
 <p>Al final vas a tener un Kindle que se ve y funciona así:</p>
 <ul>
 <li>Una pantalla de inicio con el libro que estás leyendo, metas diarias y racha de lectura.</li>
@@ -92,25 +101,40 @@
 <li>IA dentro del libro para explicarte un párrafo o hacerte un resumen (opcional y gratis).</li>
 </ul>
 
-<div class="toc"><strong>En esta guía</strong><ol>
-<li><a href="#asistente">Asistente: tu paso a paso</a></li>
-<li><a href="#rapida">La respuesta rápida</a></li>
-<li><a href="#antes">Antes de empezar</a></li>
-<li><a href="#paso-1">Paso 1: qué jailbreak te toca</a></li>
-<li><a href="#paso-2">Paso 2: bloquear actualizaciones</a></li>
-<li><a href="#paso-3">Paso 3: el jailbreak</a></li>
-<li><a href="#paso-4">Paso 4: KOReader</a></li>
-<li><a href="#paso-5">Paso 5: inicio con rachas y metas</a></li>
-<li><a href="#paso-6">Paso 6: biblioteca ordenada</a></li>
-<li><a href="#paso-7">Paso 7: protector de pantalla</a></li>
-<li><a href="#paso-8">Paso 8: IA dentro del libro</a></li>
-<li><a href="#errores">Lo que me salió mal</a></li>
-<li><a href="#faq">Preguntas frecuentes</a></li>
-</ol></div>
+<div class="start3">
+<div><span>1</span><strong>Pon tu Kindle en modo avión</strong><p>Ahorita mismo. Así no se actualiza y no pierdes la oportunidad. Desliza desde arriba de la pantalla y toca el avión.</p></div>
+<div><span>2</span><strong>Contesta 5 preguntas</strong><p>El asistente de abajo te dice qué método le toca a tu Kindle.</p></div>
+<div><span>3</span><strong>Sigue tu paso a paso</strong><p>Uno por uno, con calma. Marca cada paso con "Ya lo hice" y no te pierdes.</p></div>
+</div>
+<p class="kw-help" style="margin-top:12px">Necesitas: tu Kindle, el cable con el que lo cargas y una computadora (Mac o Windows). Tiempo: de 1 a 2 horas. Costo: $0.</p>
 
-<div class="kw-wrap" id="asistente"><h2>Tu paso a paso en 1 minuto</h2>
-<p>Contesta 5 preguntas y te armo la guía exacta para tu Kindle y tu computadora (Mac, Windows o Linux): qué jailbreak te toca y cada paso con los comandos ya listos.</p>
+<div class="kw-wrap" id="asistente"><p class="kw-kicker">Empieza aquí</p><h2>Tu paso a paso, hecho a tu medida</h2>
+<p>Contesta 5 preguntas y te armo la guía exacta para tu Kindle y tu computadora, con los comandos listos para copiar y pegar.</p>
 <div id="kw"><p class="callout soft">El asistente necesita JavaScript. Si no carga, sigue la guía completa de abajo.</p></div></div>
+
+<div class="calm"><h3>¿Te da miedo la parte de la computadora?</h3>
+<p>Es normal. En algunos pasos vas a usar <strong>Terminal</strong> (Mac) o <strong>PowerShell</strong> (Windows): una ventana donde le escribes instrucciones a la compu. No tienes que entender nada, solo copiar y pegar:</p>
+<ol><li>Toca el botón <strong>Copiar</strong> del cuadro negro.</li><li>Abre Terminal o PowerShell (el asistente te dice cómo).</li><li>Pega con <strong>Cmd + V</strong> (Mac) o <strong>Ctrl + V</strong> (Windows) y presiona <strong>Enter</strong>.</li></ol>
+<p>Si algo sale raro, no pasa nada: el jailbreak, tus libros y el Kindle aguantan. Revisa <a href="#errores">lo que me salió mal</a> o mantén presionado el botón de encendido 40 segundos para reiniciarlo.</p></div>
+
+<h2 id="glosario">Las palabras raras, en cristiano</h2>
+<div class="tbl"><table><thead><tr><th>Palabra</th><th>Qué significa</th></tr></thead><tbody>
+<tr><td>Jailbreak</td><td>Quitarle el candado a tu Kindle para que puedas instalarle cosas que Amazon no trae.</td></tr>
+<tr><td>KOReader</td><td>Una app gratis para leer, mucho más completa que la de Amazon. Vive dentro de tu Kindle junto a la normal.</td></tr>
+<tr><td>Plugin</td><td>Un extra que le agregas a KOReader, como la pantalla de inicio con rachas.</td></tr>
+<tr><td>Versión de software</td><td>El número de "sistema" de tu Kindle, tipo 5.18.1. Está en Ajustes &gt; Opciones del dispositivo &gt; Información del dispositivo.</td></tr>
+<tr><td>Raíz del Kindle</td><td>La carpeta principal que ves al abrir el Kindle en la compu (donde está la carpeta <code>documents</code>).</td></tr>
+<tr><td>Expulsar</td><td>Desconectar bien el Kindle de la compu antes de quitar el cable. En Mac: el ícono ⏏ junto a Kindle. En Windows: clic derecho &gt; Expulsar.</td></tr>
+<tr><td>DRM</td><td>El candado que Amazon le pone a los libros que compras ahí. Por eso esos se siguen leyendo en el Kindle normal.</td></tr>
+<tr><td>MTP</td><td>La forma en que se conectan los Kindle de 2021 en adelante. En Mac no salen en Finder y necesitas la app gratis OpenMTP.</td></tr>
+</tbody></table></div>
+
+<div class="thread"><div class="who"><span>✦</span>lavidadeuncreativo <small>en Threads</small></div>
+<p>Le hice jailbreak a mi Kindle y no sé cómo viví tanto tiempo sin esto 😭</p>
+<p>Ahora todo se ve mejor, tengo mis estadísticas, mi racha y todo en un lugar. Estoy empezando 1984 y ya llevo 2 días, 25 páginas esta semana.</p>
+<p>¿Qué están leyendo ustedes ahorita?</p>
+<p>Gracias <a href="https://www.threads.com/@ro.aguilars" target="_blank" rel="noopener">@ro.aguilars</a>, buen pedo por compartirlo.</p>
+<a class="pill dark" href="https://www.threads.com/share/DlRfFxwti" target="_blank" rel="noopener">Ver el post en Threads ↗</a></div>
 
 <h2 id="rapida">La respuesta rápida</h2>
 <p>Sí se puede, es gratis y a mí me tomó una tarde. Le haces jailbreak al Kindle, instalas KOReader (un lector gratuito y de código abierto) y le agregas plugins para la pantalla de inicio, la biblioteca y la IA.</p>
@@ -126,6 +150,8 @@
 </tbody></table></div>
 <p class="callout soft">Aviso honesto: hacerle jailbreak es bajo tu responsabilidad. Si sigues la guía de tu modelo el riesgo es bajo, pero no es cero. Y esto no es para piratear libros: úsalo con libros que compraste o que son de dominio público.</p>
 
+<details class="full" id="guia-completa"><summary>Ver la guía completa, paso por paso (para curiosos o si prefieres leer todo)</summary>
+<p class="kw-help">Esta es la versión larga, con mi caso de ejemplo (Kindle Basic 2019 con SpiderCat). Si ya usaste el asistente, no la necesitas.</p>
 <h2 id="antes">Antes de empezar (5 minutos que te salvan)</h2>
 <p class="callout"><strong>Lo más importante de toda la guía:</strong> pon tu Kindle en modo avión YA. Si se actualiza solo, puedes perder la oportunidad de hacerle jailbreak.</p>
 <ul class="check">
@@ -172,8 +198,8 @@ chmod +x Filler.sh
 <p><span class="os-tag">Mac + Kindle 2021 o más nuevo</span>El script no funciona con estos modelos en Mac. Usa <a href="https://github.com/jannikac/mtp-filler" target="_blank" rel="noopener">mtp-filler</a>, una app con botones que hace lo mismo: eliges tu Kindle y dejas unos 50 MB libres.</p>
 <p>Al final, en Información del dispositivo debes ver entre 50 y 90 MB libres. No te preocupes: esos GB los recuperas en el paso 3.</p>
 
-<h2 id="paso-3">Paso 3: el jailbreak</h2>
-<p>Aquí sigues la guía del método que te tocó en kindlemodding.org. Te cuento cómo fue con SpiderCat para que veas que no es nada del otro mundo.</p>
+<h2 id="paso-3">Paso 3: el jailbreak (ejemplo con SpiderCat)</h2>
+<p class="callout soft">Estos pasos son solo para SpiderCat. Si te tocó otro método, <a href="#asistente">el asistente</a> te da los tuyos.</p>
 <ol>
 <li>Descarga <code>spidercat.azw3</code> desde su guía en kindlemodding.org y cópialo a la carpeta <code>documents</code> del Kindle.</li>
 <li>Expulsa el Kindle y desconéctalo.</li>
@@ -298,6 +324,8 @@ Get-ChildItem Libros</code></pre>
 </ol>
 <figure class="shot"><img src="/media/2026-11/kindle-koassistant-gemini.jpg" alt="Ajustes rápidos de KOAssistant en KOReader con Gemini como proveedor e idioma español" width="900" height="1600"><figcaption>KOAssistant ya configurado con Gemini y en español.</figcaption></figure>
 <p>Si te pregunta por "Agregar proveedor personalizado", no es por ahí: Gemini ya viene en la lista.</p>
+
+</details>
 
 <h2 id="errores">Lo que me salió mal (para que a ti no)</h2>
 <div class="tbl"><table>
