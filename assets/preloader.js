@@ -1,9 +1,11 @@
-/* Preloader del inicio: "¿Vas a desperdiciar otro día?" palabra por palabra y una cortina que sube.
+/* Preloader: "¿Vas a desperdiciar otro día?" en el inicio y "¿Tienes tiempo para leer?" en el blog, palabra por palabra y una cortina que sube.
    Sale una vez por visita, dura menos de 3 s, se salta con clic o tecla y no aparece con "reducir movimiento". */
 (function () {
   "use strict";
   var d = document, html = d.documentElement;
-  try { if (sessionStorage.getItem("pl-seen")) return; } catch (e) {}
+  var isBlog = /^\/blog\/?$/.test(location.pathname);
+  var KEY = "pl-seen" + (isBlog ? "-blog" : "");
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   html.classList.add("pl-on");
@@ -13,7 +15,7 @@
     ".pl{visibility:visible;position:fixed;inset:0;z-index:2147483645;background:#0f0f0e;color:#f4f1ea;display:grid;place-items:center;padding:6vw;" +
     "transition:transform 1s cubic-bezier(.76,0,.24,1);will-change:transform}" +
     ".pl.up{transform:translateY(-100%)}" +
-    ".pl p{margin:0;max-width:16ch;text-align:center;font:400 clamp(44px,8.2vw,128px)/.98 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.045em}" +
+    ".pl p{margin:0;white-space:nowrap;text-align:center;font:400 min(6.8vw,76px)/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em}" +
     ".pl p em{font-family:\"Instrument Serif\",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em}" +
     ".pl .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .02em .1em;margin:-.04em -.02em -.1em}" +
     ".pl .w>span{display:inline-block;transform:translateY(110%) rotate(4deg);filter:blur(8px);opacity:0;" +
@@ -24,12 +26,14 @@
     ".pl.go small{opacity:1}";
   d.head.appendChild(st);
 
-  var words = [["¿Vas", 0], ["a", 0], ["desperdiciar", 0], ["otro", 1], ["día?", 1]];
+  var words = isBlog
+    ? [["¿Tienes", 0], ["tiempo", 0], ["para", 1], ["leer?", 1]]
+    : [["¿Vas", 0], ["a", 0], ["desperdiciar", 0], ["otro", 1], ["día?", 1]];
   var done = false, pl;
 
   function finish() {
     if (done) return; done = true;
-    try { sessionStorage.setItem("pl-seen", "1"); } catch (e) {}
+    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
     if (!pl) { html.classList.remove("pl-on"); window.dispatchEvent(new Event("pl:done")); return; }
     pl.classList.add("out");
     setTimeout(function () {
