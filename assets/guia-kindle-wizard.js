@@ -345,6 +345,10 @@
         ["¿Abriste el diccionario de Amazon y se congeló?", "Reinicio forzado (botón de encendido 40 segundos). No se pierde nada; no lo vuelvas a abrir en KOReader."]],
       after: [eject]});
 
+    S.push({t: "Para que no se rompa",
+      body: "<p>Ya quedó. Para no perder el jailbreak ni tus libros:</p>" + checks(["<strong>No</strong> restablezcas de fábrica.", "<strong>No</strong> actualices el software a mano ni copies archivos <code>update...bin</code>.", "<strong>No</strong> cierres sesión de Amazon sin respaldar tu carpeta <code>documents</code>.", "<strong>No</strong> borres <code>libkh</code>, <code>koreader</code> ni el \"libro\" KOReader."]) + "<p>Sí puedes prender el WiFi, reiniciarlo y seguir comprando en Amazon. Para revisar que sigue con jailbreak, escribe <code>;log</code> en la búsqueda del Kindle. Lista completa: <a href=\"#no-hacer\">lo que NO debes hacer</a>.</p>",
+      after: []});
+
     S.push({t: "Lo opcional", body: "<p>Tu propio protector de pantalla: <a href=\"#paso-7\">paso 7</a>. IA dentro del libro con Gemini gratis: <a href=\"#paso-8\">paso 8</a>. Los plugins se instalan igual que SimpleUI: copiando su carpeta a <code>koreader/plugins</code> con KOReader cerrado.</p>", after: []});
 
     var howto = os === "mac" ? "Para abrir Terminal: presiona Cmd + Espacio, escribe Terminal y presiona Enter. Para pegar: Cmd + V."
