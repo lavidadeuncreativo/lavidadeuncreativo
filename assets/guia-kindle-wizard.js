@@ -249,6 +249,7 @@
 
   function render(os, model, fw, blacklisted, ads) {
     var out = $("#kw-out"), mtp = MTP.indexOf(model.n) !== -1;
+    if (window.fxSetModel) window.fxSetModel(model.n);
     var jbs = findJbs(model.n, fw, blacklisted, ads);
     var osName = {mac: "Mac", win: "Windows", linux: "Linux"}[os];
     if (!jbs.length) {
@@ -335,7 +336,23 @@
       see: "Al abrir KOReader sale una pantalla de bienvenida de SimpleUI para elegir un diseño.",
       fail: [["¿No sale nada nuevo?", "Entra a <code>koreader/plugins/simpleui.koplugin</code>: adentro debe estar <code>main.lua</code> directo. Si ves otra carpeta en medio, saca su contenido."],
         ["¿Sigue sin salir?", "Cierra KOReader (☰ &gt; Salir) y ábrelo otra vez."]],
-      after: [eject, "Abre KOReader, elige un diseño y en Ajustes (barra de abajo) activa Leyendo actualmente, Objetivos y Racha.", "Pon la meta diaria en minutos: que diga \"m\", no \"h\"."]});
+      after: [eject, "Abre KOReader, elige un diseño y en Ajustes (barra de abajo) activa Leyendo actualmente, Objetivos y Racha.", "Pon la meta diaria en minutos: que diga \"m\", no \"h\".", "Más trucos (qué se ve, mover módulos, el botón Apagar): <a href=\"#inicio\">Tu pantalla de inicio</a>."]});
+
+    S.push({t: "Tu fondo de pantalla",
+      before: ["Elige una imagen vertical que te guste (mejor si tiene buen contraste).", "<strong>KOReader cerrado</strong>: toca arriba &gt; ☰ &gt; Salir."],
+      body: "<ol><li>Prepárala con " + '<a href="#fondo">la herramienta de fondos</a>' + " (ya tiene elegido tu Kindle). Elige tu imagen y toca Descargar mi fondo: se baja como <code>fondo-kindle.jpg</code>.</li>" +
+        "<li>" + openKindle(os, mtp) + "</li>" +
+        "<li>Entra a <code>koreader</code> y crea ahí una carpeta llamada <code>screensavers</code> (" + (os === "win" ? "clic derecho &gt; Nuevo &gt; Carpeta" : os === "mac" && !mtp ? "clic derecho &gt; Nueva carpeta" : "botón de nueva carpeta") + "). Si ya existe, solo entra.</li>" +
+        "<li>Arrastra <code>fondo-kindle.jpg</code> adentro.</li>" +
+        "<li>" + eject + "</li>" +
+        "<li>Abre KOReader. Toca la franja de arriba &gt; engrane &gt; Pantalla &gt; Pantalla de bloqueo &gt; Fondo de pantalla.</li>" +
+        "<li>Marca <strong>Mostrar una imagen personalizada o una cubierta…</strong></li>" +
+        "<li>Entra a <strong>Imágenes personalizadas</strong>, elige la opción para escoger imagen y busca <code>koreader</code> &gt; <code>screensavers</code> &gt; <code>fondo-kindle.jpg</code>.</li></ol>",
+      see: "Presiona una vez el botón de encendido: aparece tu imagen. Presiónalo otra vez para despertarlo.",
+      fail: [["¿Sale la pantalla de Amazon?", "Tu fondo solo sale si lo duermes <strong>dentro de KOReader</strong>. Abre KOReader y prueba otra vez."],
+        ["¿Sale la portada del libro?", "Quedó marcada la opción de cubierta. Marca la de imagen personalizada."],
+        ["¿No encuentras tu archivo?", "Revisa que esté en <code>koreader/screensavers</code> y que lo copiaste con KOReader cerrado. Más soluciones en <a href=\"#fondo\">Tu fondo de pantalla</a>."]],
+      after: ["¿Texto encima de la imagen? En el mismo menú, entra a Mensaje de la pantalla de reposo y desmárcalo."]});
 
     S.push({t: "Biblioteca ordenada",
       before: ["KOReader cerrado (☰ &gt; Salir).", "Kindle conectado a la compu."],
@@ -349,7 +366,7 @@
       body: "<p>Ya quedó. Para no perder el jailbreak ni tus libros:</p>" + checks(["<strong>No</strong> restablezcas de fábrica.", "<strong>No</strong> actualices el software a mano ni copies archivos <code>update...bin</code>.", "<strong>No</strong> cierres sesión de Amazon sin respaldar tu carpeta <code>documents</code>.", "<strong>No</strong> borres <code>libkh</code>, <code>koreader</code> ni el \"libro\" KOReader."]) + "<p>Sí puedes prender el WiFi, reiniciarlo y seguir comprando en Amazon. Para revisar que sigue con jailbreak, escribe <code>;log</code> en la búsqueda del Kindle. Lista completa: <a href=\"#no-hacer\">lo que NO debes hacer</a>.</p>",
       after: []});
 
-    S.push({t: "Lo opcional", body: "<p>Tu propio protector de pantalla: <a href=\"#paso-7\">paso 7</a>. IA dentro del libro con Gemini gratis: <a href=\"#paso-8\">paso 8</a>. Los plugins se instalan igual que SimpleUI: copiando su carpeta a <code>koreader/plugins</code> con KOReader cerrado.</p>", after: []});
+    S.push({t: "Lo opcional", body: "<p>Para leer cómodo (luz, letra, cómo volver a tus libros de Amazon): <a href=\"#lectura\">lo básico de KOReader</a>. IA dentro del libro con Gemini gratis: <a href=\"#paso-8\">paso 8</a>. Los plugins se instalan igual que SimpleUI: copiando su carpeta a <code>koreader/plugins</code> con KOReader cerrado.</p>", after: []});
 
     var howto = os === "mac" ? "Para abrir Terminal: presiona Cmd + Espacio, escribe Terminal y presiona Enter. Para pegar: Cmd + V."
       : os === "win" ? "Para abrir PowerShell: presiona la tecla Windows, escribe PowerShell y presiona Enter. Para pegar: Ctrl + V (o clic derecho)."
