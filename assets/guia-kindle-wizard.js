@@ -334,7 +334,9 @@
       before: ["<strong>KOReader cerrado</strong>: toca arriba &gt; ☰ &gt; Salir. Si queda abierto, puede borrar lo que copies.", "Kindle conectado a la compu."],
       body: "<ol><li>Descarga " + a("https://github.com/doctorhetfield-cmd/simpleui.koplugin/releases/latest", "simpleui.koplugin.zip") + " (está en la sección Assets) y " + unzip(os) + ".</li><li>Abre el Kindle en tu compu y entra a <code>koreader</code> &gt; <code>plugins</code>.</li><li>Arrastra ahí la carpeta <code>simpleui.koplugin</code>.</li></ol>",
       see: "Al abrir KOReader sale una pantalla de bienvenida de SimpleUI para elegir un diseño.",
-      fail: [["¿No sale nada nuevo?", "Entra a <code>koreader/plugins/simpleui.koplugin</code>: adentro debe estar <code>main.lua</code> directo. Si ves otra carpeta en medio, saca su contenido."],
+      fail: [["¿Tienes una carpeta que se llama <code>simpleui.koplugin-3.1.1</code> (o con otro número)?", "Descargaste el \"Source code\" en vez de <code>simpleui.koplugin.zip</code>. KOReader ignora esa carpeta. Bórrala, y que solo quede una llamada exactamente <code>simpleui.koplugin</code>."],
+        ["¿No sale nada nuevo?", "Entra a <code>koreader/plugins/simpleui.koplugin</code> desde la compu: adentro debe estar <code>main.lua</code> directo. Si ves otra carpeta en medio, saca su contenido. (Desde el Kindle no se ve <code>main.lua</code>: KOReader solo muestra libros.)"],
+        ["¿Abriste la carpeta del plugin en el Kindle y no pasa nada?", "Es normal: el plugin no se abre tocándolo. Se activa solo al abrir KOReader."],
         ["¿Sigue sin salir?", "Cierra KOReader (☰ &gt; Salir) y ábrelo otra vez."]],
       after: [eject, "Abre KOReader, elige un diseño y en Ajustes (barra de abajo) activa Leyendo actualmente, Objetivos y Racha.", "Pon la meta diaria en minutos: que diga \"m\", no \"h\".", "Más trucos (qué se ve, mover módulos, el botón Apagar): <a href=\"#inicio\">Tu pantalla de inicio</a>."]});
 
