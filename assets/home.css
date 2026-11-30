@@ -181,7 +181,7 @@ background-image:radial-gradient(120% 90% at 100% 110%,rgba(179,18,29,.35),trans
 /* Antojo: papel crema, rojo y su logo */
 .hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]){background:#faf2e9;color:#261b19;border-color:#ead9cc}
 .hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) .hm-emoji{display:none}
-.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"])::before{content:"";position:absolute;top:14px;right:14px;width:92px;height:54px;background:url(/media/brand/antojo.svg) no-repeat center/contain;z-index:2;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"])::before{content:"";position:absolute;top:14px;right:14px;width:92px;height:54px;background:url(/media/brand/antojo-logo.svg) no-repeat center/contain;z-index:2;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]):hover::before{transform:rotate(-6deg) scale(1.06)}
 .hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) .hm-label{background:#a50621;color:#fff}
 .hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) h3{color:#261b19}
