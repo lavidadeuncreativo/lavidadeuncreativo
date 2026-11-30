@@ -33,7 +33,9 @@
     "pensamientos": "thoughts", "fotos": "photos", "y hasta": "and even",
     "guías para hacer cosas con IA": "guides to build things with AI",
     ". Date la vuelta, seguro hay algo que te sirva.": ". Look around, there's probably something for you.",
-    "Todos": "All",
+    "Todos": "All", "Todo": "All", "Guías": "Guides",
+    "Lo último que escribí": "Latest writing", "Ver todo el blog →": "See the whole blog →",
+    "Expediente 001: Bibi Aisha y la realidad de las mujeres en Afganistán.": "Case file 001: Bibi Aisha and the reality of women in Afghanistan.",
     /* Entre vivos y muertos */
     "Expedientes": "Case files", "Cómo investigamos": "How we investigate", "Redes": "Social",
     "3:33 a.m.": "3:33 a.m.", "nadie abrió la puerta": "nobody opened the door", "caso sin resolver": "unsolved case",
@@ -47,7 +49,11 @@
     "El archivo": "The archive", "Exp. 001": "File 001", "En investigación": "Under investigation",
     "Estamos abriendo el archivo. El primer expediente escrito sale pronto. Mientras, los casos viven en nuestras redes.":
       "We're opening the archive. The first written case file is coming soon. Meanwhile, the cases live on our socials.",
-    "Abierto": "Open", "Método": "Method", "Recopilamos": "We collect",
+    "El siguiente expediente se está armando. Mientras, los casos viven en nuestras redes.": "The next case file is being put together. Meanwhile, the cases live on our socials.",
+    "Abierto": "Open", "Exp. 002": "File 002", "Leer expediente": "Read case file",
+    "El rostro que el silencio no pudo borrar": "The face silence couldn't erase",
+    "Bibi Aisha y la realidad de las mujeres en Afganistán.": "Bibi Aisha and the reality of women in Afghanistan.",
+    "Afganistán · 2010": "Afghanistan · 2010", "← Archivo": "← Archive", "Sin condena": "No conviction", "Portada": "Cover", "Método": "Method", "Recopilamos": "We collect",
     "Notas de periódico, archivos, testimonios y lo que nos mandan ustedes.": "Newspaper clippings, records, testimonies and whatever you send us.",
     "Investigamos": "We investigate",
     "Cruzamos fechas y fuentes, y separamos lo comprobado de lo que es leyenda.": "We cross-check dates and sources, and separate what's proven from what's legend.",
@@ -151,7 +157,7 @@
   }
 
   /* En el artículo: aviso de que la guía está en español, con traducción automática */
-  var lede = d.querySelector("body.pg .post-lede");
+  var lede = d.querySelector("body.pg .post-lede, .ev-case-lede");
   if (lede) {
     var note = d.createElement("p");
     note.className = "lx-note"; note.hidden = true;

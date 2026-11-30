@@ -163,3 +163,84 @@ body.hm{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media (max-width:560px){.hm-card:not(.big) .hm-emoji{display:none}}
 html,body.hm{overflow-x:clip}
+
+/* Personalidad de cada proyecto (se detecta por el link, así sirve aunque el hub regenere el inicio) */
+/* Entre vivos y muertos: negro, rojo y grano */
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]){background:#070707;color:#e9e3d7;border-color:#1d1b19;
+background-image:radial-gradient(120% 90% at 100% 110%,rgba(179,18,29,.35),transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) .hm-emoji{display:none}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) .hm-label{background:transparent;color:#d0202c;border:1px solid rgba(208,32,44,.55);font:400 11px/1 "Special Elite","Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"])::before{content:"EXP. 001";position:absolute;top:18px;right:16px;font:400 11px/1 "Special Elite","Courier New",monospace;letter-spacing:.16em;color:#6d675e;z-index:2}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) h3{font:italic 400 clamp(24px,2.3vw,32px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;color:#fff}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]):hover h3{animation:hmFlick 1.2s steps(1) 1}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) .hm-subs a{background:rgba(255,255,255,.06);color:#e9e3d7;border-color:rgba(255,255,255,.12)}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) .hm-go{background:#b3121d;color:#fff}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"])::after{background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(233,227,215,.16),rgba(179,18,29,.08) 40%,transparent 65%)}
+@keyframes hmFlick{0%{opacity:1}12%{opacity:.2}18%{opacity:1}30%{opacity:.4}36%{opacity:1}}
+
+/* Antojo: papel crema, rojo y su logo */
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]){background:#faf2e9;color:#261b19;border-color:#ead9cc}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) .hm-emoji{display:none}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"])::before{content:"";position:absolute;top:14px;right:14px;width:92px;height:54px;background:url(/media/brand/antojo.svg) no-repeat center/contain;z-index:2;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]):hover::before{transform:rotate(-6deg) scale(1.06)}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) .hm-label{background:#a50621;color:#fff}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) h3{color:#261b19}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) .hm-subs a{background:#fff;border-color:#e3d2c5;color:#a50621}
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"]) .hm-go{background:#a50621;color:#fff}
+
+/* Los Muertos Mezcal: barro, hueso y agave */
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"]){background:linear-gradient(160deg,#5b2e1d,#2a130b 70%);color:#f1e6d4;border-color:#4a2416;
+background-image:radial-gradient(90% 70% at 0% 0%,rgba(216,178,122,.18),transparent 60%),linear-gradient(160deg,#5b2e1d,#2a130b 70%)}
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"]) .hm-emoji{display:none}
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"])::before{content:"";position:absolute;top:4px;right:-6px;width:118px;height:118px;background:url(/media/brand/agave.svg) no-repeat center/contain;opacity:.9;z-index:1;transform-origin:50% 100%;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"]):hover::before{transform:rotate(-5deg) scale(1.05)}
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"]) .hm-label{background:rgba(241,230,212,.12);color:#f1e6d4;border:1px solid rgba(241,230,212,.22)}
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"]) h3{font:italic 400 clamp(24px,2.3vw,32px)/1.02 "Instrument Serif",Georgia,serif;color:#f6ecdc}
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"]) .hm-go{background:#d8b27a;color:#2a130b}
+@media (max-width:560px){
+.hm-card:is(:has(> a.hm-main[href*="antojocateringclub"]),[href*="antojocateringclub"])::before{width:62px;height:38px;top:auto;bottom:12px;right:12px}
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"])::before{width:78px;height:78px;top:auto;bottom:-4px;right:-8px}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"])::before{display:none}
+.hm-card:not(.big) :is(h3){font-size:clamp(15px,4.3vw,22px)}
+}
+@media (prefers-reduced-motion:reduce){.hm-card:hover h3{animation:none}}
+
+/* Lo último que escribí: lista editorial del blog en el inicio */
+.hm-reads{margin-top:clamp(40px,6vw,72px)}
+.hm-reads header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:16px;border-bottom:1px solid var(--ln)}
+.hm-reads h2{margin:0;font:400 clamp(30px,4vw,48px)/1 "Instrument Serif",Georgia,serif;letter-spacing:-.02em}
+.hm-reads header a{font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.hm-reads header a:hover{text-decoration:underline;text-underline-offset:4px}
+.hm-reads ol{list-style:none;margin:0;padding:0}
+.hm-reads li a{position:relative;display:grid;grid-template-columns:48px 190px 1fr 40px;align-items:center;gap:16px;padding:22px 4px;border-bottom:1px solid var(--ln);text-decoration:none;color:inherit;transition:padding .45s cubic-bezier(.2,.8,.2,1),background .3s}
+.hm-reads .n{font:500 13px/1 ui-monospace,Menlo,monospace;color:var(--mut)}
+.hm-reads .k{font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-reads .t{font-size:clamp(19px,2.1vw,26px);font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.hm-reads .g{justify-self:end;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--ln);transition:background .3s,color .3s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.hm-reads li a img{position:absolute;right:76px;top:50%;width:150px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;pointer-events:none;opacity:0;transform:translateY(-50%) rotate(-5deg) scale(.7);transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 18px 40px -14px rgba(0,0,0,.45);z-index:2}
+.hm-reads li a:hover{padding-left:16px}
+.hm-reads li a:hover .g{background:var(--ink);color:var(--bg);transform:rotate(-45deg)}
+.hm-reads li a:hover img{opacity:1;transform:translateY(-50%) rotate(-3deg) scale(1)}
+.hm-reads li a.ev .k{color:#b3121d}
+.hm-reads li a.ev:hover .g{background:#b3121d;border-color:#b3121d;color:#fff}
+@media (hover:none),(max-width:760px){.hm-reads li a img{display:none}}
+@media (max-width:640px){
+.hm-reads li a{grid-template-columns:32px 1fr 36px;grid-template-rows:auto auto;gap:4px 12px;padding:18px 2px}
+.hm-reads .n{grid-row:1/3}
+.hm-reads .k{grid-column:2;font-size:12px}
+.hm-reads .t{grid-column:2;font-size:18px}
+.hm-reads .g{grid-column:3;grid-row:1/3}
+.hm-reads h2{font-size:30px}
+}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) .hm-label{letter-spacing:.06em;font-size:10.5px;max-width:calc(100% - 78px)}
+.hm-logo{white-space:nowrap}
+@media (max-width:560px){
+.hm-card:is(:has(> a.hm-main[href*="losmuertosmezcal"]),[href*="losmuertosmezcal"]) h3,.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) h3{font-size:clamp(20px,5.6vw,24px);-webkit-line-clamp:4}
+.hm-card:is(:has(> a.hm-main[href*="entrevivosymuertos"]),[href*="entrevivosymuertos"]) .hm-label{max-width:100%;font-size:10px;letter-spacing:.04em}
+}
+@media (max-width:420px){
+.hm-nav{gap:8px;padding-left:14px;padding-right:14px}
+.hm-logo{font-size:14px!important}
+.hm-cta{padding:8px 11px!important;font-size:12px!important}
+.lx>button{padding:7px 8px!important;font-size:11.5px!important}
+}

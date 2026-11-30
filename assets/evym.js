@@ -42,7 +42,7 @@
 
   function reveal() {
     if (reduce || !("IntersectionObserver" in window)) return;
-    var items = Array.prototype.slice.call(d.querySelectorAll(".ev-hero-in > *, .ev-sec-h, .ev-file, .ev-steps li, .ev-ask > *, .ev-foot"));
+    var items = Array.prototype.slice.call(d.querySelectorAll(".ev-hero-in > *, .ev-sec-h, .ev-file, .ev-steps li, .ev-ask > *, .ev-foot, .ev-case-h > *, .ev-ficha, .ev-prose > *, .ev-timeline li, .ev-banned li"));
     items.forEach(function (el, i) { el.classList.add("ev-ri"); el.style.transitionDelay = (el.closest(".ev-hero") ? i * 120 : (i % 3) * 90) + "ms"; });
     d.documentElement.classList.add("ev-rv");
     var io = new IntersectionObserver(function (es) {
@@ -51,4 +51,12 @@
     items.forEach(function (el) { io.observe(el); });
   }
   if (d.documentElement.classList.contains("pl-on")) window.addEventListener("pl:done", reveal, {once: true}); else reveal();
+
+  /* Barra roja de progreso en los expedientes */
+  var bar = d.querySelector(".ev-prog i");
+  if (bar) {
+    var tick = false;
+    var upd = function () { tick = false; var h = d.documentElement.scrollHeight - innerHeight; bar.style.setProperty("--p", h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); };
+    addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, {passive: true}); upd();
+  }
 })();
