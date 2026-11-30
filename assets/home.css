@@ -162,3 +162,4 @@ body.hm{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .hm-nav::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
 }
 @media (max-width:560px){.hm-card:not(.big) .hm-emoji{display:none}}
+html,body.hm{overflow-x:clip}

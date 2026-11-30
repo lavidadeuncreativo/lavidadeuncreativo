@@ -75,7 +75,7 @@
   var cw = $$(".a", svg), ccw = $$(".b", svg), W = 0, H = 0, L = 1;
 
   function shape() {
-    W = window.innerWidth; H = window.innerHeight;
+    W = document.documentElement.clientWidth; H = window.innerHeight;
     var i = 1.5, r = Math.min(18, W / 10), x0 = i, y0 = i, x1 = W - i, y1 = H - i, cx = W / 2;
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var right = "M" + cx + " " + y0 + " H" + (x1 - r) + " Q" + x1 + " " + y0 + " " + x1 + " " + (y0 + r) + " V" + (y1 - r) + " Q" + x1 + " " + y1 + " " + (x1 - r) + " " + y1 + " H" + cx;
@@ -133,8 +133,7 @@
   var bar = d.createElement("nav");
   bar.className = "pg-dock"; bar.setAttribute("aria-label", "Navegación del artículo");
   bar.innerHTML = '<a href="/">Inicio</a><a href="/blog">Blog</a>' +
-    (heads.length ? '<button type="button" aria-expanded="false" aria-controls="pg-sheet">Índice</button>' : "") +
-    '<span class="pg-dock-p" aria-hidden="true"></span>';
+    (heads.length ? '<button type="button" aria-expanded="false" aria-controls="pg-sheet">Índice</button>' : "");
   d.body.appendChild(bar);
   if (!heads.length) return;
   var sheet = d.createElement("div");

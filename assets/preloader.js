@@ -1,4 +1,4 @@
-/* Preloader: "¿Vas a desperdiciar otro día?" en el inicio y "¿Tienes tiempo para leer?" en el blog, palabra por palabra y una cortina que sube.
+/* Preloader: "¿Vas a desperdiciar otro día?" en el inicio y "¿Tiempo para leer?" en el blog, palabra por palabra y una cortina que sube.
    Sale una vez por visita, dura menos de 3 s, se salta con clic o tecla y no aparece con "reducir movimiento". */
 (function () {
   "use strict";
@@ -27,7 +27,7 @@
   d.head.appendChild(st);
 
   var words = isBlog
-    ? [["¿Tienes", 0], ["tiempo", 0], ["para", 1], ["leer?", 1]]
+    ? [["¿Tiempo", 0], ["para", 1], ["leer?", 1]]
     : [["¿Vas", 0], ["a", 0], ["desperdiciar", 0], ["otro", 1], ["día?", 1]];
   var done = false, pl;
 

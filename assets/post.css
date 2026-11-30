@@ -83,7 +83,7 @@ body.pg .foot{border-top:1px solid var(--ln)}
 .rv .rv-i.in{opacity:1;filter:none;transform:none}
 
 /* Borde de progreso estilo Siri */
-.pg-edge{position:fixed;inset:0;z-index:60;pointer-events:none;width:100vw;height:100vh}
+.pg-edge{position:fixed;inset:0;z-index:60;pointer-events:none;width:100%;height:100%}
 .pg-edge path{fill:none}
 .pg-edge .track{stroke:rgba(0,0,0,.05);stroke-width:2}
 .pg-edge .bar{stroke-width:2.5;stroke-linecap:round}
@@ -95,12 +95,11 @@ body.pg .prose :not(pre)>code{overflow-wrap:anywhere}
 /* Barra flotante del artículo (solo celular y tablet) */
 .pg-dock{display:none}
 @media (max-width:900px){
-.pg-edge{display:none}
+.pg-edge{z-index:35}.pg-edge .glow{stroke-width:6;filter:blur(5px)}
 .pg-dock{display:flex;position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;gap:2px;padding:6px;border-radius:999px;overflow:hidden;
 background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(0,0,0,.07);box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .pg-dock a,.pg-dock button{padding:10px 16px;border-radius:999px;font:500 14px/1 var(--sans);color:#141414;text-decoration:none;background:none;border:0;white-space:nowrap}
 .pg-dock button{background:#141414;color:#fff}
-.pg-dock-p{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(var(--pgp,0));background:linear-gradient(90deg,#ff4fd8,#7b5cff,#3fa9ff,#ff8a3d);transition:transform .15s linear}
 body.pg{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .pg-sheet{position:fixed;inset:0;z-index:80}
 .pg-sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.32);opacity:0;transition:opacity .3s}
@@ -116,4 +115,15 @@ html.pg-lock{overflow:hidden}
 @media (max-width:640px){
 .pg-meta{gap:8px 14px}.pg-meta .who{flex-basis:100%;justify-content:center}.pg-meta i:first-of-type{display:none}
 }
-@media (prefers-reduced-motion:reduce){.pg-sheet-in,.pg-sheet-bg,.pg-dock-p{transition:none}}
+@media (prefers-reduced-motion:reduce){.pg-sheet-in,.pg-sheet-bg{transition:none}}
+
+/* Nada se sale de lado en iPhone */
+html,body.pg{overflow-x:clip}
+@supports not (overflow:clip){body.pg{overflow-x:hidden}}
+body.pg img,body.pg video,body.pg canvas,body.pg iframe{max-width:100%}
+@media (max-width:640px){
+body.pg .prose .tbl{overflow:visible}
+body.pg .prose .tbl table{table-layout:fixed;width:100%;min-width:0}
+body.pg .prose .tbl :is(td,th){font-size:14px;line-height:1.45;padding:10px 8px;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;vertical-align:top}
+}
+@media (max-width:640px){body.pg .prose pre,body.pg .prose pre code{white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}body.pg .prose pre{overflow-x:hidden;font-size:13px}}
