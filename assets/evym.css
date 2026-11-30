@@ -159,3 +159,14 @@ a.ev-file:hover .ev-go{transform:translateX(4px);color:var(--ink)}
 .ev-cover-frame::after{z-index:0;top:34%;bottom:34%}
 .ev-cover-frame b{margin-top:auto;margin-bottom:6px}
 .ev-case-page .ev-nav{background:linear-gradient(#060606 62%,#06060000)}
+/* Dos teorías lado a lado */
+.ev-split{margin:44px 0}
+.ev-split h3{margin:0 0 16px;font:400 13px/1 var(--type);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.ev-split-g{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ev-split-g>div{background:#0b0b0a;padding:24px 22px}
+.ev-split-g>div:last-child{background:linear-gradient(160deg,rgba(179,18,29,.14),#0b0b0a 60%)}
+.ev-split h4{font:400 italic 28px/1.1 var(--serif);color:var(--ink);margin:12px 0 10px}
+.ev-split p{margin:0;font-size:15.5px;line-height:1.6;color:var(--mut)}
+.ev-src-t{display:block;color:var(--ink)}
+.ev-prose strong{color:#fff;font-weight:600}
+@media (max-width:640px){.ev-split-g{grid-template-columns:1fr}}

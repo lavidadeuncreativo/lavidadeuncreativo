@@ -50,7 +50,10 @@
     "Estamos abriendo el archivo. El primer expediente escrito sale pronto. Mientras, los casos viven en nuestras redes.":
       "We're opening the archive. The first written case file is coming soon. Meanwhile, the cases live on our socials.",
     "El siguiente expediente se está armando. Mientras, los casos viven en nuestras redes.": "The next case file is being put together. Meanwhile, the cases live on our socials.",
-    "Abierto": "Open", "Exp. 002": "File 002", "Leer expediente": "Read case file",
+    "Abierto": "Open", "Exp. 002": "File 002", "Exp. 003": "File 003", "Sin resolver": "Unsolved", "Canadá · 1989": "Canada · 1989",
+    "Siete años de acoso y un final que nadie pudo explicar": "Seven years of stalking and an ending no one could explain",
+    "El caso Cindy James.": "The Cindy James case.", "Expediente 002: el caso Cindy James.": "Case file 002: the Cindy James case.",
+    "Expediente 001 →": "Case file 001 →", "Expediente 002 →": "Case file 002 →", "Leer expediente": "Read case file",
     "El rostro que el silencio no pudo borrar": "The face silence couldn't erase",
     "Bibi Aisha y la realidad de las mujeres en Afganistán.": "Bibi Aisha and the reality of women in Afghanistan.",
     "Afganistán · 2010": "Afghanistan · 2010", "← Archivo": "← Archive", "Sin condena": "No conviction", "Portada": "Cover", "Método": "Method", "Recopilamos": "We collect",

@@ -42,7 +42,7 @@
 
   function reveal() {
     if (reduce || !("IntersectionObserver" in window)) return;
-    var items = Array.prototype.slice.call(d.querySelectorAll(".ev-hero-in > *, .ev-sec-h, .ev-file, .ev-steps li, .ev-ask > *, .ev-foot, .ev-case-h > *, .ev-ficha, .ev-prose > *, .ev-timeline li, .ev-banned li"));
+    var items = Array.prototype.slice.call(d.querySelectorAll(".ev-hero-in > *, .ev-sec-h, .ev-file, .ev-steps li, .ev-ask > *, .ev-foot, .ev-case-h > *, .ev-ficha, .ev-prose > *, .ev-timeline li, .ev-banned li, .ev-split-g > div"));
     items.forEach(function (el, i) { el.classList.add("ev-ri"); el.style.transitionDelay = (el.closest(".ev-hero") ? i * 120 : (i % 3) * 90) + "ms"; });
     d.documentElement.classList.add("ev-rv");
     var io = new IntersectionObserver(function (es) {
