@@ -244,3 +244,14 @@ background-image:radial-gradient(90% 70% at 0% 0%,rgba(216,178,122,.18),transpar
 .hm-cta{padding:8px 11px!important;font-size:12px!important}
 .lx>button{padding:7px 8px!important;font-size:11.5px!important}
 }
+
+/* Tarjeta con foto: desenfoque progresivo abajo para que el título siempre se lea */
+.hm-card.photo img{object-position:50% 30%}
+.hm-card.photo::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+background:linear-gradient(0deg,rgba(12,12,12,.86) 0%,rgba(12,12,12,.62) 26%,rgba(12,12,12,.18) 46%,rgba(12,12,12,0) 60%);
+-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);
+-webkit-mask-image:linear-gradient(0deg,#000 30%,rgba(0,0,0,.6) 44%,transparent 62%);mask-image:linear-gradient(0deg,#000 30%,rgba(0,0,0,.6) 44%,transparent 62%)}
+.hm-card.photo .hm-text,.hm-card.photo .hm-label,.hm-card.photo .hm-go{position:relative;z-index:3}
+.hm-card.photo .hm-go{position:absolute}
+.hm-card.photo h3{text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.hm-card.photo small{color:rgba(255,255,255,.86)}
