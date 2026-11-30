@@ -26,9 +26,11 @@
     ".pl.go small{opacity:1}";
   d.head.appendChild(st);
 
+  var en = false;
+  try { en = localStorage.getItem("lang") === "en"; } catch (e) {}
   var words = isBlog
-    ? [["¿Tiempo", 0], ["para", 1], ["leer?", 1]]
-    : [["¿Vas", 0], ["a", 0], ["desperdiciar", 0], ["otro", 1], ["día?", 1]];
+    ? (en ? [["Time", 0], ["to", 1], ["read?", 1]] : [["¿Tiempo", 0], ["para", 1], ["leer?", 1]])
+    : (en ? [["Wasting", 0], ["another", 1], ["day?", 1]] : [["¿Vas", 0], ["a", 0], ["desperdiciar", 0], ["otro", 1], ["día?", 1]]);
   var done = false, pl;
 
   function finish() {
@@ -50,7 +52,7 @@
     pl.innerHTML = "<p>" + words.map(function (w) {
       var t = w[1] ? "<em>" + w[0] + "</em>" : w[0];
       return '<span class="w"><span>' + t + "</span></span>";
-    }).join(" ") + "</p><small>Toca para entrar</small>";
+    }).join(" ") + "</p><small>" + (en ? "Tap to enter" : "Toca para entrar") + "</small>";
     d.body.appendChild(pl);
     /* Que la frase siempre quepa en una línea, con la fuente que sea */
     var para = pl.querySelector("p");

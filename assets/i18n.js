@@ -1,0 +1,165 @@
+/* Idioma del sitio: español por defecto, inglés traducido a mano y "otro idioma" con Google.
+   Traduce por texto, así funciona aunque el hub vuelva a generar las páginas.
+   Si un texto nuevo no está en la lista, se queda en español. */
+(function () {
+  "use strict";
+  var d = document, html = d.documentElement;
+  var EN = {
+    /* Navegación y comunes */
+    "Inicio": "Home", "Blog": "Blog", "Seguir en Threads": "Follow on Threads", "Correo": "Email",
+    "Índice": "Contents", "En este artículo": "In this article", "Principal": "Main",
+    "Lo más reciente": "Latest", "Navegación del artículo": "Article navigation",
+    /* Inicio */
+    "Hola, soy Isra.": "Hi, I'm Isra.",
+    "Tengo": "I have", "varios proyectos": "a few projects",
+    "y aquí está lo último de cada uno. Míralos aquí abajo": "and here's the latest from each one. Take a look below",
+    "✉️ ¿Colaboramos? Escríbeme": "✉️ Let's work together? Write me",
+    "¿Colaboramos? Escríbeme": "Let's work together? Write me",
+    "Nuevo en el blog": "New on the blog",
+    "Le hice jailbreak a mi Kindle: la guía paso a paso": "I jailbroke my Kindle: the step-by-step guide",
+    "Personaliza tu Kindle, mide tus objetivos de lectura y más.": "Customize your Kindle, track your reading goals and more.",
+    "Archivo vivo del miedo": "Living archive of fear",
+    "Leyendas y casos sin resolver de México": "Legends and unsolved cases from Mexico",
+    "Bebidas frías con servicio de catering para cualquier evento": "Cold drinks with catering service for any event",
+    "El mezcal artesanal de mi familia": "My family's craft mezcal",
+    "🎧 Mi música para trabajar": "🎧 My music for working",
+    "Mi playlist para trabajar": "My playlist for working",
+    "Ver el archivo: Entre vivos y muertos": "See the archive: Entre vivos y muertos",
+    "Ver lo último: Entre vivos y muertos": "See the latest: Entre vivos y muertos",
+    "Ver el menú: Antojo Catering Club": "See the menu: Antojo Catering Club",
+    /* Blog */
+    "Bienvenid@ a mi blog. Es como un": "Welcome to my blog. It's kind of a",
+    "diario": "diary", ", o eso creo. Aquí publico de todo:": ", or so I think. I post a bit of everything here:",
+    "pensamientos": "thoughts", "fotos": "photos", "y hasta": "and even",
+    "guías para hacer cosas con IA": "guides to build things with AI",
+    ". Date la vuelta, seguro hay algo que te sirva.": ". Look around, there's probably something for you.",
+    "Todos": "All",
+    /* Entre vivos y muertos */
+    "Expedientes": "Case files", "Cómo investigamos": "How we investigate", "Redes": "Social",
+    "3:33 a.m.": "3:33 a.m.", "nadie abrió la puerta": "nobody opened the door", "caso sin resolver": "unsolved case",
+    "¿quién tocó?": "who knocked?", "no estaba sola": "she wasn't alone", "testigo #2": "witness #2",
+    "archivo 1987": "file 1987", "no mires atrás": "don't look back",
+    "Expediente 000 · México": "Case file 000 · Mexico",
+    "Archivo vivo": "Living archive", "del miedo": "of fear",
+    "Casos paranormales, crímenes sin resolver, leyendas y teorías de México. Los investigamos, los contamos y los dejamos aquí documentados.":
+      "Paranormal cases, unsolved crimes, legends and theories from Mexico. We investigate them, tell them and keep them documented here.",
+    "Ver en TikTok ↗": "Watch on TikTok ↗", "Mueve la luz": "Move the light",
+    "El archivo": "The archive", "Exp. 001": "File 001", "En investigación": "Under investigation",
+    "Estamos abriendo el archivo. El primer expediente escrito sale pronto. Mientras, los casos viven en nuestras redes.":
+      "We're opening the archive. The first written case file is coming soon. Meanwhile, the cases live on our socials.",
+    "Abierto": "Open", "Método": "Method", "Recopilamos": "We collect",
+    "Notas de periódico, archivos, testimonios y lo que nos mandan ustedes.": "Newspaper clippings, records, testimonies and whatever you send us.",
+    "Investigamos": "We investigate",
+    "Cruzamos fechas y fuentes, y separamos lo comprobado de lo que es leyenda.": "We cross-check dates and sources, and separate what's proven from what's legend.",
+    "Lo contamos": "We tell it",
+    "En video corto en TikTok e Instagram, y aquí queda el expediente completo.": "In short videos on TikTok and Instagram, and the full case file stays here.",
+    "¿Tienes un caso?": "Got a case?",
+    "Si te pasó algo que no sabes explicar, o conoces una historia de tu pueblo o tu colonia, cuéntanosla.":
+      "If something happened to you that you can't explain, or you know a story from your town or neighborhood, tell us.",
+    "Mándanos un mensaje ↗": "Send us a message ↗",
+    "Entre vivos y muertos es un proyecto de": "Entre vivos y muertos is a project by",
+    ". Se escucha mejor con un": ". Best enjoyed with a", "mezcal de Los Muertos": "Los Muertos mezcal",
+    /* Títulos de pestaña */
+    "Entre vivos y muertos · Archivo vivo del miedo": "Entre vivos y muertos · Living archive of fear"
+  };
+  var UI = {
+    es: {other: "Otro idioma", note: "Esta guía está en español.", read: "Leerla traducida ↗"},
+    en: {other: "Other language", note: "This guide is in Spanish for now.", read: "Read it translated ↗"}
+  };
+
+  function getLang() {
+    try { var l = localStorage.getItem("lang"); if (l === "es" || l === "en") return l; } catch (e) {}
+    return "es";
+  }
+  var lang = getLang();
+  var orig = new WeakMap(), origAttr = new WeakMap(), origTitle = d.title;
+
+  function each(fn) {
+    var w = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) { var p = n.parentElement; if (!p || p.closest("script,style,.cur-a,.cur-l,.lx,.hm-h1")) continue; fn(n); }
+  }
+  var heads = Array.prototype.slice.call(d.querySelectorAll(".hm-h1")).map(function (h) { return [h, h.textContent.replace(/\s+/g, " ").trim()]; });
+  function setHead(h, t) {
+    if (!h.classList.contains("hsplit")) { h.textContent = t; return; }
+    h.innerHTML = t.split(" ").map(function (w) { return '<span class="hw"><span>' + w.replace(/[<>&]/g, "") + "</span></span>"; }).join(" ");
+  }
+  function apply(l) {
+    html.lang = l;
+    heads.forEach(function (x) { var t = l === "en" && EN[x[1]] ? EN[x[1]] : x[1]; if (x[0].textContent.replace(/\s+/g, " ").trim() !== t) setHead(x[0], t); });
+    each(function (n) {
+      if (!orig.has(n)) orig.set(n, n.nodeValue);
+      var src = orig.get(n);
+      if (l === "es") { n.nodeValue = src; return; }
+      var core = src.replace(/\s+/g, " ").trim(); if (!core || !EN[core]) return;
+      var lead = src.match(/^\s*/)[0], tail = src.match(/\s*$/)[0];
+      n.nodeValue = lead + EN[core] + tail;
+    });
+    Array.prototype.forEach.call(d.querySelectorAll("[aria-label]"), function (e) {
+      if (!origAttr.has(e)) origAttr.set(e, e.getAttribute("aria-label"));
+      var v = origAttr.get(e); e.setAttribute("aria-label", l === "en" && EN[v] ? EN[v] : v);
+    });
+    d.title = l === "en" && EN[origTitle] ? EN[origTitle] : origTitle;
+    var note = d.querySelector(".lx-note");
+    if (note) note.hidden = l !== "en";
+    Array.prototype.forEach.call(d.querySelectorAll(".lx-m [data-l]"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === l ? "true" : "false"); });
+    var btn = d.querySelector(".lx > button"); if (btn) btn.textContent = l.toUpperCase();
+    var oth = d.querySelector(".lx-o"); if (oth) oth.textContent = UI[l].other + " ↗";
+  }
+
+  function gt(tl) { return "https://translate.google.com/translate?sl=es&tl=" + tl + "&u=" + encodeURIComponent(location.href); }
+  var browser = (navigator.language || "en").slice(0, 2).toLowerCase();
+  var otherTl = browser === "es" ? "en" : browser;
+
+  /* Selector de idioma */
+  var nav = d.querySelector(".hm-nav, .pg-nav, .ev-nav");
+  var st = d.createElement("style");
+  st.textContent =
+    ".lx{position:relative;display:inline-flex;margin-left:auto;margin-right:10px}" +
+    ".lx>button{font:600 12.5px/1 Figtree,system-ui,sans-serif;letter-spacing:.04em;padding:9px 11px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;opacity:.75;cursor:pointer}" +
+    ".lx>button:hover{opacity:1}" +
+    ".lx-m{position:absolute;top:calc(100% + 8px);right:0;min-width:170px;padding:6px;border-radius:14px;background:#fff;color:#141414;box-shadow:0 14px 40px rgba(0,0,0,.18);border:1px solid rgba(0,0,0,.08);z-index:100;display:grid}" +
+    ".lx-m[hidden]{display:none}" +
+    ".lx-m button,.lx-m a{all:unset;cursor:pointer;padding:10px 12px;border-radius:9px;font:500 14px/1.2 Figtree,system-ui,sans-serif;color:#141414}" +
+    ".lx-m button:hover,.lx-m a:hover{background:#f1f0ed}" +
+    ".lx-m [aria-pressed=true]{font-weight:700}" +
+    ".lx-m [aria-pressed=true]::after{content:' ✓'}" +
+    ".lx-m a{color:#6f6f6f;border-top:1px solid #eee;margin-top:4px;border-radius:0 0 9px 9px}" +
+    ".lx-note{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:18px auto 0;padding:10px 16px;border-radius:999px;background:#f1f0ed;color:#141414;font:500 14px/1.3 Figtree,system-ui,sans-serif;width:max-content;max-width:100%}" +
+    ".lx-note[hidden]{display:none}.lx-note a{font-weight:700}" +
+    "@media (max-width:420px){.lx{margin-right:6px}.lx>button{padding:8px 9px}.hm-logo,.pg-logo{font-size:14.5px!important}}";
+  d.head.appendChild(st);
+  if (nav) {
+    var box = d.createElement("div");
+    box.className = "lx";
+    box.innerHTML = '<button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Idioma / Language">' + lang.toUpperCase() + "</button>" +
+      '<div class="lx-m" hidden><button type="button" data-l="es">Español</button><button type="button" data-l="en">English</button>' +
+      '<a class="lx-o" href="' + gt(otherTl) + '" target="_blank" rel="noopener">' + UI[lang].other + " ↗</a></div>";
+    var cta = nav.querySelector(".hm-cta, .pg-cta, .ev-back");
+    nav.insertBefore(box, cta || null);
+    var b = box.firstChild, m = box.lastChild;
+    function open(v) { m.hidden = !v; b.setAttribute("aria-expanded", v ? "true" : "false"); }
+    b.addEventListener("click", function (e) { e.stopPropagation(); open(m.hidden); });
+    d.addEventListener("click", function (e) { if (!box.contains(e.target)) open(false); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape") open(false); });
+    Array.prototype.forEach.call(m.querySelectorAll("[data-l]"), function (x) {
+      x.addEventListener("click", function () {
+        lang = x.getAttribute("data-l");
+        try { localStorage.setItem("lang", lang); } catch (e) {}
+        apply(lang); open(false);
+      });
+    });
+  }
+
+  /* En el artículo: aviso de que la guía está en español, con traducción automática */
+  var lede = d.querySelector("body.pg .post-lede");
+  if (lede) {
+    var note = d.createElement("p");
+    note.className = "lx-note"; note.hidden = true;
+    note.innerHTML = "<span>" + UI.en.note + '</span><a href="' + gt("en") + '" target="_blank" rel="noopener">' + UI.en.read + "</a>";
+    lede.parentNode.insertBefore(note, lede.nextSibling);
+  }
+
+  apply(lang);
+  /* El indice del artículo se arma después; lo traducimos cuando aparezca */
+  if (lang === "en") setTimeout(function () { apply(lang); }, 400);
+})();
