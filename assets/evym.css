@@ -333,3 +333,5 @@ html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinit
 .ev-faq details[open] summary::after{transform:rotate(45deg)}
 .ev-faq summary h3{margin:0;font:500 17.5px/1.4 var(--sans);color:var(--ink)}
 .ev-faq details p{margin:0 0 18px;color:#bdb6aa;font-size:16.5px;line-height:1.65}
+
+.ev-copy{flex-basis:100%;margin:10px 0 0;font-size:12px;color:#5d5850}

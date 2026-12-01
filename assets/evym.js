@@ -125,3 +125,18 @@
     });
   });
 })();
+
+/* Al copiar un fragmento largo de un expediente, se agrega la fuente con el link */
+(function () {
+  var art = document.querySelector(".ev-case .ev-prose");
+  if (!art) return;
+  document.addEventListener("copy", function (e) {
+    var sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    var txt = sel.toString();
+    if (txt.length < 140 || !art.contains(sel.anchorNode)) return;
+    var url = location.origin + location.pathname;
+    var src = "\n\nFuente: Entre vivos y muertos (@entrevivosymuertos666) · " + url;
+    if (e.clipboardData) { e.clipboardData.setData("text/plain", txt + src); e.preventDefault(); }
+  });
+})();
