@@ -60,3 +60,53 @@
     addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(upd); } }, {passive: true}); upd();
   }
 })();
+
+/* Expedientes: indice y desbloqueo para la comunidad */
+(function () {
+  var d = document, root = d.documentElement, HASH = "91b47de7eccbc402a3085ac800633508d0ab1bc580cce5d753ad9a4771b90ba0";
+  var toc = d.querySelector(".ev-toc");
+  if (toc && innerWidth < 1280) toc.removeAttribute("open");
+  var links = toc ? [].slice.call(toc.querySelectorAll("a")) : [];
+  var gateEl = d.getElementById("desbloquear");
+  links.forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var t = d.getElementById(a.getAttribute("href").slice(1));
+      if (!t) return;
+      e.preventDefault();
+      if (!root.classList.contains("evym-open") && gateEl && t.closest(".ev-locked")) t = gateEl;
+      t.scrollIntoView({behavior: "smooth", block: "start"});
+      if (innerWidth < 1280 && toc) toc.removeAttribute("open");
+    });
+  });
+  if ("IntersectionObserver" in window && links.length) {
+    var map = {};
+    links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (en.isIntersecting) { links.forEach(function (a) { a.classList.remove("on"); }); var a = map[en.target.id]; if (a) a.classList.add("on"); }
+      });
+    }, {rootMargin: "-20% 0px -70% 0px"});
+    Object.keys(map).forEach(function (id) { var h = d.getElementById(id); if (h) io.observe(h); });
+  }
+  var f = d.querySelector(".ev-gate-f");
+  if (!f) return;
+  var msg = d.querySelector(".ev-gate-msg");
+  var norm = function (v) { return v.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ""); };
+  var hex = function (buf) { return [].map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = norm(f.k.value);
+    if (!v) { msg.textContent = "Escribe la clave primero."; return; }
+    if (!window.crypto || !crypto.subtle) { msg.textContent = "Tu navegador no pudo revisar la clave. Prueba con otro."; return; }
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)).then(function (b) {
+      if (hex(b) === HASH) {
+        try { localStorage.setItem("evym-key", HASH); } catch (err) {}
+        root.classList.add("evym-open");
+        msg.textContent = "Listo. Bienvenido al archivo.";
+      } else {
+        msg.textContent = "Esa no es. La clave está en nuestra bio de Instagram.";
+        f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+      }
+    });
+  });
+})();
