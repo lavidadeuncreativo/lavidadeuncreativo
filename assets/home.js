@@ -78,3 +78,5 @@
     });
   });
 })();
+
+(function(){var b=document.querySelector('.hm-reads-box');if(!b)return;function f(){b.classList.toggle('end',b.scrollTop+b.clientHeight>=b.scrollHeight-4)}b.addEventListener('scroll',f,{passive:true});f();})();
