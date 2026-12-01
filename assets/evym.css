@@ -309,3 +309,15 @@ html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinit
 .ev-vid-f{height:auto;aspect-ratio:4/5;background:#000}
 .ev-vid-f iframe{top:-55px;height:calc(100% + 455px)}
 @media (min-width:1440px){.ev-layout{grid-template-columns:210px minmax(0,700px) 360px}}
+
+/* tarjeta Los Muertos Mezcal */
+.ev-mezcal{display:flex;align-items:center;gap:14px;margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#0b0b0a;text-decoration:none;color:inherit;transition:border-color .25s,background .25s}
+.ev-mezcal:hover{border-color:var(--red);background:#120c0c}
+.ev-mezcal img{flex:none}
+.ev-mezcal>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ev-mezcal .ev-num{font-size:10.5px}
+.ev-mezcal b{font:400 22px/1 var(--serif)}
+.ev-mezcal small{color:var(--mut);font-size:13px}
+.ev-mezcal-legal{margin:8px 0 0;font-size:11px;color:#5d5850;text-align:center}
+.ev-vid{max-width:360px}
+@media (min-width:1000px){.ev-vid{max-width:none}}
