@@ -170,3 +170,21 @@ a.ev-file:hover .ev-go{transform:translateX(4px);color:var(--ink)}
 .ev-src-t{display:block;color:var(--ink)}
 .ev-prose strong{color:#fff;font-weight:600}
 @media (max-width:640px){.ev-split-g{grid-template-columns:1fr}}
+/* Diagrama del túnel */
+.ev-diagram{margin:40px 0;padding:22px 18px 14px;border:1px solid var(--line);border-radius:6px;background:#0b0b0a}
+.ev-diagram svg{display:block;width:100%;height:auto}
+.ev-diagram .dg-t{font:400 12px "Special Elite","Courier New",monospace;letter-spacing:.12em;fill:#c9bfae}
+.ev-diagram .dg-s{font:400 11px Figtree,system-ui,sans-serif;fill:#8b857a}
+.ev-diagram .red{fill:#d0202c}
+.ev-diagram .dg-run{stroke-dashoffset:0;animation:evDig 2.4s linear infinite}
+@keyframes evDig{to{stroke-dashoffset:-34}}
+.ev-diagram figcaption{margin-top:12px;font-size:13.5px;color:var(--mut)}
+/* Cifras */
+.ev-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:36px 0;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.ev-stats>div{background:#0b0b0a;padding:20px 18px}
+.ev-stats b{display:block;font:400 clamp(30px,4vw,42px)/1 var(--serif);color:var(--ink);letter-spacing:-.01em}
+.ev-stats span{display:block;margin-top:8px;font:400 11px/1.4 var(--type);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.ev-stats .hot{background:linear-gradient(160deg,rgba(179,18,29,.18),#0b0b0a 70%)}
+.ev-stats .hot b{color:#fff}
+@media (max-width:640px){.ev-stats{grid-template-columns:1fr 1fr}.ev-diagram{padding:14px 8px 10px}}
+@media (prefers-reduced-motion:reduce){.ev-diagram .dg-run{animation:none}}

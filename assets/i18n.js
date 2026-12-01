@@ -50,7 +50,9 @@
     "Estamos abriendo el archivo. El primer expediente escrito sale pronto. Mientras, los casos viven en nuestras redes.":
       "We're opening the archive. The first written case file is coming soon. Meanwhile, the cases live on our socials.",
     "El siguiente expediente se está armando. Mientras, los casos viven en nuestras redes.": "The next case file is being put together. Meanwhile, the cases live on our socials.",
-    "Abierto": "Open", "Exp. 002": "File 002", "Exp. 003": "File 003", "Sin resolver": "Unsolved", "Canadá · 1989": "Canada · 1989",
+    "Abierto": "Open", "Exp. 002": "File 002", "Exp. 003": "File 003", "Exp. 004": "File 004", "Botín perdido": "Loot missing", "Brasil · 2005": "Brazil · 2005",
+    "Un túnel perfecto de 78 metros y 11 coches pagados en efectivo": "A perfect 78-meter tunnel and 11 cars paid in cash",
+    "El robo al Banco Central de Fortaleza.": "The Fortaleza Central Bank heist.", "Expediente 003: el robo al Banco Central de Fortaleza.": "Case file 003: the Fortaleza Central Bank heist.", "Expediente 003 →": "Case file 003 →", "Sin resolver": "Unsolved", "Canadá · 1989": "Canada · 1989",
     "Siete años de acoso y un final que nadie pudo explicar": "Seven years of stalking and an ending no one could explain",
     "El caso Cindy James.": "The Cindy James case.", "Expediente 002: el caso Cindy James.": "Case file 002: the Cindy James case.",
     "Expediente 001 →": "Case file 001 →", "Expediente 002 →": "Case file 002 →", "Leer expediente": "Read case file",
