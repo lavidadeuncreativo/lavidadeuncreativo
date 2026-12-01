@@ -321,3 +321,15 @@ html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinit
 .ev-mezcal-legal{margin:8px 0 0;font-size:11px;color:#5d5850;text-align:center}
 .ev-vid{max-width:360px}
 @media (min-width:1000px){.ev-vid{max-width:none}}
+/* resumen y preguntas frecuentes (SEO / AEO) */
+.ev-tldr{margin:36px 0 0;padding:18px 20px;border-left:3px solid var(--red);background:#0d0b0a;border-radius:0 8px 8px 0}
+.ev-tldr p{margin:10px 0 0;font-size:16.5px;line-height:1.6;color:#d6d0c4}
+.ev-faq{margin:56px 0 0}
+.ev-faq details{border-top:1px solid var(--line)}
+.ev-faq details:last-child{border-bottom:1px solid var(--line)}
+.ev-faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0}
+.ev-faq summary::-webkit-details-marker{display:none}
+.ev-faq summary::after{content:"+";flex:none;color:var(--red);font:400 20px/1 var(--type);transition:transform .25s}
+.ev-faq details[open] summary::after{transform:rotate(45deg)}
+.ev-faq summary h3{margin:0;font:500 17.5px/1.4 var(--sans);color:var(--ink)}
+.ev-faq details p{margin:0 0 18px;color:#bdb6aa;font-size:16.5px;line-height:1.65}
