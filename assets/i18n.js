@@ -50,7 +50,9 @@
     "Estamos abriendo el archivo. El primer expediente escrito sale pronto. Mientras, los casos viven en nuestras redes.":
       "We're opening the archive. The first written case file is coming soon. Meanwhile, the cases live on our socials.",
     "El siguiente expediente se está armando. Mientras, los casos viven en nuestras redes.": "The next case file is being put together. Meanwhile, the cases live on our socials.",
-    "Abierto": "Open", "Exp. 002": "File 002", "Exp. 003": "File 003", "Exp. 004": "File 004", "Botín perdido": "Loot missing", "Brasil · 2005": "Brazil · 2005",
+    "Abierto": "Open", "Exp. 002": "File 002", "Exp. 003": "File 003", "Exp. 004": "File 004", "Exp. 005": "File 005", "Botín perdido": "Loot missing", "Brasil · 2005": "Brazil · 2005",
+    "Mató en París, nunca lo juzgaron y se volvió celebridad": "Killed in Paris, never tried, and became a celebrity",
+    "El expediente de Issei Sagawa.": "The Issei Sagawa case file.", "Expediente 004: el caso Issei Sagawa.": "Case file 004: the Issei Sagawa case.", "Nunca juzgado": "Never tried", "Francia / Japón · 1981": "France / Japan · 1981", "Expediente 004 →": "Case file 004 →",
     "Un túnel perfecto de 78 metros y 11 coches pagados en efectivo": "A perfect 78-meter tunnel and 11 cars paid in cash",
     "El robo al Banco Central de Fortaleza.": "The Fortaleza Central Bank heist.", "Expediente 003: el robo al Banco Central de Fortaleza.": "Case file 003: the Fortaleza Central Bank heist.", "Expediente 003 →": "Case file 003 →", "Sin resolver": "Unsolved", "Canadá · 1989": "Canada · 1989",
     "Siete años de acoso y un final que nadie pudo explicar": "Seven years of stalking and an ending no one could explain",

@@ -188,3 +188,6 @@ a.ev-file:hover .ev-go{transform:translateX(4px);color:var(--ink)}
 .ev-stats .hot b{color:#fff}
 @media (max-width:640px){.ev-stats{grid-template-columns:1fr 1fr}.ev-diagram{padding:14px 8px 10px}}
 @media (prefers-reduced-motion:reduce){.ev-diagram .dg-run{animation:none}}
+
+.ev-warn{margin:0 0 34px;padding:14px 18px;border:1px dashed rgba(179,18,29,.55);border-radius:6px;font-size:14.5px;line-height:1.5;color:var(--mut)}
+.ev-warn b{display:block;margin-bottom:6px;font:400 11px/1 var(--type);letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
