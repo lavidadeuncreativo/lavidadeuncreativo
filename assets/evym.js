@@ -61,24 +61,25 @@
   }
 })();
 
-/* Expedientes: indice y desbloqueo para la comunidad */
+/* Expedientes: indice y desbloqueo para la comunidad (contenido cifrado) */
 (function () {
-  var d = document, root = d.documentElement, HASH = "91b47de7eccbc402a3085ac800633508d0ab1bc580cce5d753ad9a4771b90ba0";
+  var d = document, root = d.documentElement;
   var toc = d.querySelector(".ev-toc");
   if (toc && innerWidth < 1280) toc.removeAttribute("open");
   var links = toc ? [].slice.call(toc.querySelectorAll("a")) : [];
   var gateEl = d.getElementById("desbloquear");
   links.forEach(function (a) {
     a.addEventListener("click", function (e) {
-      var t = d.getElementById(a.getAttribute("href").slice(1));
-      if (!t) return;
       e.preventDefault();
-      if (!root.classList.contains("evym-open") && gateEl && t.closest(".ev-locked")) t = gateEl;
+      var t = d.getElementById(a.getAttribute("href").slice(1));
+      if (!t && !root.classList.contains("evym-open")) t = gateEl;
+      if (!t) return;
       t.scrollIntoView({behavior: "smooth", block: "start"});
       if (innerWidth < 1280 && toc) toc.removeAttribute("open");
     });
   });
-  if ("IntersectionObserver" in window && links.length) {
+  var spy = function () {
+    if (!("IntersectionObserver" in window) || !links.length) return;
     var map = {};
     links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
     var io = new IntersectionObserver(function (es) {
@@ -87,26 +88,40 @@
       });
     }, {rootMargin: "-20% 0px -70% 0px"});
     Object.keys(map).forEach(function (id) { var h = d.getElementById(id); if (h) io.observe(h); });
-  }
-  var f = d.querySelector(".ev-gate-f");
+  };
+  var box = d.querySelector(".ev-locked[data-c]");
+  if (!box) { spy(); return; }
+  var f = d.querySelector(".ev-gate-f"), msg = d.querySelector(".ev-gate-msg");
+  var norm = function (v) { return (v || "").trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ""); };
+  var bytes = function (b) { var s = atob(b), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  var open = function (pass) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error("nocrypto"));
+    var enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(pass), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey({name: "PBKDF2", salt: bytes(box.dataset.s), iterations: 200000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+    }).then(function (key) {
+      return crypto.subtle.decrypt({name: "AES-GCM", iv: bytes(box.dataset.i)}, key, bytes(box.dataset.c));
+    }).then(function (buf) {
+      box.innerHTML = new TextDecoder().decode(buf);
+      box.removeAttribute("data-c");
+      root.classList.add("evym-open");
+      try { localStorage.setItem("evym-pass", pass); } catch (e) {}
+      spy();
+    });
+  };
+  var saved = null;
+  try { saved = localStorage.getItem("evym-pass"); } catch (e) {}
+  if (saved) open(saved).catch(function () { try { localStorage.removeItem("evym-pass"); } catch (e) {} root.classList.remove("evym-try"); spy(); });
+  else spy();
   if (!f) return;
-  var msg = d.querySelector(".ev-gate-msg");
-  var norm = function (v) { return v.trim().toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, ""); };
-  var hex = function (buf) { return [].map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); };
   f.addEventListener("submit", function (e) {
     e.preventDefault();
     var v = norm(f.k.value);
     if (!v) { msg.textContent = "Escribe la clave primero."; return; }
-    if (!window.crypto || !crypto.subtle) { msg.textContent = "Tu navegador no pudo revisar la clave. Prueba con otro."; return; }
-    crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)).then(function (b) {
-      if (hex(b) === HASH) {
-        try { localStorage.setItem("evym-key", HASH); } catch (err) {}
-        root.classList.add("evym-open");
-        msg.textContent = "Listo. Bienvenido al archivo.";
-      } else {
-        msg.textContent = "Esa no es. La clave está en nuestra bio de Instagram.";
-        f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
-      }
+    msg.textContent = "Abriendo el expediente...";
+    open(v).then(function () { msg.textContent = ""; }).catch(function (err) {
+      msg.textContent = err && err.message === "nocrypto" ? "Tu navegador no puede abrir el expediente. Prueba con otro." : "Esa no es. La clave está en nuestra bio de Instagram.";
+      f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
     });
   });
 })();

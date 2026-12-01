@@ -298,3 +298,14 @@ html.evym-open .ev-gate{display:none}
  .ev-side-l .ev-toc summary::after{content:none}
  .ev-layout{grid-template-columns:210px minmax(0,700px) 330px}
 }
+
+/* contenido cifrado */
+.ev-skel h2{margin-top:0}
+.ev-skel i{display:block;height:14px;margin:0 0 16px;border-radius:7px;background:#1d1b19}
+html.evym-try:not(.evym-open) .ev-gate{display:none}
+html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinite}
+@keyframes evSk{50%{opacity:.4}}
+/* video recortado: solo el video, sin encabezado ni pie de Instagram */
+.ev-vid-f{height:auto;aspect-ratio:4/5;background:#000}
+.ev-vid-f iframe{top:-55px;height:calc(100% + 455px)}
+@media (min-width:1440px){.ev-layout{grid-template-columns:210px minmax(0,700px) 360px}}
