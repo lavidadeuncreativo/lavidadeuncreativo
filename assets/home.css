@@ -263,3 +263,13 @@ background:linear-gradient(0deg,rgba(12,12,12,.86) 0%,rgba(12,12,12,.62) 26%,rgb
 .hm-reads-box li a img{width:120px}
 .hm-reads-more{margin:10px 0 0;font-size:13px;color:var(--mut);text-align:right}
 @media (max-width:760px){.hm-reads-box{max-height:min(62vh,430px)}}
+/* Playlist con portada (dic 2026) */
+.hm-card.hm-vinyl{background:#e7e2da url(/media/brand/playlist-cover-2026-12.jpg) 50% 28%/cover no-repeat;border-color:transparent}
+.hm-card.hm-vinyl::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,0) 38%,rgba(10,10,10,.72) 100%);pointer-events:none}
+.hm-vinyl .hm-label,.hm-vinyl .hm-text{position:relative;z-index:2}
+.hm-vinyl .hm-text h3{color:#fff}
+.hm-vinyl .hm-text small{color:rgba(255,255,255,.82)}
+.hm-vinyl .hm-go{color:#141414;background:#fff}
+.hm-vinyl .hm-disc{z-index:1;width:150px;height:150px;right:-52px;bottom:-52px;opacity:.95}
+.hm-vinyl .hm-arm{display:none}
+.hm-card.hm-vinyl:hover{transform:translateY(-4px)}
