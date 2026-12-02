@@ -144,6 +144,8 @@
     "La vida de un creativo": "La vida de un creativo",
     "7 videos en español para ver en vez de puro brainrot": "7 Spanish-language videos to watch instead of brainrot",
     "Uno para cada día de la semana, para cuando quieras ver algo que te deje pensando.": "One for each day of the week, for when you want to watch something that makes you think.",
+    "El reporte de redes 2027, explicado fácil: 10 dudas resueltas con datos": "The 2027 social media report, made easy: 10 questions answered with data",
+    "Me aventé las 88 páginas del reporte de Metricool y te lo dejo en 10 preguntas con respuesta corta.": "I read all 88 pages of Metricool's report and turned it into 10 questions with short answers.",
     "Hice mi primera comunión a los 28: guía para adultos": "I had my First Communion at 28: a guide for adults",
     "No fue una conversión de película, pero tampoco fue solo un trámite.": "It wasn't a movie-style conversion, but it wasn't just paperwork either.",
     "Cómo fue, y la guía para hacerla de adulto: pasos, requisitos, oraciones y preguntas para reflexionar.": "How it went, plus a guide to doing it as an adult: steps, requirements, prayers and questions to reflect on.",
