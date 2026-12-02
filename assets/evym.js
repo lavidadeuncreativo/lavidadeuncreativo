@@ -105,13 +105,14 @@
       box.innerHTML = new TextDecoder().decode(buf);
       box.removeAttribute("data-c");
       root.classList.add("evym-open");
-      try { localStorage.setItem("evym-pass", pass); } catch (e) {}
-      spy();
+            spy();
     });
   };
-  var saved = null;
-  try { saved = localStorage.getItem("evym-pass"); } catch (e) {}
-  if (saved) open(saved).catch(function () { try { localStorage.removeItem("evym-pass"); } catch (e) {} root.classList.remove("evym-try"); spy(); });
+  var page = location.pathname.replace(/\/+$/, "").split("/").pop();
+  var store = function () { try { return JSON.parse(localStorage.getItem("evym-keys") || "{}"); } catch (e) { return {}; } };
+  var saved = store()[page];
+  var keep = function (w) { var m = store(); m[page] = w; try { localStorage.setItem("evym-keys", JSON.stringify(m)); } catch (e) {} };
+  if (saved) open(saved).then(function () { keep(saved); }).catch(function () { var m = store(); delete m[page]; try { localStorage.setItem("evym-keys", JSON.stringify(m)); } catch (e) {} root.classList.remove("evym-try"); spy(); });
   else spy();
   if (!f) return;
   f.addEventListener("submit", function (e) {
@@ -119,8 +120,8 @@
     var v = norm(f.k.value);
     if (!v) { msg.textContent = "Escribe la clave primero."; return; }
     msg.textContent = "Abriendo el expediente...";
-    open(v).then(function () { msg.textContent = ""; }).catch(function (err) {
-      msg.textContent = err && err.message === "nocrypto" ? "Tu navegador no puede abrir el expediente. Prueba con otro." : "Esa no es. La clave está en nuestra bio de Instagram.";
+    open(v).then(function () { msg.textContent = ""; keep(v); }).catch(function (err) {
+      msg.textContent = err && err.message === "nocrypto" ? "Tu navegador no puede abrir el expediente. Prueba con otro." : "Esa no es. Revisa la llave fijada en nuestro Instagram.";
       f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
     });
   });
