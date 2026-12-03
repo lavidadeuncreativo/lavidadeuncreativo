@@ -369,3 +369,4 @@ html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinit
 .ev-photos>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .ev-photos img{aspect-ratio:4/3;object-fit:cover}
 @media(max-width:640px){.ev-photos>div{grid-template-columns:1fr}}
+.ev-photo figcaption,.ev-photos figcaption{margin-top:10px;font-size:13.5px;line-height:1.5;color:var(--mut)}
