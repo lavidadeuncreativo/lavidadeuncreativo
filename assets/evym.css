@@ -343,3 +343,14 @@ html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinit
 @media (min-width:1000px){.ev-v9{width:auto;height:min(calc(100vh - 330px),600px);max-width:100%}}
 .ev-cifra{margin:14px auto 18px}
 .ev-cifra img{display:block;max-width:100%;height:auto;margin:0 auto}
+
+.ev-yt{margin:56px 0 8px;padding:28px 28px 30px;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;background:#0b0b0a}
+.ev-yt .ev-yt-h{font:400 clamp(30px,3.4vw,42px)/1.05 var(--serif);margin:12px 0 10px}
+.ev-yt .ev-yt-h em{color:var(--red)}
+.ev-yt p{margin:0 0 18px;color:var(--mut)}
+.ev-who{margin:28px 0;padding:22px 24px;border:1px dashed #4a463f;border-radius:6px;background:#0b0b0a}
+.ev-who dl{margin:14px 0 0;display:grid;grid-template-columns:minmax(140px,200px) 1fr;gap:12px 18px}
+.ev-who dt{font:400 13px/1.4 var(--type);letter-spacing:.08em;color:var(--red);text-transform:uppercase}
+.ev-who dd{margin:0;color:var(--mut);font-size:16px;line-height:1.5}
+@media(max-width:640px){.ev-who dl{grid-template-columns:1fr;gap:4px}.ev-who dd{margin-bottom:10px}}
+.ev-note{font-size:14px;color:var(--mut);font-style:italic}
