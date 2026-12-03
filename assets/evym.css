@@ -354,3 +354,9 @@ html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinit
 .ev-who dd{margin:0;color:var(--mut);font-size:16px;line-height:1.5}
 @media(max-width:640px){.ev-who dl{grid-template-columns:1fr;gap:4px}.ev-who dd{margin-bottom:10px}}
 .ev-note{font-size:14px;color:var(--mut);font-style:italic}
+
+.ev-listen{margin:26px 0 12px;font:400 12px/1 var(--type);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.ev-hero .ev-listen+.ev-cta{margin-top:0;flex-wrap:wrap}
+.ev-btn.ev-soon{opacity:.55;cursor:default;border-style:dashed}
+.ev-also{margin:16px 0 0;font-size:14px;color:var(--mut)}
+.ev-also a{color:inherit;text-decoration:underline;text-underline-offset:3px}
