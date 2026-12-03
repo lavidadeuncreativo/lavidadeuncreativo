@@ -360,3 +360,12 @@ html.evym-try:not(.evym-open) .ev-skel i{animation:evSk 1.2s ease-in-out infinit
 .ev-btn.ev-soon{opacity:.55;cursor:default;border-style:dashed}
 .ev-also{margin:16px 0 0;font-size:14px;color:var(--mut)}
 .ev-also a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+/* Fotos dentro del expediente */
+.ev-photo,.ev-photos{margin:34px 0}
+.ev-photo img,.ev-photos img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line);background:#0b0b0a}
+.ev-photo.tall img{max-width:440px;margin:0 auto}
+.ev-photo.tall figcaption{text-align:center}
+.ev-photos>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ev-photos img{aspect-ratio:4/3;object-fit:cover}
+@media(max-width:640px){.ev-photos>div{grid-template-columns:1fr}}
