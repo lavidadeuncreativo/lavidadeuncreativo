@@ -273,3 +273,8 @@ background:linear-gradient(0deg,rgba(12,12,12,.86) 0%,rgba(12,12,12,.62) 26%,rgb
 .hm-vinyl .hm-disc{z-index:1;width:150px;height:150px;right:-52px;bottom:-52px;opacity:.95}
 .hm-vinyl .hm-arm{display:none}
 .hm-card.hm-vinyl:hover{transform:translateY(-4px)}
+
+/* Tarjetas con link de fondo: los textos dejan pasar el clic, los botones chicos no */
+.hm-card:has(> .hm-main) :is(.hm-emoji,.hm-label,.hm-text,.hm-text h3,.hm-go){pointer-events:none}
+.hm-card:has(> .hm-main) .hm-subs{pointer-events:none}.hm-card:has(> .hm-main) .hm-subs a{pointer-events:auto}
+.hm-card:has(> .hm-main){cursor:pointer}
