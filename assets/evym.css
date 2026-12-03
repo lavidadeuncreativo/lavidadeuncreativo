@@ -270,7 +270,7 @@ a.ev-file:hover .ev-go{transform:translateX(4px);color:var(--ink)}
 .ev-cta-box{margin-top:30px;padding:18px 16px;border:1px solid var(--line);border-radius:10px;background:#0b0b0a}
 .ev-cta-box p{margin:10px 0 14px;font-size:14px;color:var(--mut);line-height:1.5}
 .ev-cta-box .ev-btn{display:flex;justify-content:center;margin-top:8px}
-.ev-cta-row{display:flex;justify-content:space-between;margin-top:14px;font-size:13px}
+.ev-cta-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 10px;margin-top:14px;font-size:13px}
 .ev-cta-row a{color:var(--mut);text-decoration:none}.ev-cta-row a:hover{color:var(--red)}
 @media (max-width:1279px){.ev-cta-box{display:none}}
 /* desbloqueo */
