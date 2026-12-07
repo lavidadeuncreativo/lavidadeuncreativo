@@ -38,6 +38,19 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/media/2026-12/checklist-seguridad-web-ia.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"checklist-seguridad-web-ia.md\""
+        }
+      ]
     }
   ]
 }
