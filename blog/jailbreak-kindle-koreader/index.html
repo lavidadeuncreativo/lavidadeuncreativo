@@ -283,27 +283,47 @@ cd ~ &amp;&amp; diskutil eject /Volumes/Kindle</code></pre>
 <p>Primero lo importante: tus compras de Amazon no aparecen en KOReader porque traen candado (DRM). Esas se siguen leyendo en el Kindle normal: en KOReader toca arriba > ☰ > Salir, y vuelves a la interfaz de siempre. KOReader abre PDF, EPUB y otros archivos sin candado.</p>
 <p>A mí la biblioteca me salía vacía o llena de cosas raras (el lanzador de KOReader, el aviso JAILBROKEN, el diccionario). Y los PDF que mandé con Send to Kindle estaban escondidos en <code>documents/Downloads/Items01</code> con nombres feos tipo <code>-cdeKey_4B56DC40...</code>.</p>
 <figure class="shot"><img src="/media/2026-11/kindle-biblioteca-antes.jpg" alt="Biblioteca de KOReader desordenada: carpeta dictionaries vacía, Downloads, aviso JAILBROKEN y el lanzador de KOReader" width="900" height="1600"><figcaption>Antes: la biblioteca con todo revuelto.</figcaption></figure>
-<p>Lo resolví juntando todo en una carpeta <code>Libros</code> y diciendo a KOReader que esa es su biblioteca. Con KOReader cerrado y el Kindle conectado:</p>
+<p>Lo resolví juntando todo en una carpeta <code>Libros</code> y diciendo a KOReader que esa es su biblioteca. Son dos cosas distintas y aquí es donde más gente se confunde:</p>
+<p class="callout soft"><strong>Ojo:</strong> los comandos de abajo <strong>no pasan libros de tu compu al Kindle</strong>. Solo ordenan los que ya están dentro del Kindle. Los libros nuevos se pasan arrastrándolos, como cualquier archivo a una USB.</p>
+<h3>A. Pasa tus libros al Kindle (esto lo necesitas sí o sí)</h3>
+<ol>
+<li>En KOReader toca arriba &gt; ☰ &gt; Salir, y conecta el Kindle a tu computadora con el cable.</li>
+<li>Ábrelo: en Mac sale en Finder como <strong>Kindle</strong> (Kindle 2021 o más nuevo: con OpenMTP); en Windows, en el Explorador &gt; Este equipo.</li>
+<li>Entra a la carpeta <code>documents</code> <strong>del Kindle</strong> y crea ahí la carpeta <code>Libros</code>. No en tu escritorio ni en Descargas: dentro del Kindle.</li>
+<li>Arrastra tus EPUB y PDF a <code>documents/Libros</code>.</li>
+<li>Espera a que termine de copiar y expulsa el Kindle (en Finder, el botón ⏏ junto a Kindle) antes de desconectarlo.</li>
+</ol>
+<h3>B. Opcional: ordena lo que ya estaba en el Kindle</h3>
+<p>Solo si mandaste PDF con Send to Kindle y quieres juntarlos en <code>Libros</code> con nombres limpios. Con KOReader cerrado y el Kindle conectado:</p>
 <p><span class="os-tag">Mac</span>Pega en Terminal:</p>
-<pre><code>cd /Volumes/Kindle/documents &amp;&amp; mkdir -p Libros
-find . -path ./Libros -prune -o -type f \( -iname "*.pdf" -o -iname "*.epub" \) ! -name "._*" -print | while IFS= read -r f; do
-  b=$(basename "$f"); n="${b%%-cdeKey_*}"; [ "$n" != "$b" ] &amp;&amp; n="$n.${b##*.}"
-  mv -n "$f" "Libros/$n"
-done
-ls Libros
-cd ~ &amp;&amp; diskutil eject /Volumes/Kindle</code></pre>
+<pre><code>K=/Volumes/Kindle/documents
+if [ -d "$K" ]; then
+  mkdir -p "$K/Libros"
+  find "$K" -path "$K/Libros" -prune -o -type f \( -iname "*.pdf" -o -iname "*.epub" \) ! -name "._*" -print | while IFS= read -r f; do
+    b=$(basename "$f"); n="${b%%-cdeKey_*}"; [ "$n" != "$b" ] &amp;&amp; n="$n.${b##*.}"
+    mv -n "$f" "$K/Libros/$n"
+  done
+  echo "Esto hay en Libros:"; ls "$K/Libros"
+else
+  echo "No encuentro tu Kindle. Conéctalo, espera a que salga en Finder y vuelve a pegar esto."
+fi</code></pre>
+<p>Si sale la lista de tus libros, ya quedó. Expulsa el Kindle desde Finder antes de desconectarlo.</p>
 <p><span class="os-tag">Windows</span>Pega en PowerShell:</p>
 <pre><code>$k = (Get-Volume | Where-Object FileSystemLabel -eq 'Kindle').DriveLetter
-Set-Location "$($k):\documents"
-New-Item -ItemType Directory -Force -Path Libros | Out-Null
-Get-ChildItem -Recurse -File | Where-Object { $_.Extension -match '^\.(pdf|epub)$' -and $_.FullName -notmatch '\\Libros\\' -and $_.Name -notlike '._*' } | ForEach-Object {
-  $n = $_.Name -replace '-cdeKey_.*(\.[^.]+)$', '$1'
-  $d = Join-Path "$($k):\documents\Libros" $n
-  if (-not (Test-Path -LiteralPath $d)) { Move-Item -LiteralPath $_.FullName -Destination $d }
-}
-Get-ChildItem Libros</code></pre>
-<p><span class="os-tag">Kindle 2021 o más nuevo</span>Esos comandos no lo ven. Hazlo a mano: crea la carpeta <code>Libros</code> dentro de <code>documents</code> y arrastra tus PDF y EPUB (con OpenMTP en Mac, con el Explorador en Windows).</p>
-<p>Eso junta todos tus PDF y EPUB en <code>Libros</code> y les quita el código feo de Amazon. No toca tus compras ni los archivos del jailbreak.</p>
+if ($k) {
+  $docs = "$($k):\documents"
+  New-Item -ItemType Directory -Force -Path "$docs\Libros" | Out-Null
+  Get-ChildItem -LiteralPath $docs -Recurse -File | Where-Object { $_.Extension -match '^\.(pdf|epub)$' -and $_.FullName -notmatch '\\Libros\\' -and $_.Name -notlike '._*' } | ForEach-Object {
+    $n = $_.Name -replace '-cdeKey_.*(\.[^.]+)$', '$1'
+    $d = Join-Path "$docs\Libros" $n
+    if (-not (Test-Path -LiteralPath $d)) { Move-Item -LiteralPath $_.FullName -Destination $d }
+  }
+  Get-ChildItem "$docs\Libros"
+} else {
+  "No encuentro tu Kindle. Conéctalo, espera a que salga en Este equipo y vuelve a pegar esto."
+}</code></pre>
+<p><span class="os-tag">Kindle 2021 o más nuevo</span>Esos comandos no lo ven. No pasa nada: con el paso A te basta.</p>
+<p>Esto junta en <code>Libros</code> los PDF y EPUB que ya estaban regados en el Kindle y les quita el código feo de Amazon. No toca tus compras ni los archivos del jailbreak, y si el Kindle no está conectado no mueve nada.</p>
 <p>Luego en el Kindle:</p>
 <ol>
 <li>Biblioteca > sube de carpeta con la flechita hasta ver <code>Libros</code>.</li>
@@ -351,6 +371,7 @@ Get-ChildItem Libros</code></pre>
 <tbody>
 <tr><td>No salen tus compras de Amazon</td><td>Traen candado (DRM) y KOReader no puede abrirlas</td><td>Léelas en el Kindle normal: en KOReader toca arriba &gt; ☰ &gt; Salir</td></tr>
 <tr><td>Los PDF que mandaste con Send to Kindle sí salen, pero los EPUB no</td><td>Al mandar un EPUB con Send to Kindle, Amazon lo convierte a su propio formato (KFX), y KOReader no lo abre</td><td>Pásalos por cable a la carpeta Libros (abajo te digo cómo), o léelos en el Kindle normal</td></tr>
+<tr><td>Pegaste el comando en Terminal y no se pasó ningún libro</td><td>El comando no copia desde tu compu: solo ordena lo que ya está dentro del Kindle</td><td>Arrastra tus EPUB y PDF a documents/Libros del Kindle (paso 6, parte A)</td></tr>
 <tr><td>Pasaste libros por cable y no aparecen</td><td>KOReader está abierto en otra carpeta, o la carpeta de inicio está bloqueada en otra</td><td>Biblioteca &gt; sube con la flechita hasta ver Libros y entra ahí</td></tr>
 <tr><td>Aparecían, moviste carpetas y ya no</td><td>Se movieron con KOReader abierto o la copia no terminó antes de desconectar el Kindle</td><td>Cierra KOReader, conecta el Kindle, revisa que los archivos estén en documents/Libros y cópialos otra vez si falta alguno</td></tr>
 <tr><td>Ves el archivo, pero no abre</td><td>El formato no es compatible: KFX, AZW con candado o ACSM</td><td>Consigue el libro en EPUB, PDF, MOBI o AZW3 sin candado</td></tr>
