@@ -175,3 +175,6 @@ body.bio-dark{--ink:#ece8e1;--paper:#1f1f1e;--pill:transparent;--line:#3b3a37;--
 .bio-dark .bio-contact .pill.dark{background:#1f1f1e;color:#ece8e1}
 .bio-dark .bio-contact .pill:not(.dark){color:#1f1f1e}
 @media (max-width:560px){.bio-card{grid-template-columns:56px minmax(0,1fr)}.bio-thumb{width:56px;height:56px}.bio-cta{grid-column:1/-1;justify-self:start}.bio-body strong{font-size:22px}}
+/* Logo del encabezado: mismo estilo que el pie (Instrument Serif) */
+body .pg-logo,body .hm-logo{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1;letter-spacing:-.01em;gap:0}
+@media (max-width:640px){body .pg-logo,body .hm-logo{font-size:25px!important}}

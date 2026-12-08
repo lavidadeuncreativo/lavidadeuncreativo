@@ -1,0 +1,51 @@
+/* Inicio v2: misma estética que los artículos (papel blanco, línea negra, sombra sólida,
+   etiquetas en mono) y luces de fondo que cambian de color despacio, como esferas de luz. */
+body.hm{--bg:#fff;--card:#fff;--ink:#111;--mut:#6b6b6b;--ln:#111;--chip:#fff;--g:#7A1633;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;background:#fff;position:relative}
+body.hm .hm-wrap{position:relative;z-index:1}
+body.hm .hm-nav{background:#fff;border-bottom:1px solid transparent}
+
+/* Luces */
+.hm-lights{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.hm-lights i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
+  background:radial-gradient(circle,hsl(var(--c) 95% 62% / .55) 0,hsl(var(--c) 95% 62% / .22) 38%,hsl(var(--c) 95% 62% / 0) 68%);
+  animation:hmGlowHue var(--h,26s) linear infinite,hmGlowFloat var(--d,18s) ease-in-out infinite alternate;animation-delay:var(--dl,0s),calc(var(--dl,0s) / 2);will-change:transform,filter}
+.hm-lights i:nth-child(1){--x:92%;--y:42%;--s:520px;--c:22;--h:30s;--d:19s}
+.hm-lights i:nth-child(2){--x:6%;--y:40%;--s:380px;--c:330;--h:24s;--d:23s;--dl:-6s}
+.hm-lights i:nth-child(3){--x:70%;--y:58%;--s:340px;--c:280;--h:28s;--d:21s;--dl:-12s}
+.hm-lights i:nth-child(4){--x:20%;--y:92%;--s:460px;--c:40;--h:32s;--d:25s;--dl:-3s}
+.hm-lights i:nth-child(5){--x:96%;--y:88%;--s:300px;--c:345;--h:22s;--d:17s;--dl:-9s}
+.hm-lights i:nth-child(6){--x:52%;--y:62%;--s:240px;--c:200;--h:27s;--d:15s;--dl:-15s}
+.hm-lights i:nth-child(7){--x:3%;--y:72%;--s:180px;--c:50;--h:20s;--d:13s;--dl:-5s}
+@keyframes hmGlowHue{to{filter:hue-rotate(360deg)}}
+@keyframes hmGlowFloat{0%{transform:translate(0,0) scale(1);opacity:.85}50%{opacity:1}100%{transform:translate(4vw,-3vh) scale(1.12);opacity:.75}}
+@media (max-width:640px){.hm-lights i{--s:260px!important}}
+@media (prefers-reduced-motion:reduce){.hm-lights i{animation:none}}
+
+/* Encabezado */
+body.hm .hm-h1{font-weight:600;color:var(--ink);font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:-.045em;margin:clamp(28px,5vw,56px) 0 14px;text-wrap:balance}
+body.hm .hm-h1 span{color:inherit}
+body.hm .hm-intro{color:#3a3a3a;font-size:clamp(17px,1.8vw,21px)}
+body.hm .hm-intro .tag{color:var(--g)}
+body.hm .hm-intro .spark{color:var(--g)}
+body.hm .hm-chip{border:1px solid var(--ink);background:#fff;font-weight:600;transition:transform .15s,box-shadow .15s}
+body.hm a.hm-chip:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
+body.hm .hm-chip.dark{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--g)}
+body.hm a.hm-chip.dark:hover{box-shadow:5px 5px 0 var(--g)}
+
+/* Tarjetas */
+body.hm .hm-bento{gap:18px}
+body.hm .hm-card{border:1px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);transition:transform .18s,box-shadow .18s}
+body.hm a.hm-card:hover,body.hm div.hm-card:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
+body.hm .hm-label{border:1px solid var(--ink);background:#fff;color:var(--ink)}
+
+/* Lo último que escribí */
+body.hm .hm-reads header{border-bottom:1px solid var(--ink)}
+body.hm .hm-reads li a{border-bottom:1px solid var(--ink)}
+body.hm .hm-reads .n{font-family:var(--mono);font-weight:600;color:var(--g)}
+body.hm .hm-reads .k{font-family:var(--mono);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink)}
+body.hm .hm-reads-box{background:rgba(255,255,255,.78)}
+
+/* Pie */
+body.hm .hm-foot{border-top:1px solid var(--ink);color:var(--ink)}
+.hm-foot .hm-foot-logo{font-family:var(--serif);font-size:30px;line-height:1;color:var(--ink)}
+body.hm .hm-vinyl .hm-label{font-size:11.5px;padding:4px 9px}
