@@ -52,26 +52,6 @@ body.hm .hm-foot{border-top:1px solid var(--ink);color:var(--ink)}
 .hm-foot .hm-foot-logo{font-family:var(--serif);font-size:30px;line-height:1;color:var(--ink)}
 body.hm .hm-vinyl .hm-label{font-size:11.5px;padding:4px 9px}
 
-/* Pie gigante: la palabra ocupa todo el ancho y al pasar el mouse se llena del degradado */
-.hm-foot2{position:relative;margin-top:clamp(56px,8vw,96px);border-top:1px solid var(--ink);padding-top:18px}
-.hf-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
-.hf-row span{color:var(--mut)}
-.hf-row div{display:flex;gap:18px;flex-wrap:wrap}
-.hf-row a{text-decoration:none;font-weight:600}
-.hf-row a:hover{text-decoration:underline;text-underline-offset:4px}
-.hf-big{position:relative;isolation:isolate;display:block;margin-top:clamp(10px,2vw,24px);font-family:var(--serif);font-weight:400;font-size:var(--hf-size,min(151px,calc((100vw - 2 * clamp(16px,4vw,40px)) / 7.3)));line-height:.82;letter-spacing:-.025em;white-space:nowrap;text-align:center;text-decoration:none;color:var(--ink);padding:.06em 0 .12em;
-  background-image:linear-gradient(100deg,var(--glow1),var(--glow2) 35%,var(--glow3) 60%,var(--glow1));background-size:250% 100%;background-position:0 50%;-webkit-background-clip:text;background-clip:text;
-  transition:color .45s ease,background-position 1.6s ease}
-.hf-big::before{content:"";position:absolute;inset:8% -4% -6%;z-index:-1;border-radius:50%;
-  background:radial-gradient(60% 70% at 30% 60%,var(--glow1),transparent 70%),radial-gradient(55% 65% at 72% 45%,var(--glow2),transparent 70%),radial-gradient(40% 60% at 55% 80%,var(--glow3),transparent 70%);
-  filter:blur(46px);opacity:0;transform:scale(.92);transition:opacity .6s ease,transform .9s ease}
-.hf-big:hover,.hf-big:focus-visible{color:transparent;background-position:100% 50%}
-.hf-big:hover::before,.hf-big:focus-visible::before{opacity:.38;transform:scale(1)}
-@media (hover:none){.hf-big::before{opacity:.18;transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.hf-big,.hf-big::before{transition:none}}
-@media (max-width:760px){.hm-foot2{padding-bottom:110px}}
-.hm-foot2{padding-bottom:28px}
-
 /* Animaciones en loop dentro de las tarjetas (Entre vivos y muertos y Los Muertos Mezcal) */
 .hm-card .hm-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;z-index:0;pointer-events:none}
 .hm-card:has(.hm-loop)::after{z-index:1}
@@ -81,5 +61,21 @@ body.hm .hm-vinyl .hm-label{font-size:11.5px;padding:4px 9px}
 .hm-card:has(.hm-loop):is([href*="losmuertosmezcal"]),.hm-card:has(> a.hm-main[href*="entrevivosymuertos"]){background-image:none}
 @media (prefers-reduced-motion:reduce){.hm-card .hm-loop{display:none}}
 
-/* Pie a todo el ancho de la pantalla */
-.hf-big{width:100vw;margin-left:calc(50% - 50vw);font-size:calc((100vw - 24px) / 7.2)!important}
+
+/* Pie con shader (assets/shader-footer.js): bloque de lado a lado con degradado líquido */
+.sf{position:relative;isolation:isolate;overflow:hidden;width:calc(100vw - 24px);margin:clamp(56px,8vw,96px) 0 12px calc(50% - 50vw + 12px);border-radius:28px;color:#fff;
+  background:radial-gradient(80% 120% at 15% 110%,var(--glow3),transparent 60%),radial-gradient(70% 90% at 85% 0%,var(--glow2),transparent 60%),var(--glow1)}
+.sf-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block}
+.sf-in{padding:clamp(28px,4vw,56px) clamp(20px,4vw,56px) clamp(18px,2vw,26px)}
+.sf-top{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.sf-about{max-width:440px}
+.sf .sf-tag{font-family:var(--serif);font-size:clamp(28px,3.2vw,42px);line-height:1.02;letter-spacing:-.01em;margin:0}
+.sf .sf-sub{margin:12px 0 0;font-size:15px;line-height:1.5;color:rgba(255,255,255,.78)}
+.sf-cols{display:flex;gap:clamp(28px,5vw,72px);flex-wrap:wrap}
+.sf-cols div{display:flex;flex-direction:column;gap:8px}
+.sf-cols p{margin:0 0 4px;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.sf-cols a{color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.sf-cols a:hover{text-decoration:underline;text-underline-offset:4px}
+.sf .sf-big{margin:clamp(36px,6vw,80px) 0 0;font-family:var(--serif);font-weight:400;font-size:calc((100vw - 24px - 2 * clamp(20px,4vw,56px)) / 7.25);line-height:.8;letter-spacing:-.025em;white-space:nowrap;text-align:center;color:#fff}
+.sf-bot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:clamp(16px,2vw,24px);padding-top:14px;border-top:1px solid rgba(255,255,255,.28);font-size:13px;color:rgba(255,255,255,.75)}
+@media (max-width:760px){.sf{margin-bottom:96px;border-radius:22px}.sf-top{gap:26px}}
