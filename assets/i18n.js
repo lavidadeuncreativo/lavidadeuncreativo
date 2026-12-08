@@ -16,6 +16,8 @@
     "✉️ ¿Colaboramos? Escríbeme": "✉️ Let's work together? Write me",
     "¿Colaboramos? Escríbeme": "Let's work together? Write me",
     "Nuevo en el blog": "New on the blog",
+    "El flujo básico para pasarle leads a ventas sin que se enfríen": "The basic flow to hand leads to sales before they go cold",
+    "Qué es un flujo SLA y cómo armarlo en 4 pasos con el CRM que ya usas.": "What an SLA flow is and how to build it in 4 steps with the CRM you already use.",
     "✦ Lee mi blog": "✦ Read my blog", "Lee mi blog": "Read my blog",
     "¿Hiciste una web con IA? 10 cosas para proteger tu información": "Built a website with AI? 10 things to protect your information",
     "El checklist de seguridad antes de publicar, con prompts y un .md para tu IA.": "The security checklist before you publish, with prompts and a .md for your AI.",

@@ -51,6 +51,19 @@
           "value": "attachment; filename=\"checklist-seguridad-web-ia.md\""
         }
       ]
+    },
+    {
+      "source": "/media/2026-12/flujo-sla-para-tu-ia.md",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment; filename=\"flujo-sla-para-tu-ia.md\""
+        }
+      ]
     }
   ]
 }
