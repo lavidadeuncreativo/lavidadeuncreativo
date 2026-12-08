@@ -71,3 +71,15 @@ body.hm .hm-vinyl .hm-label{font-size:11.5px;padding:4px 9px}
 @media (prefers-reduced-motion:reduce){.hf-big,.hf-big::before{transition:none}}
 @media (max-width:760px){.hm-foot2{padding-bottom:110px}}
 .hm-foot2{padding-bottom:28px}
+
+/* Animaciones en loop dentro de las tarjetas (Entre vivos y muertos y Los Muertos Mezcal) */
+.hm-card .hm-loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:right center;z-index:0;pointer-events:none}
+.hm-card:has(.hm-loop)::after{z-index:1}
+.hm-card:has(.hm-loop) .hm-label,.hm-card:has(.hm-loop) .hm-text,.hm-card:has(.hm-loop) .hm-subs{position:relative;z-index:2}
+.hm-card:has(.hm-loop) .hm-text{text-shadow:0 1px 14px rgba(0,0,0,.6)}
+.hm-card:has(.hm-loop):is([href*="losmuertosmezcal"])::before{display:none!important}
+.hm-card:has(.hm-loop):is([href*="losmuertosmezcal"]),.hm-card:has(> a.hm-main[href*="entrevivosymuertos"]){background-image:none}
+@media (prefers-reduced-motion:reduce){.hm-card .hm-loop{display:none}}
+
+/* Pie a todo el ancho de la pantalla */
+.hf-big{width:100vw;margin-left:calc(50% - 50vw);font-size:calc((100vw - 24px) / 7.2)!important}
