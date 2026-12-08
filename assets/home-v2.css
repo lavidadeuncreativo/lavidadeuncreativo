@@ -4,21 +4,22 @@ body.hm{--bg:#fff;--card:#fff;--ink:#111;--mut:#6b6b6b;--ln:#111;--chip:#fff;--g
 body.hm .hm-wrap{position:relative;z-index:1}
 body.hm .hm-nav{background:#fff;border-bottom:1px solid transparent}
 
-/* Luces */
+/* Luces: ondas suaves con el color del último artículo.
+   Para cambiar el tono, edita --glow1, --glow2 y --glow3 en el <body> del index.html. */
+body.hm{--glow1:#7A1633;--glow2:#C2457A;--glow3:#8E5BB8}
 .hm-lights{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.hm-lights i{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;
-  background:radial-gradient(circle,hsl(var(--c) 95% 62% / .55) 0,hsl(var(--c) 95% 62% / .22) 38%,hsl(var(--c) 95% 62% / 0) 68%);
-  animation:hmGlowHue var(--h,26s) linear infinite,hmGlowFloat var(--d,18s) ease-in-out infinite alternate;animation-delay:var(--dl,0s),calc(var(--dl,0s) / 2);will-change:transform,filter}
-.hm-lights i:nth-child(1){--x:92%;--y:42%;--s:520px;--c:22;--h:30s;--d:19s}
-.hm-lights i:nth-child(2){--x:6%;--y:40%;--s:380px;--c:330;--h:24s;--d:23s;--dl:-6s}
-.hm-lights i:nth-child(3){--x:70%;--y:58%;--s:340px;--c:280;--h:28s;--d:21s;--dl:-12s}
-.hm-lights i:nth-child(4){--x:20%;--y:92%;--s:460px;--c:40;--h:32s;--d:25s;--dl:-3s}
-.hm-lights i:nth-child(5){--x:96%;--y:88%;--s:300px;--c:345;--h:22s;--d:17s;--dl:-9s}
-.hm-lights i:nth-child(6){--x:52%;--y:62%;--s:240px;--c:200;--h:27s;--d:15s;--dl:-15s}
-.hm-lights i:nth-child(7){--x:3%;--y:72%;--s:180px;--c:50;--h:20s;--d:13s;--dl:-5s}
-@keyframes hmGlowHue{to{filter:hue-rotate(360deg)}}
-@keyframes hmGlowFloat{0%{transform:translate(0,0) scale(1);opacity:.85}50%{opacity:1}100%{transform:translate(4vw,-3vh) scale(1.12);opacity:.75}}
-@media (max-width:640px){.hm-lights i{--s:260px!important}}
+.hm-lights i{position:absolute;border-radius:50%;filter:blur(42px);will-change:transform}
+/* onda principal, arriba a la derecha (debajo del menú) */
+.hm-lights i:nth-child(1){right:-18vw;top:14vh;width:72vw;height:30vw;background:radial-gradient(closest-side,var(--glow1),transparent);opacity:.30;transform:rotate(-14deg);animation:hmWaveA 26s ease-in-out infinite alternate}
+/* destello claro que cruza la onda */
+.hm-lights i:nth-child(2){right:-6vw;top:24vh;width:58vw;height:7vw;background:radial-gradient(closest-side,var(--glow2),transparent);opacity:.32;transform:rotate(-14deg);animation:hmFlare 18s ease-in-out infinite alternate}
+/* segunda onda, abajo a la izquierda */
+.hm-lights i:nth-child(3){left:-22vw;bottom:-8vh;width:68vw;height:28vw;background:radial-gradient(closest-side,var(--glow3),transparent);opacity:.22;transform:rotate(12deg);animation:hmWaveB 30s ease-in-out infinite alternate}
+.hm-lights i:nth-child(4){left:-10vw;bottom:8vh;width:50vw;height:6vw;background:radial-gradient(closest-side,var(--glow1),transparent);opacity:.20;transform:rotate(12deg);animation:hmFlare 22s ease-in-out infinite alternate-reverse}
+@keyframes hmWaveA{to{transform:rotate(-8deg) translate(-4vw,3vh) scale(1.06)}}
+@keyframes hmWaveB{to{transform:rotate(6deg) translate(4vw,-3vh) scale(1.05)}}
+@keyframes hmFlare{0%{translate:0 0;opacity:.18}50%{opacity:.36}100%{translate:-6vw 2vh;opacity:.22}}
+@media (max-width:640px){.hm-lights i:nth-child(1){width:120vw;height:50vw;top:10vh}.hm-lights i:nth-child(3){width:120vw;height:50vw}}
 @media (prefers-reduced-motion:reduce){.hm-lights i{animation:none}}
 
 /* Encabezado */
