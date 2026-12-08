@@ -1,3 +1,27 @@
+# lavidadeuncreativo
+
+> Sitio de Israel Granados (Isra), especialista en automatización de marketing en la Ciudad de México. Publica guías fáciles de IA, marketing, ventas y tecnología, cosas personales y el archivo de casos Entre vivos y muertos. Todo en español de México.
+
+- Inicio: https://lavidadeuncreativo.com/
+- Blog: https://lavidadeuncreativo.com/blog
+- Archivo Entre vivos y muertos: https://lavidadeuncreativo.com/entrevivosymuertos
+- LinkedIn: https://www.linkedin.com/in/lavidadeuncreativo/
+- Threads e Instagram: @lavidadeuncreativo
+
+## Blog
+
+- [El flujo básico para pasarle leads a ventas sin que se enfríen](https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas): Qué es un flujo SLA, explicado fácil: cómo pasan los leads de marketing a ventas y los recordatorios a las 24, 48 y 72 horas para que no se enfríen.
+- [¿Hiciste una web con IA? 10 cosas para proteger tu información](https://lavidadeuncreativo.com/blog/seguridad-web-hecha-con-ia): Checklist de seguridad para webs hechas con IA, explicado fácil: API keys, límites de gasto, RLS, CORS, librerías y más, con prompts para tu IA.
+- [Hice mi primera comunión a los 28: guía para adultos](https://lavidadeuncreativo.com/blog/primera-comunion-a-los-28): Cómo hacer tu primera comunión de adulto: requisitos, pasos, oraciones y cómo no llegar nervioso. La hice a los 28 y te cuento todo.
+- [El reporte de redes 2027, explicado fácil: 10 dudas resueltas con datos](https://lavidadeuncreativo.com/blog/reporte-redes-sociales-2027-explicado): El reporte de redes sociales 2027 de Metricool en 10 preguntas: qué formato funciona en Instagram, TikTok, Facebook y LinkedIn y cuándo publicar.
+- [7 videos en español para ver en vez de puro brainrot](https://lavidadeuncreativo.com/blog/videos-para-evitar-el-brainrot): 7 videos en español para ver en vez de puro brainrot, uno por día: creatividad, criterio propio, IA, lectura y madurar.
+- [Le hice jailbreak a mi Kindle. Así lo puedes hacer tú.](https://lavidadeuncreativo.com/blog/jailbreak-kindle-koreader): Personaliza tu Kindle con KOReader, mide tus objetivos de lectura y más. Guía fácil, con los errores comunes y cómo resolverlos.
+
+## Descargas para usar con IA
+
+- [Checklist de seguridad para webs hechas con IA (.md)](https://lavidadeuncreativo.com/media/2026-12/checklist-seguridad-web-ia.md): instrucciones para que una IA audite un proyecto web en 10 puntos.
+- [Flujo SLA para tu IA (.md)](https://lavidadeuncreativo.com/media/2026-12/flujo-sla-para-tu-ia.md): instrucciones para que una IA ayude a diseñar y configurar un flujo SLA entre marketing y ventas.
+
 # Entre vivos y muertos · Archivo vivo del miedo
 
 > Expedientes de crímenes, desapariciones, leyendas y casos sin resolver, investigados y verificados con fuentes por Entre vivos y muertos (proyecto de lavidadeuncreativo, Ciudad de México). Cada expediente tiene ficha, línea de tiempo, preguntas frecuentes y fuentes.

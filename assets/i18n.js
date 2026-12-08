@@ -16,6 +16,7 @@
     "✉️ ¿Colaboramos? Escríbeme": "✉️ Let's work together? Write me",
     "¿Colaboramos? Escríbeme": "Let's work together? Write me",
     "Nuevo en el blog": "New on the blog",
+    "Hecho en la Ciudad de México · 2026": "Made in Mexico City · 2026",
     "El flujo básico para pasarle leads a ventas sin que se enfríen": "The basic flow to hand leads to sales before they go cold",
     "Qué es un flujo SLA y cómo armarlo en 4 pasos con el CRM que ya usas.": "What an SLA flow is and how to build it in 4 steps with the CRM you already use.",
     "✦ Lee mi blog": "✦ Read my blog", "Lee mi blog": "Read my blog",
