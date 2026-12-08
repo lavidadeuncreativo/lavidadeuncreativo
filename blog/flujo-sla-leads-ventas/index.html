@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Flujo SLA: cómo pasarle leads a ventas sin que se enfríen (guía en 4 pasos)</title><meta name="description" content="Qué es un flujo SLA entre marketing y ventas y cómo armarlo en 4 pasos: lead calificado, asignación automática, alertas a las 24, 48 y 72 horas y salida del flujo. Con ejemplos para HubSpot, Salesforce, Pipedrive, n8n, Make y Zapier.">
-<meta property="og:title" content="El flujo básico para pasarle leads a ventas sin que se enfríen"><meta property="og:description" content="Qué es un flujo SLA entre marketing y ventas y cómo armarlo en 4 pasos: lead calificado, asignación automática, alertas a las 24, 48 y 72 horas y salida del flujo. Con ejemplos para HubSpot, Salesforce, Pipedrive, n8n, Make y Zapier."><meta property="og:type" content="article"><meta property="og:url" content="https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas"><link rel="canonical" href="https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas"><meta property="og:image" content="https://lavidadeuncreativo.com/media/2026-12/flujo-sla-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="keywords" content="flujo SLA, SLA marketing y ventas, handoff a ventas, lead MQL SQL, asignación de leads round robin, seguimiento de leads, HubSpot workflows, lead routing, tiempo de respuesta a leads"><meta property="article:published_time" content="2026-12-08">
+<title>Flujo SLA: cómo pasarle leads a ventas sin que se enfríen (guía en 4 pasos)</title><meta name="description" content="Qué es un flujo SLA, explicado fácil: cómo pasan los leads de marketing a ventas, qué pasa si el asesor no da seguimiento (recordatorios a las 24, 48 y 72 horas) y cómo armarlo en tu CRM en 4 pasos.">
+<meta property="og:title" content="El flujo básico para pasarle leads a ventas sin que se enfríen"><meta property="og:description" content="Qué es un flujo SLA, explicado fácil: cómo pasan los leads de marketing a ventas, qué pasa si el asesor no da seguimiento (recordatorios a las 24, 48 y 72 horas) y cómo armarlo en tu CRM en 4 pasos."><meta property="og:type" content="article"><meta property="og:url" content="https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas"><link rel="canonical" href="https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas"><meta property="og:image" content="https://lavidadeuncreativo.com/media/2026-12/flujo-sla-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="keywords" content="flujo SLA, SLA marketing y ventas, handoff a ventas, lead MQL SQL, asignación de leads round robin, seguimiento de leads, HubSpot workflows, lead routing, tiempo de respuesta a leads"><meta property="article:published_time" content="2026-12-08">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="/assets/site.css"><link rel="alternate" type="application/rss+xml" title="la vida de un creativo" href="/rss.xml">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -109,182 +109,140 @@ body.pg .prose .pt h2{margin-top:10px;font-size:clamp(26px,3.2vw,34px);line-heig
 .dl-side{margin-bottom:14px}
 .prose .dl-in{margin:24px 0}
 .prose .dl-in h3{font-size:30px;margin-top:0}
+.notif{border:1px solid var(--ink);border-radius:14px;background:#fff;padding:16px 18px;box-shadow:5px 5px 0 var(--g);margin:16px 0;max-width:560px}
+.prose .notif p{margin:0}
+.prose .nt-k{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--g);text-transform:uppercase;letter-spacing:.05em}
+.prose .nt-t{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:6px 0 10px!important}
+.notif dl{margin:0 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;border-top:1px dashed #bbb;padding-top:10px}
+.notif dt{font-size:13px;color:var(--mut)}.notif dd{margin:0;font-weight:600;font-size:15.5px}
+.prose .nt-f{font-weight:700;color:var(--red-d);font-size:15.5px}
+.prose ul.simple{padding-left:1.2em}.prose ul.simple li{margin:0 0 6px}
+.prose .ojo{border-left:3px solid var(--red);padding:2px 0 2px 12px;font-size:16.5px}
+.prose .ojo b{color:var(--red-d)}
 .cta-follow{margin-top:40px;border:1px solid var(--ink);padding:20px;background:#fff}
 .cta-follow h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;margin:4px 0 8px}
 .cta-follow .kw-kicker{margin-top:0}
 </style><link rel="stylesheet" href="/assets/post.css"></head>
-<body class="pg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "El flujo básico para pasarle leads a ventas sin que se enfríen", "alternativeHeadline": "Flujo SLA: cómo pasarle leads a ventas sin que se enfríen (guía en 4 pasos)", "description": "Qué es un flujo SLA entre marketing y ventas y cómo armarlo en 4 pasos: lead calificado, asignación automática, alertas a las 24, 48 y 72 horas y salida del flujo. Con ejemplos para HubSpot, Salesforce, Pipedrive, n8n, Make y Zapier.", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "inLanguage": "es-MX", "author": {"@type": "Person", "name": "Isra", "url": "https://lavidadeuncreativo.com", "sameAs": ["https://www.linkedin.com/in/lavidadeuncreativo/", "https://www.threads.com/@lavidadeuncreativo"]}, "publisher": {"@type": "Person", "name": "lavidadeuncreativo"}, "mainEntityOfPage": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-og.jpg", "keywords": "flujo SLA, SLA marketing y ventas, handoff a ventas, lead MQL SQL, asignación de leads round robin, seguimiento de leads, HubSpot workflows, lead routing, tiempo de respuesta a leads", "wordCount": 2718, "about": [{"@type": "Thing", "name": "Acuerdo de nivel de servicio entre marketing y ventas"}, {"@type": "Thing", "name": "Automatización de marketing"}], "mentions": [{"@type": "Organization", "name": "HubSpot"}, {"@type": "Organization", "name": "Salesforce"}, {"@type": "Organization", "name": "Pipedrive"}, {"@type": "Organization", "name": "n8n"}, {"@type": "Organization", "name": "Make"}, {"@type": "Organization", "name": "Zapier"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Las alertas tienen que ser a las 24, 48 y 72 horas?", "acceptedAnswer": {"@type": "Answer", "text": "No. Es un punto de partida común, no una regla. Si vendes algo de compra rápida, quizá tu primera alerta deba ser en una o dos horas. Si tu venta es larga y consultiva, puede tener más margen. Lo importante es que el tiempo lo acuerden marketing y ventas juntos y que se cumpla."}}, {"@type": "Question", "name": "¿Sirve si en ventas solo somos una o dos personas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. La asignación se vuelve sencilla, pero las alertas y la salida del flujo siguen sirviendo igual: nadie se acuerda de todo, y el sistema sí. Con una sola persona, la alerta de las 48 horas puede llegarle al dueño del negocio en lugar de a un líder."}}, {"@type": "Question", "name": "¿Y si mi CRM no tiene automatizaciones?", "acceptedAnswer": {"@type": "Answer", "text": "Puedes armarlo con n8n, Make o Zapier conectados a tu CRM, o incluso con una hoja de cálculo al principio. Pero si ya recibes leads todas las semanas, un CRM con automatizaciones te va a ahorrar mucho más de lo que cuesta."}}, {"@type": "Question", "name": "¿Qué pasa con los leads que llegan en fin de semana?", "acceptedAnswer": {"@type": "Answer", "text": "Decídelo en el acuerdo. Hay dos opciones: el reloj corre 24/7, o solo cuenta horas hábiles. Si eliges horas hábiles, configura tu flujo para que un lead del sábado empiece a contar el lunes a primera hora."}}, {"@type": "Question", "name": "¿Cómo sabe el flujo que el vendedor ya contactó al lead?", "acceptedAnswer": {"@type": "Answer", "text": "Por lo que quede registrado en el CRM: una llamada, un correo, un WhatsApp registrado o un cambio de estado. Por eso el registro es parte del acuerdo. Si tu equipo contesta por WhatsApp y no lo anota, el flujo va a creer que nadie lo atendió."}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Cómo armar un flujo SLA entre marketing y ventas", "description": "Qué es un flujo SLA entre marketing y ventas y cómo armarlo en 4 pasos: lead calificado, asignación automática, alertas a las 24, 48 y 72 horas y salida del flujo. Con ejemplos para HubSpot, Salesforce, Pipedrive, n8n, Make y Zapier.", "step": [{"@type": "HowToStep", "position": 1, "name": "Llega un lead calificado", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-1", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-03.jpg"}, {"@type": "HowToStep", "position": 2, "name": "Se asigna y arranca el reloj", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-2", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-04.jpg"}, {"@type": "HowToStep", "position": 3, "name": "Si nadie lo contacta, el flujo insiste solo", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-3", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-05.jpg"}, {"@type": "HowToStep", "position": 4, "name": "El lead sale del flujo cuando pasa algo real", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-4", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-06.jpg"}]}</script><article>
+<body class="pg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "El flujo básico para pasarle leads a ventas sin que se enfríen", "alternativeHeadline": "Flujo SLA: cómo pasarle leads a ventas sin que se enfríen (guía en 4 pasos)", "description": "Qué es un flujo SLA, explicado fácil: cómo pasan los leads de marketing a ventas, qué pasa si el asesor no da seguimiento (recordatorios a las 24, 48 y 72 horas) y cómo armarlo en tu CRM en 4 pasos.", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "inLanguage": "es-MX", "author": {"@type": "Person", "name": "Isra", "url": "https://lavidadeuncreativo.com", "sameAs": ["https://www.linkedin.com/in/lavidadeuncreativo/", "https://www.threads.com/@lavidadeuncreativo"]}, "publisher": {"@type": "Person", "name": "lavidadeuncreativo"}, "mainEntityOfPage": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-og.jpg", "keywords": "flujo SLA, SLA marketing y ventas, handoff a ventas, lead MQL SQL, asignación de leads round robin, seguimiento de leads, HubSpot workflows, lead routing, tiempo de respuesta a leads", "wordCount": 1825, "about": [{"@type": "Thing", "name": "Acuerdo de nivel de servicio entre marketing y ventas"}, {"@type": "Thing", "name": "Automatización de marketing"}], "mentions": [{"@type": "Organization", "name": "HubSpot"}, {"@type": "Organization", "name": "Salesforce"}, {"@type": "Organization", "name": "Pipedrive"}, {"@type": "Organization", "name": "n8n"}, {"@type": "Organization", "name": "Make"}, {"@type": "Organization", "name": "Zapier"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Tienen que ser 24, 48 y 72 horas?", "acceptedAnswer": {"@type": "Answer", "text": "No. Son los tiempos que más se usan, pero tú los ajustas. Si vendes algo de compra rápida, quizá el primer recordatorio deba llegar en una o dos horas."}}, {"@type": "Question", "name": "¿Sirve si en ventas solo somos una o dos personas?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. El reparto es más fácil, pero los recordatorios sirven igual: nadie se acuerda de todo y el sistema sí. El aviso de las 48 horas le puede llegar al dueño del negocio."}}, {"@type": "Question", "name": "¿Y si no tengo CRM?", "acceptedAnswer": {"@type": "Answer", "text": "Puedes empezar con n8n, Make o Zapier y una hoja de cálculo. Pero si ya te llegan leads cada semana, un CRM te va a ahorrar mucho más de lo que cuesta."}}, {"@type": "Question", "name": "¿Qué pasa con los leads que llegan en fin de semana?", "acceptedAnswer": {"@type": "Answer", "text": "Lo decides tú: el reloj puede contar todas las horas o solo días hábiles. Si eliges días hábiles, un lead del sábado empieza a contar el lunes."}}, {"@type": "Question", "name": "¿Cómo sabe el flujo que el asesor ya contactó al lead?", "acceptedAnswer": {"@type": "Answer", "text": "Por lo que quede anotado en el CRM: una llamada, un correo, un WhatsApp registrado o un cambio de estado. Si no se anota, para el flujo no pasó."}}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "HowTo", "name": "Cómo armar un flujo SLA entre marketing y ventas", "description": "Qué es un flujo SLA, explicado fácil: cómo pasan los leads de marketing a ventas, qué pasa si el asesor no da seguimiento (recordatorios a las 24, 48 y 72 horas) y cómo armarlo en tu CRM en 4 pasos.", "step": [{"@type": "HowToStep", "position": 1, "name": "Llega un lead calificado", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-1", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-03.jpg"}, {"@type": "HowToStep", "position": 2, "name": "Se asigna y arranca el reloj", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-2", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-04.jpg"}, {"@type": "HowToStep", "position": 3, "name": "Si nadie lo contacta, el flujo insiste solo", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-3", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-05.jpg"}, {"@type": "HowToStep", "position": 4, "name": "El lead sale del flujo cuando pasa algo real", "url": "https://lavidadeuncreativo.com/blog/flujo-sla-leads-ventas#paso-4", "image": "https://lavidadeuncreativo.com/media/2026-12/flujo-sla-06.jpg"}]}</script><article>
 <nav class="pg-nav" aria-label="Principal"><a class="pg-logo" href="/">✦ lavidadeuncreativo</a><div class="pg-links"><a href="/">Inicio</a><a href="/blog">Blog</a><a href="https://www.linkedin.com/in/lavidadeuncreativo/" target="_blank" rel="noopener">LinkedIn</a></div><a class="pg-cta" href="https://www.threads.com/@lavidadeuncreativo" target="_blank" rel="noopener">Seguir en Threads</a></nav>
 <header class="post-head">
-<h1 class="post-title">El flujo básico para pasarle leads a ventas <span class="hl">sin que se enfríen</span></h1><p class="post-lede">Se llama flujo SLA. Te explico qué es, cómo funciona en 4 pasos y cómo armarlo con el CRM que ya usas.</p><div class="pg-meta"><span class="who"><span class="pg-av">✦</span>Escrito por la vida de un creativo</span><i></i><span>11 min de lectura</span><i></i><span>8 dic 2026</span></div></header>
-<div class="pg-grid"><aside class="pg-side" aria-label="En este artículo"><div class="pg-sticky"><div class="pg-stats"><span><strong>11 min</strong> de lectura</span><span>8 dic 2026</span></div><p class="pg-label">En este artículo</p><ul class="pg-toc" data-toc></ul></div></aside>
+<h1 class="post-title">El flujo básico para pasarle leads a ventas <span class="hl">sin que se enfríen</span></h1><p class="post-lede">Se llama flujo SLA. Suena muy técnico, pero es la forma más sencilla de que ningún lead se quede sin respuesta.</p><div class="pg-meta"><span class="who"><span class="pg-av">✦</span>Escrito por la vida de un creativo</span><i></i><span>7 min de lectura</span><i></i><span>8 dic 2026</span></div></header>
+<div class="pg-grid"><aside class="pg-side" aria-label="En este artículo"><div class="pg-sticky"><div class="pg-stats"><span><strong>7 min</strong> de lectura</span><span>8 dic 2026</span></div><p class="pg-label">En este artículo</p><ul class="pg-toc" data-toc></ul></div></aside>
 <div class="prose">
 <details class="pg-mtoc"><summary>En este artículo</summary><ul class="pg-toc" data-toc></ul></details>
-<div class="tldr"><p class="kw-kicker">En resumen</p>
-<p>Un flujo SLA es el acuerdo entre marketing y ventas de <strong>cuánto tiempo tiene ventas para contactar a cada lead</strong>, y qué pasa si no lo hace. Funciona en 4 pasos:</p>
-<nav class="minigrid" aria-label="Los 4 pasos"><a class="mg-cell" href="#paso-1"><b>01</b><span>Llega un lead calificado.<small>Marketing</small></span></a><a class="mg-cell" href="#paso-2"><b>02</b><span>Se asigna y arranca el reloj.<small>Ventas</small></span></a><a class="mg-cell" href="#paso-3"><b>03</b><span>Si nadie lo contacta, el flujo insiste solo.<small>Alertas SLA</small></span></a><a class="mg-cell" href="#paso-4"><b>04</b><span>El lead sale del flujo cuando pasa algo real.<small>Salida</small></span></a></nav>
-<p class="tldr-foot"><strong>Para arrancar hoy:</strong> define qué es un lead calificado para ti y pon <a href="#paso-3">una sola alerta</a> al vendedor. Ya con eso dejas de perder leads en silencio.</p></div>
+<div class="tldr"><p class="kw-kicker">En corto</p>
+<p>Un flujo SLA sirve para que <strong>cada lead que genera marketing le llegue a ventas y alguien le conteste a tiempo</strong>. Si nadie lo hace, el flujo manda recordatorios a las 24, 48 y 72 horas. Son 4 pasos:</p>
+<nav class="minigrid" aria-label="Los 4 pasos"><a class="mg-cell" href="#paso-1"><b>01</b><span>Llega un lead calificado.<small>Marketing</small></span></a><a class="mg-cell" href="#paso-2"><b>02</b><span>Se asigna y arranca el reloj.<small>Asignación</small></span></a><a class="mg-cell" href="#paso-3"><b>03</b><span>Si nadie lo contacta, el flujo insiste solo.<small>Alertas SLA</small></span></a><a class="mg-cell" href="#paso-4"><b>04</b><span>El lead sale del flujo cuando pasa algo real.<small>Salida</small></span></a></nav></div>
 
-<p>Me dedico a la automatización de marketing. Y hay una escena que se repite en muchas empresas: marketing invierte en anuncios, el formulario funciona, el lead llega... y nadie le habla.</p>
-<p>No es que el equipo sea flojo. Es que nadie tiene claro de quién es ese lead ni para cuándo hay que contactarlo. Cada quien cree que lo tiene otro.</p>
-<p>Para eso existe el flujo SLA. Es de los flujos más básicos entre marketing y ventas y te lo explico aquí completo: qué es, cómo funciona paso a paso y cómo armarlo con lo que ya usas.</p>
+<p>Algo que veo mucho cuando alguien dice "automatización":</p>
+<p>Las empresas quieren implementar chatbots, IA, flujos súper complejos… y luego llega un lead que pide una demo o ya está listo para contratar, <strong>y nadie le contesta en tres días.</strong></p>
+<p>No es que ventas no lo quiera contactar. Simplemente no hay un proceso que le dé trazabilidad al lead y que ayude a ventas a contactar al prospecto antes de que se enfríe.</p>
+<p>Por eso, antes de cualquier otra cosa, yo armaría esto: <strong>un flujo SLA.</strong></p>
 
-<h2 id="problema">El problema: el lead se enfría en el pasillo</h2>
-<p>Conseguir el lead no es lo difícil. Lo difícil es lo que pasa después. Así se ve un lead que se pierde sin que nadie se dé cuenta:</p>
+<h2 id="que-es">¿Qué es un flujo SLA?</h2>
+<p>Suena muy técnico, pero básicamente es un flujo para que los leads que genera marketing pasen al área comercial (ventas).</p>
+<p>SLA viene del inglés <em>Service Level Agreement</em>, o sea, un acuerdo de servicio. En este caso, el acuerdo es sencillo: <strong>cuánto tiempo tiene ventas para contactar a un lead, y qué pasa si no lo hace.</strong></p>
+<p>Sin ese acuerdo pasa esto:</p>
 <ol class="days">
 <li><b>Día 0</b><span>Ana llena el formulario y pide una demo.</span></li>
-<li><b>Día 1</b><span>Nadie le escribe. Cada vendedor cree que lo tiene otro.</span></li>
+<li><b>Día 1</b><span>Nadie le escribe. Cada asesor cree que lo tiene otro.</span></li>
 <li class="bad"><b>Día 3</b><span>Ana ya habló con tu competencia.</span></li>
 </ol>
-<p>Lo peor es que en el reporte de marketing Ana aparece como un lead más, que llegó y que costó. Pero en ventas nunca existió. Ese hueco entre los dos equipos es donde se va el dinero.</p>
-<figure class="slide"><img src="/media/2026-12/flujo-sla-02.jpg" alt="Slide: Conseguir el lead no es lo difícil. Lo difícil es lo que pasa después." width="1080" height="1350" loading="lazy"><figcaption>Del carrusel: lo que pasa cuando nadie es responsable del lead.</figcaption></figure>
+<figure class="slide"><img src="/media/2026-12/flujo-sla-02.jpg" alt="Slide: Conseguir el lead no es lo difícil. Lo difícil es lo que pasa después." width="1080" height="1350" loading="lazy"><figcaption>Conseguir el lead no es lo difícil. Lo difícil es lo que pasa después.</figcaption></figure>
 
-<h2 id="que-es">Qué es un flujo SLA, en una frase</h2>
-<p>SLA viene de <em>Service Level Agreement</em>, acuerdo de nivel de servicio. Aplicado a leads, es esto:</p>
-<blockquote class="big">Un acuerdo de cuánto tiempo tiene ventas para contactar a cada lead que le pasa marketing, y qué pasa si no lo hace.</blockquote>
-<p>Piénsalo como la promesa de una pizzería: "en 30 minutos o algo pasa". Hay un tiempo, hay un responsable y hay una consecuencia. El flujo SLA es esa misma promesa, pero entre tus equipos, y con el CRM cuidando que se cumpla.</p>
-<p>Tiene dos partes: el <strong>acuerdo</strong> (lo que deciden las personas) y el <strong>flujo</strong> (la automatización que lo hace cumplir). Sin acuerdo, la automatización no sabe qué vigilar. Sin automatización, el acuerdo se queda en una junta.</p>
+<h2 id="como-pasan">¿Cómo pasan los leads a ventas?</h2>
+<p>Con una notificación que le avisa al asesor que acaba de llegar un lead de una campaña, un formulario o tu página web, junto con su ficha. Casi siempre, la ficha es lo que la persona llenó en el formulario.</p>
+<p>Algo así:</p>
+<div class="notif"><p class="nt-k">🔔 Nuevo lead · Formulario "Pide tu demo"</p>
+<p class="nt-t">Ana López acaba de pedir una demo</p>
+<dl><div><dt>Empresa</dt><dd>Comercializadora del Norte</dd></div><div><dt>Teléfono</dt><dd>55 1234 5678</dd></div><div><dt>Qué pidió</dt><dd>Demo del sistema</dd></div><div><dt>Llegó por</dt><dd>Campaña de diciembre</dd></div></dl>
+<p class="nt-f">Tienes que contactarla. ⏱ El reloj ya empezó.</p></div>
+<p>Con eso el asesor sabe tres cosas sin preguntarle a nadie: <strong>que el lead es suyo, quién es y qué quiere.</strong></p>
 
-<h2 id="palabras">Las palabras que vas a escuchar</h2>
-<div class="rtable"><table><thead><tr><th>Palabra</th><th>Qué significa</th></tr></thead><tbody>
-<tr><td>Lead</td><td>Alguien que te dejó sus datos: llenó un formulario, escribió por WhatsApp, pidió información.</td></tr>
-<tr><td>CRM</td><td>El sistema donde vive la información de tus clientes y prospectos. HubSpot, Salesforce y Pipedrive son CRMs.</td></tr>
-<tr><td>MQL</td><td>Lead calificado por marketing. Ya mostró interés suficiente para que ventas le hable.</td></tr>
-<tr><td>SQL</td><td>Lead calificado por ventas. Ventas ya habló con él y vale la pena seguirlo.</td></tr>
-<tr><td>Lead scoring</td><td>Una calificación con puntos según lo que hace el lead (abrió correos, visitó precios, pidió demo).</td></tr>
-<tr><td>Round robin</td><td>Repartir por turno: uno a cada vendedor, en orden, y vuelta a empezar.</td></tr>
-<tr><td>Nurture</td><td>Seguir educando al lead con correos y contenido hasta que esté listo para comprar.</td></tr>
-<tr><td>Oportunidad (deal)</td><td>Una posible venta abierta en el CRM, con monto y etapa.</td></tr>
-</tbody></table></div>
-
-<h2 id="acuerdo">Antes de tocar el CRM: el acuerdo</h2>
-<p>El error más común es empezar por la automatización. Primero siéntate con ventas (aunque sea 30 minutos) y respondan juntos estas cuatro preguntas:</p>
-<div class="agree">
-<div><b>1</b><p><strong>¿Qué es un lead calificado para nosotros?</strong> Lo que marketing manda tiene que ser algo que ventas sí quiera recibir.</p></div>
-<div><b>2</b><p><strong>¿Cuánto tiempo tiene ventas para hacer el primer contacto?</strong> Y si cuenta en horas hábiles o corridas.</p></div>
-<div><b>3</b><p><strong>¿Qué cuenta como contacto?</strong> Una llamada registrada, un correo, un WhatsApp anotado en el CRM.</p></div>
-<div><b>4</b><p><strong>¿Qué pasa si no se cumple?</strong> A quién se avisa y cuándo se reasigna.</p></div>
+<h2 id="seguimiento">¿Y si el asesor no le da seguimiento?</h2>
+<p>Justo eso es lo que el flujo SLA busca evitar. Si nadie contacta al lead, el flujo manda recordatorios a las 24, 48 y 72 horas para que el prospecto no se enfríe:</p>
+<div class="tl">
+<div class="tl-i"><span class="tl-h r">24 h</span><div class="tl-c"><p class="tl-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Al asesor</p><p>"Ana López sigue sin contacto. Escríbele hoy."</p></div></div>
+<div class="tl-i"><span class="tl-h r">48 h</span><div class="tl-c"><p class="tl-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Al jefe de ventas</p><p>"Ana López lleva 48 horas sin contacto. Revisa con tu equipo."</p></div></div>
+<div class="tl-i"><span class="tl-h r">72 h</span><div class="tl-c hot"><p class="tl-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Se cambia de asesor</p><p>El lead pasa a otro asesor y el reloj empieza de nuevo.</p></div></div>
 </div>
-<p>Escríbanlo. Una hoja basta. Ese documento es tu SLA, y el flujo es solo la forma de hacerlo cumplir sin que nadie tenga que andar persiguiendo a nadie.</p>
+<p>Primero se le recuerda a quien lo tiene. Si no pasa nada, se entera su jefe. Y si sigue sin pasar nada, el lead se mueve a alguien más. Así ningún lead se queda tirado.</p>
+<p>Esos tiempos son los que se usan mucho, pero tú los ajustas a tu negocio.</p>
+
+<h2 id="pasos">El flujo, paso a paso</h2>
+<p>Ahora sí, así se ve el flujo completo. Son 4 pasos y en cada uno te digo qué hay que hacer para armarlo.</p>
 
 <section class="pt"><div class="pt-head"><span class="pt-badge">Paso 01</span><span class="pt-who">Marketing</span></div><h2 id="paso-1">Llega un lead calificado.</h2>
-<p>Marketing detecta que el lead ya está listo para hablar con ventas y lo marca en el CRM como <strong>MQL</strong>. Ese cambio de estado es lo que dispara todo el flujo.</p>
-<p>Un lead pasa a MQL si cumple <em>cualquiera</em> de las reglas que definiste. Las más comunes:</p>
-<ul class="checks"><li>Pidió una demo.</li><li>Pidió una cotización.</li><li>Llegó al puntaje (score) que definiste.</li></ul>
-<figure class="slide"><img src="/media/2026-12/flujo-sla-03.jpg" alt="Slide paso 1: llega un lead calificado y se marca como MQL en el CRM." width="1080" height="1350" loading="lazy"><figcaption>Paso 1: el registro de Ana cambia a MQL y queda listo para ventas.</figcaption></figure>
-<p class="kw-kicker">Cómo se configura</p>
-<ol class="steps">
-<li>Escribe tus reglas de MQL en el acuerdo. Pocas y claras.</li>
-<li>En tu CRM, crea una automatización que cambie el estado a MQL cuando se cumpla una regla (por ejemplo, cuando se envía el formulario de demo).</li>
-<li>Guarda la fecha y hora en que se volvió MQL. Te va a servir para medir.</li>
-<li>Excluye lo que nunca debe llegar a ventas: correos de prueba, competencia, estudiantes, países donde no vendes.</li>
-</ol>
-<div class="nb nb-warn"><p class="nb-l">Error común</p><p>Marcar todo como MQL "para que ventas no se pierda nada". Si ventas recibe leads que no sirven, deja de confiar en los que sí. Menos leads, pero buenos, le gana a muchos leads tibios.</p></div>
+<p>Marketing ve que el lead ya está listo para hablar con ventas. Por ejemplo, si:</p>
+<ul class="checks"><li>Pidió una demo</li><li>Pidió una cotización</li><li>Ya interactuó lo suficiente (abrió correos, vio precios, etc.)</li></ul>
+<p>Cuando pasa cualquiera de esas, el lead se marca en el CRM como listo para ventas. En muchos CRMs a eso le llaman <strong>MQL</strong>: lead calificado por marketing.</p>
+<figure class="slide"><img src="/media/2026-12/flujo-sla-03.jpg" alt="Slide paso 1: llega un lead calificado y se marca en el CRM." width="1080" height="1350" loading="lazy"><figcaption>Paso 1: el registro de Ana queda listo para pasar a ventas.</figcaption></figure>
+<p class="kw-kicker">Para armarlo</p>
+<ul class="simple"><li>Decide con ventas qué cuenta como "listo". Pocas reglas y claras.</li><li>Haz que tu CRM lo marque solo cuando se cumpla una (por ejemplo, al llenar el formulario de demo).</li></ul>
+<p class="ojo"><b>Ojo:</b> si le mandas a ventas todo lo que llega, deja de confiar en los leads buenos. Mejor pocos, pero listos.</p>
 </section>
 
-<section class="pt"><div class="pt-head"><span class="pt-badge">Paso 02</span><span class="pt-who">Ventas</span></div><h2 id="paso-2">Se asigna y arranca el reloj.</h2>
-<p>En cuanto el lead es MQL, el CRM lo asigna a un vendedor. Desde ese momento <strong>arranca el reloj del SLA</strong>. Sin dueño no hay responsable, y sin reloj no hay forma de saber si se cumplió.</p>
-<p>Hay tres formas comunes de repartir:</p>
-<div class="rtable"><table><thead><tr><th>Forma</th><th>Cómo funciona</th><th>Cuándo usarla</th></tr></thead><tbody>
-<tr><td>Por turno</td><td>Uno a cada vendedor, en orden (round robin).</td><td>Equipos donde todos venden lo mismo.</td></tr>
-<tr><td>Por territorio</td><td>Según la ciudad, estado o país del lead.</td><td>Ventas presenciales o por región.</td></tr>
-<tr><td>Por tamaño de cuenta</td><td>Empresas grandes a un vendedor senior, chicas a otro.</td><td>Cuando el tipo de venta cambia mucho según el cliente.</td></tr>
-</tbody></table></div>
-<figure class="slide"><img src="/media/2026-12/flujo-sla-04.jpg" alt="Slide paso 2: el lead se asigna al Vendedor 2 y arranca el reloj SLA en 00:00:00." width="1080" height="1350" loading="lazy"><figcaption>Paso 2: el lead le toca al Vendedor 2 y el reloj empieza en cero.</figcaption></figure>
-<p class="kw-kicker">Cómo se configura</p>
-<ol class="steps">
-<li>Elige la forma de repartir y escríbela en el acuerdo.</li>
-<li>Configura la asignación automática en tu CRM. En HubSpot se hace con la acción <em>Rotate record to owner</em> dentro de un workflow; en Pipedrive, con la asignación automática por equipo; en Salesforce, con reglas de asignación de leads.</li>
-<li>Al asignar, guarda la fecha y hora en una propiedad (por ejemplo, "Fecha de asignación SLA"). Ese es el arranque del reloj.</li>
-<li>Crea una tarea o notificación para el vendedor: "Nuevo lead asignado. Tienes que contactarlo".</li>
-</ol>
-<div class="nb nb-warn"><p class="nb-l">Error común</p><p>Asignarle leads a alguien que está de vacaciones o ya no está en el equipo. Revisa quién entra al reparto cada vez que alguien sale o regresa.</p></div>
+<section class="pt"><div class="pt-head"><span class="pt-badge">Paso 02</span><span class="pt-who">Asignación</span></div><h2 id="paso-2">Se asigna y arranca el reloj.</h2>
+<p>El CRM le da el lead a un asesor y le manda la notificación con la ficha. <strong>Desde ese momento empieza a contar el tiempo.</strong></p>
+<p>¿A quién le toca? Se puede repartir de tres formas:</p>
+<ul class="simple"><li><strong>Por turno:</strong> uno y uno, en orden.</li><li><strong>Por zona:</strong> según la ciudad o el estado del lead.</li><li><strong>Por tamaño de cliente:</strong> las empresas grandes a un asesor y las chicas a otro.</li></ul>
+<figure class="slide"><img src="/media/2026-12/flujo-sla-04.jpg" alt="Slide paso 2: el lead se asigna a un asesor y arranca el reloj." width="1080" height="1350" loading="lazy"><figcaption>Paso 2: el lead le toca al asesor 2 y el reloj empieza en cero.</figcaption></figure>
+<p class="kw-kicker">Para armarlo</p>
+<ul class="simple"><li>Configura en tu CRM el reparto automático.</li><li>Guarda la fecha y hora en que se asignó. Ese es el arranque del reloj.</li></ul>
+<p class="ojo"><b>Ojo:</b> saca del reparto a quien esté de vacaciones o ya no esté en el equipo.</p>
 </section>
 
 <section class="pt"><div class="pt-head"><span class="pt-badge">Paso 03</span><span class="pt-who">Alertas SLA</span></div><h2 id="paso-3">Si nadie lo contacta, el flujo insiste solo.</h2>
-<p>Aquí está la magia del flujo: si nadie contacta al lead, <strong>el sistema insiste solo</strong>. Ya no depende de que alguien se acuerde. Lo que solemos usar son alertas a las 24, 48 y 72 horas, y tú ajustas los tiempos a tu negocio.</p>
-<div class="tl">
-<div class="tl-i"><span class="tl-h">0 h</span><div class="tl-c dash"><p>Se asignó el lead y arrancó el reloj.</p></div></div>
-<div class="tl-i"><span class="tl-h r">24 h</span><div class="tl-c"><p class="tl-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Al vendedor</p><p><strong>Recordatorio.</strong> "Ana López sigue sin contacto. Escríbele hoy."</p></div></div>
-<div class="tl-i"><span class="tl-h r">48 h</span><div class="tl-c"><p class="tl-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Al líder de ventas</p><p><strong>Lead sin atender.</strong> "Ana López lleva 48 h sin contacto. Revisa con tu equipo."</p></div></div>
-<div class="tl-i"><span class="tl-h r">72 h</span><div class="tl-c hot"><p class="tl-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Reasignación</p><p><strong>Lead reasignado.</strong> Pasa a otro vendedor y el reloj vuelve a empezar.</p></div></div>
-</div>
-<p>Fíjate en el orden: primero se le recuerda a quien lo tiene, después se sube un nivel, y al final se mueve el lead. Nadie queda exhibido de entrada, pero ningún lead se queda tirado.</p>
-<figure class="slide"><img src="/media/2026-12/flujo-sla-05.jpg" alt="Slide paso 3: línea de tiempo con alertas a las 24, 48 y 72 horas." width="1080" height="1350" loading="lazy"><figcaption>Paso 3: las tres alertas, una por nivel.</figcaption></figure>
-<p class="kw-kicker">Cómo se configura</p>
-<ol class="steps">
-<li>En tu workflow, después de asignar, agrega una espera de 24 horas.</li>
-<li>Revisa si ya hubo contacto (una llamada, un correo o un mensaje registrado, o un cambio de estado). Si sí, el lead sale del flujo. Si no, manda el recordatorio al vendedor.</li>
-<li>Repite: otra espera y, si sigue sin contacto, avisa al líder.</li>
-<li>En la última espera, reasigna a otro vendedor, guarda la nueva fecha de asignación y suma 1 al contador de reasignaciones.</li>
-<li>Decide si el reloj cuenta horas corridas u horas hábiles, y configúralo así.</li>
-</ol>
-<div class="nb nb-warn"><p class="nb-l">Error común</p><p>Que el equipo atienda por WhatsApp o por teléfono y no lo registre en el CRM. El flujo va a creer que nadie contactó al lead y va a mandar alertas de más. Registrar el contacto tiene que ser parte del acuerdo.</p></div>
+<p>Aquí entran los recordatorios de 24, 48 y 72 horas que te expliqué arriba. Lo importante es que <strong>ya no depende de que alguien se acuerde</strong>: el sistema insiste solo.</p>
+<figure class="slide"><img src="/media/2026-12/flujo-sla-05.jpg" alt="Slide paso 3: recordatorios a las 24, 48 y 72 horas." width="1080" height="1350" loading="lazy"><figcaption>Paso 3: un recordatorio por nivel.</figcaption></figure>
+<p class="kw-kicker">Para armarlo</p>
+<ul class="simple"><li>En tu automatización: espera 24 horas y revisa si ya hubo contacto. Si no, manda el recordatorio.</li><li>Repite a las 48 (aviso al jefe) y a las 72 (cambio de asesor).</li><li>Decide si cuentan las horas del fin de semana o solo días hábiles.</li></ul>
+<p class="ojo"><b>Ojo:</b> si tu equipo contesta por WhatsApp y no lo anota en el CRM, el flujo va a creer que nadie lo atendió. Anotar el contacto tiene que ser parte del acuerdo.</p>
 </section>
 
 <section class="pt"><div class="pt-head"><span class="pt-badge">Paso 04</span><span class="pt-who">Salida</span></div><h2 id="paso-4">El lead sale del flujo cuando pasa algo real.</h2>
-<p>Las alertas siguen corriendo mientras el lead no salga. Y solo sale cuando pasa algo real. Ningún lead se queda en el limbo.</p>
-<p>La pregunta es una: <strong>¿ya lo contactó?</strong> Si la respuesta es sí, sale por una de estas tres puertas:</p>
+<p>Los recordatorios siguen hasta que pasa algo de verdad. El lead sale del flujo de una de estas tres formas:</p>
 <div class="doors">
-<div class="door on"><p class="d-t">Contactado</p><p>Pasa a SQL y ventas le da seguimiento.</p></div>
-<div class="door on"><p class="d-t">Cita agendada</p><p>Se abre la oportunidad en el CRM.</p></div>
-<div class="door"><p class="d-t">Descartado</p><p>Regresa a nurture con el motivo.</p></div>
+<div class="door on"><p class="d-t">Ya lo contactaron</p><p>Ventas le da seguimiento.</p></div>
+<div class="door on"><p class="d-t">Agendó una cita</p><p>Se abre la oportunidad de venta en el CRM.</p></div>
+<div class="door"><p class="d-t">Se descartó</p><p>Regresa a marketing con el motivo, para seguir mandándole contenido.</p></div>
 </div>
-<figure class="slide"><img src="/media/2026-12/flujo-sla-06.jpg" alt="Slide paso 4: el lead sale del flujo como contactado, cita agendada o descartado." width="1080" height="1350" loading="lazy"><figcaption>Paso 4: las tres puertas de salida.</figcaption></figure>
-<p>La puerta de <strong>descartado</strong> es la que más se descuida, y es oro. Si haces que el motivo sea obligatorio, en unos meses vas a saber por qué no se venden tus leads. Algunos motivos útiles:</p>
-<ul class="tags-l"><li>Sin presupuesto</li><li>No es el momento</li><li>No es quien decide</li><li>Datos falsos</li><li>Ya compró a otro</li><li>No es el perfil</li></ul>
-<p class="kw-kicker">Cómo se configura</p>
-<ol class="steps">
-<li>Define en el CRM qué cambio saca al lead del flujo: estado "Contactado", una reunión agendada o estado "Descartado".</li>
-<li>Configura tu workflow para que, al cumplirse cualquiera, el lead deje de recibir alertas.</li>
-<li>Si es cita agendada, crea la oportunidad (deal) automáticamente.</li>
-<li>Si es descartado, pide el motivo como campo obligatorio y regresa al lead a una secuencia de nurture.</li>
-</ol>
+<figure class="slide"><img src="/media/2026-12/flujo-sla-06.jpg" alt="Slide paso 4: el lead sale del flujo como contactado, cita agendada o descartado." width="1080" height="1350" loading="lazy"><figcaption>Paso 4: las tres salidas.</figcaption></figure>
+<p class="kw-kicker">Para armarlo</p>
+<ul class="simple"><li>Define qué cambio en el CRM saca al lead del flujo (un estado, una cita, un descarte).</li><li>Cuando se descarte, pide el motivo siempre: no tiene presupuesto, no es el momento, no decide, ya compró a otro…</li></ul>
+<p>Ese motivo vale oro: en unos meses vas a saber por qué no se venden tus leads.</p>
 </section>
 
-<h2 id="ejemplo">Un ejemplo completo: Ana López, de principio a fin</h2>
-<p>Juntemos todo con el mismo caso del carrusel:</p>
+<h2 id="ejemplo">Un ejemplo completo: Ana López</h2>
 <ol class="story">
-<li><b>Lunes 10:00</b> Ana pide una demo desde tu web. El formulario cumple la regla, así que pasa a MQL.</li>
-<li><b>Lunes 10:00</b> El CRM se la asigna al Vendedor 2, guarda la hora y le crea una tarea. Arranca el reloj.</li>
-<li><b>Martes 10:00</b> Nadie la ha contactado. Le llega un recordatorio al Vendedor 2.</li>
-<li><b>Miércoles 10:00</b> Sigue igual. Le llega un aviso al líder de ventas.</li>
-<li><b>Jueves 10:00</b> Se reasigna al Vendedor 3 y el reloj vuelve a cero.</li>
-<li><b>Jueves 12:30</b> El Vendedor 3 le llama, lo registra y agenda una cita. Ana sale del flujo y se abre la oportunidad.</li>
+<li><b>Lunes 10:00</b> Ana pide una demo en tu web. Al asesor 2 le llega la notificación con su ficha.</li>
+<li><b>Martes 10:00</b> Nadie le ha hablado. Al asesor 2 le llega un recordatorio.</li>
+<li><b>Miércoles 10:00</b> Sigue igual. Se entera el jefe de ventas.</li>
+<li><b>Jueves 10:00</b> El lead pasa al asesor 3 y el reloj empieza de nuevo.</li>
+<li><b>Jueves 12:30</b> El asesor 3 le llama y agenda una cita. Ana sale del flujo.</li>
 </ol>
-<p>Sin el flujo, Ana se hubiera quedado en el limbo desde el lunes. Con el flujo, en el peor de los casos, alguien la atiende el jueves. Y si tus tiempos son más cortos, mucho antes.</p>
+<p>Sin el flujo, Ana se hubiera quedado esperando desde el lunes. Con el flujo, alguien la atiende sí o sí.</p>
 
-<h2 id="herramientas">Lo puedes armar con lo que ya usas</h2>
-<p>No necesitas una herramienta nueva. Casi cualquier CRM con automatizaciones lo puede hacer:</p>
-<div class="rtable"><table><thead><tr><th>Herramienta</th><th>Cómo se arma</th><th>Ojo con</th></tr></thead><tbody>
-<tr><td>HubSpot</td><td>Workflows con esperas, ramas si/no, la acción <em>Rotate record to owner</em>, tareas y notificaciones internas.</td><td>Para rotar dueños, los vendedores necesitan asiento de pago de Sales o Service Hub Professional o Enterprise.</td></tr>
-<tr><td>Salesforce</td><td>Reglas de asignación de leads (por zona, industria o tamaño) y Flow para alertas programadas.</td><td>El reparto por turno normalmente se arma con Flow o campos personalizados.</td></tr>
-<tr><td>Pipedrive</td><td>Asignación automática por equipo (reparte por turno) y Automations para los avisos.</td><td>Revisa qué incluye tu plan antes de diseñar.</td></tr>
-<tr><td>n8n, Make o Zapier</td><td>Se conectan a tu CRM: un disparador cuando cambia el estado, esperas, revisión del último contacto y mensajes por correo, Slack o WhatsApp.</td><td>Necesitas que tu CRM registre bien los contactos para que la revisión funcione.</td></tr>
-<tr><td>Tu propio CRM</td><td>Lo mismo: estado, dueño, fecha de asignación, tarea programada que revisa y avisa.</td><td>Empieza simple: una alerta y una reasignación.</td></tr>
+<h2 id="herramientas">¿Con qué lo armo?</h2>
+<p>Con lo que ya usas. Casi cualquier CRM con automatizaciones lo hace:</p>
+<div class="rtable"><table><thead><tr><th>Herramienta</th><th>Cómo</th></tr></thead><tbody>
+<tr><td>HubSpot</td><td>Con workflows. Para repartir leads solo, tus asesores necesitan licencia de pago de Sales o Service Hub Professional o Enterprise.</td></tr>
+<tr><td>Salesforce</td><td>Con reglas de asignación de leads y Flow para los recordatorios.</td></tr>
+<tr><td>Pipedrive</td><td>Con la asignación automática por equipo (reparte por turno) y sus automatizaciones.</td></tr>
+<tr><td>n8n, Make o Zapier</td><td>Conectados a tu CRM: mandan la notificación, esperan y recuerdan por correo, Slack o WhatsApp.</td></tr>
+<tr><td>Tu propio CRM</td><td>Mientras guarde quién tiene el lead y cuándo se le asignó, se puede.</td></tr>
 </tbody></table></div>
-<figure class="slide"><img src="/media/2026-12/flujo-sla-07.jpg" alt="Slide: herramientas para armar el flujo y por qué tu empresa lo necesita." width="1080" height="1350" loading="lazy"><figcaption>Herramientas y las tres razones para tenerlo.</figcaption></figure>
+<figure class="slide"><img src="/media/2026-12/flujo-sla-07.jpg" alt="Slide: herramientas para armar el flujo y por qué tu empresa lo necesita." width="1080" height="1350" loading="lazy"><figcaption>Herramientas y por qué lo necesitas.</figcaption></figure>
 
-<h2 id="medir">Cómo saber si está funcionando</h2>
-<p>Una vez encendido, revisa estos números cada semana o cada mes con ventas:</p>
-<ul>
-<li><strong>Tiempo al primer contacto:</strong> cuánto tardan en promedio en hablarle a un lead.</li>
-<li><strong>Leads contactados dentro del SLA:</strong> qué parte se atendió a tiempo.</li>
-<li><strong>Reasignaciones por vendedor:</strong> quién necesita ayuda o tiene demasiada carga.</li>
-<li><strong>Descartes por motivo:</strong> qué le tienes que cambiar a tu marketing.</li>
-<li><strong>Leads atorados:</strong> los que entraron al flujo y no han salido.</li>
-</ul>
-<p>No hay un número mágico que te pueda dar sin conocer tu negocio. Pon tu meta con tu equipo, mídela un mes y ajusta.</p>
-
-<h2 id="por-que">Por qué tú o tu empresa necesitan este flujo</h2>
+<h2 id="por-que">¿Por qué vale la pena?</h2>
 <ol class="why">
 <li><b>01</b><span>Pagas por cada lead que llega. Si nadie le habla rápido, ese dinero se pierde.</span></li>
-<li><b>02</b><span>Ya no dependes de que el vendedor se acuerde: el sistema le avisa y le da seguimiento.</span></li>
+<li><b>02</b><span>Ya no dependes de que el asesor se acuerde: el sistema le avisa y le da seguimiento.</span></li>
 <li><b>03</b><span>Sabes en qué paso se atora cada lead, en vez de adivinar por qué no se vende.</span></li>
 </ol>
 
 <h2 id="con-ia">Ármalo con ayuda de tu IA</h2>
-<p>Si quieres que la IA te ayude a diseñarlo para tu caso, llena los corchetes y pega esto en Claude, ChatGPT o Gemini:</p>
+<p>Llena los corchetes y pega esto en Claude, ChatGPT o Gemini:</p>
 <div class="ask"><div class="ask-top"><span>Prompt para tu IA</span><button type="button" class="ask-copy" data-copyprompt="pr-sla">Copiar prompt</button></div><p class="ask-txt" id="pr-sla">Ayúdame a diseñar un flujo SLA entre marketing y ventas para mi empresa.
 
 Contexto:
@@ -303,30 +261,35 @@ Quiero que me des:
 5. Los pasos exactos para configurarlo en mi herramienta. Si no estás seguro de que mi plan tenga una función, dímelo.
 
 Explícamelo sencillo y no inventes cifras.</p></div>
-<div class="dl dl-in"><div class="dl-txt"><p class="kw-kicker">Para tu IA</p><h3>Descarga la guía en .md</h3><p>Súbela a tu chat y escribe: <strong>"Sigue las instrucciones de este archivo y ayúdame a armar mi Flujo SLA."</strong> Tu IA te entrevista, escribe tu acuerdo y te da los pasos para tu CRM.</p><a class="dl-btn" href="/media/2026-12/flujo-sla-para-tu-ia.md" download="flujo-sla-para-tu-ia.md">Descargar flujo-sla.md <span>↓</span></a><a class="dl-alt" href="/media/2026-12/flujo-sla-carrusel.pdf" download="flujo-sla-carrusel.pdf">o descarga el carrusel en PDF</a></div></div>
-<p>La versión completa está en el <a href="/media/2026-12/flujo-sla-para-tu-ia.md" download="flujo-sla-para-tu-ia.md">archivo .md</a>: trae la entrevista, la plantilla del acuerdo, las propiedades a crear en tu CRM, los textos de las alertas y las pruebas antes de encenderlo.</p>
+<div class="dl dl-in"><div class="dl-txt"><p class="kw-kicker">Para tu IA</p><h3>Descarga la guía en .md</h3><p>Súbela a tu chat y escribe: <strong>"Sigue las instrucciones de este archivo y ayúdame a armar mi Flujo SLA."</strong> Tu IA te hace unas preguntas y te da los pasos para tu CRM.</p><a class="dl-btn" href="/media/2026-12/flujo-sla-para-tu-ia.md" download="flujo-sla-para-tu-ia.md">Descargar flujo-sla.md <span>↓</span></a><a class="dl-alt" href="/media/2026-12/flujo-sla-carrusel.pdf" download="flujo-sla-carrusel.pdf">o descarga el carrusel en PDF</a></div></div>
 
-<h2 id="checklist">Checklist para armarlo en tu empresa</h2>
-<p>Palomea conforme avances:</p>
+<h2 id="checklist">Checklist para armarlo en tu negocio</h2>
 <div class="cl">
-<label class="cl-item"><input type="checkbox"><span><b>01</b> Define qué es un lead calificado para ti.</span></label>
-<label class="cl-item"><input type="checkbox"><span><b>02</b> Acuerda con ventas el tiempo de respuesta y qué cuenta como contacto.</span></label>
-<label class="cl-item"><input type="checkbox"><span><b>03</b> Configura la asignación automática en tu CRM.</span></label>
-<label class="cl-item"><input type="checkbox"><span><b>04</b> Activa alertas a las 24, 48 y 72 horas (o los tiempos que acuerden).</span></label>
-<label class="cl-item"><input type="checkbox"><span><b>05</b> Define cuándo sale del flujo: contactado, cita agendada o descartado.</span></label>
-<label class="cl-item"><input type="checkbox"><span><b>06</b> Haz obligatorio el motivo de descarte.</span></label>
-<label class="cl-item"><input type="checkbox"><span><b>07</b> Pruébalo con un lead de prueba antes de encenderlo.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>01</b> Define qué es un lead listo para ventas.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>02</b> Configura el reparto automático en tu CRM.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>03</b> Activa recordatorios a las 24, 48 y 72 horas.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>04</b> Define cuándo sale del flujo: contactado, cita agendada o descartado.</span></label>
 </div>
 
 <h2 id="preguntas">Preguntas frecuentes</h2>
-<div class="faq"><h3>¿Las alertas tienen que ser a las 24, 48 y 72 horas?</h3><p>No. Es un punto de partida común, no una regla. Si vendes algo de compra rápida, quizá tu primera alerta deba ser en una o dos horas. Si tu venta es larga y consultiva, puede tener más margen. Lo importante es que el tiempo lo acuerden marketing y ventas juntos y que se cumpla.</p><h3>¿Sirve si en ventas solo somos una o dos personas?</h3><p>Sí. La asignación se vuelve sencilla, pero las alertas y la salida del flujo siguen sirviendo igual: nadie se acuerda de todo, y el sistema sí. Con una sola persona, la alerta de las 48 horas puede llegarle al dueño del negocio en lugar de a un líder.</p><h3>¿Y si mi CRM no tiene automatizaciones?</h3><p>Puedes armarlo con n8n, Make o Zapier conectados a tu CRM, o incluso con una hoja de cálculo al principio. Pero si ya recibes leads todas las semanas, un CRM con automatizaciones te va a ahorrar mucho más de lo que cuesta.</p><h3>¿Qué pasa con los leads que llegan en fin de semana?</h3><p>Decídelo en el acuerdo. Hay dos opciones: el reloj corre 24/7, o solo cuenta horas hábiles. Si eliges horas hábiles, configura tu flujo para que un lead del sábado empiece a contar el lunes a primera hora.</p><h3>¿Cómo sabe el flujo que el vendedor ya contactó al lead?</h3><p>Por lo que quede registrado en el CRM: una llamada, un correo, un WhatsApp registrado o un cambio de estado. Por eso el registro es parte del acuerdo. Si tu equipo contesta por WhatsApp y no lo anota, el flujo va a creer que nadie lo atendió.</p></div>
+<div class="faq"><h3>¿Tienen que ser 24, 48 y 72 horas?</h3><p>No. Son los tiempos que más se usan, pero tú los ajustas. Si vendes algo de compra rápida, quizá el primer recordatorio deba llegar en una o dos horas.</p><h3>¿Sirve si en ventas solo somos una o dos personas?</h3><p>Sí. El reparto es más fácil, pero los recordatorios sirven igual: nadie se acuerda de todo y el sistema sí. El aviso de las 48 horas le puede llegar al dueño del negocio.</p><h3>¿Y si no tengo CRM?</h3><p>Puedes empezar con n8n, Make o Zapier y una hoja de cálculo. Pero si ya te llegan leads cada semana, un CRM te va a ahorrar mucho más de lo que cuesta.</p><h3>¿Qué pasa con los leads que llegan en fin de semana?</h3><p>Lo decides tú: el reloj puede contar todas las horas o solo días hábiles. Si eliges días hábiles, un lead del sábado empieza a contar el lunes.</p><h3>¿Cómo sabe el flujo que el asesor ya contactó al lead?</h3><p>Por lo que quede anotado en el CRM: una llamada, un correo, un WhatsApp registrado o un cambio de estado. Si no se anota, para el flujo no pasó.</p></div>
+
+<h2 id="palabras">Palabras que te vas a topar</h2>
+<div class="rtable"><table><thead><tr><th>Palabra</th><th>Qué es</th></tr></thead><tbody>
+<tr><td>Lead</td><td>Alguien que te dejó sus datos.</td></tr>
+<tr><td>CRM</td><td>El sistema donde guardas a tus clientes y prospectos.</td></tr>
+<tr><td>MQL</td><td>Un lead que marketing ya considera listo para ventas.</td></tr>
+<tr><td>SQL</td><td>Un lead con el que ventas ya habló y vale la pena seguir.</td></tr>
+<tr><td>Round robin</td><td>Repartir por turno, uno y uno.</td></tr>
+<tr><td>Nurture</td><td>Seguir mandándole contenido al lead hasta que esté listo.</td></tr>
+</tbody></table></div>
 
 <h2 id="fuentes">Fuentes</h2>
 <ul class="src"><li>HubSpot Knowledge Base, <em>Assign and rotate record owners using workflows</em>. <a href="https://knowledge.hubspot.com/workflows/assign-and-rotate-record-owners-using-workflows" target="_blank" rel="noopener">knowledge.hubspot.com</a></li><li>Pipedrive Knowledge Base, <em>Automatic assignment</em>. <a href="https://support.pipedrive.com/en/article/automatic-assignment" target="_blank" rel="noopener">support.pipedrive.com</a></li><li>Salesforce, <em>Lead routing and assignment rules</em>. <a href="https://www.salesforce.com/products/guide/lead-gen/routing-assignment-rules/" target="_blank" rel="noopener">www.salesforce.com</a></li></ul>
 
 <div class="cta-follow"><p class="kw-kicker">Te leo</p>
-<h3>¿En tu empresa quién le da seguimiento a los leads que llegan?</h3>
-<p>Cuéntame en LinkedIn. Y si este flujo te sirve, guárdalo y compártelo con quien lleva ventas en tu equipo.</p>
+<h3>¿Ustedes cómo gestionan sus leads?</h3>
+<p>Muchos ya usan un software para eso, pero muchas otras empresas todavía no. Cuéntame en LinkedIn.</p>
 <a class="pill dark" href="https://www.linkedin.com/in/lavidadeuncreativo/" target="_blank" rel="noopener">Conectar en LinkedIn ↗</a></div>
 </div>
 <aside class="pg-side" aria-label="Descargas y redes"><div class="pg-sticky"><div class="dl dl-side"><div class="dl-txt"><p class="kw-kicker">Para tu IA</p><h3>Flujo SLA en .md</h3><p>Súbelo a tu chat y pídele: "ayúdame a armar mi Flujo SLA con este archivo".</p><a class="dl-btn" href="/media/2026-12/flujo-sla-para-tu-ia.md" download="flujo-sla-para-tu-ia.md">Descargar .md <span>↓</span></a><a class="dl-alt" href="/media/2026-12/flujo-sla-carrusel.pdf" download="flujo-sla-carrusel.pdf">Descargar el carrusel (PDF)</a></div><a class="dl-thumb" href="/media/2026-12/flujo-sla-carrusel.pdf" download="flujo-sla-carrusel.pdf" aria-label="Descargar el carrusel en PDF"><img src="/media/2026-12/flujo-sla-01.jpg" alt="Portada del carrusel: el flujo básico para pasarle leads a ventas sin que se enfríen" width="1080" height="1350" loading="lazy"></a></div><div class="pg-card"><h4>Compártelo</h4><p>Con quien lleva ventas en tu equipo.</p><div class="pg-share"><button class="pg-btn" type="button" data-pgcopy>Copiar</button><a class="pg-btn" href="https://wa.me/?text=El%20flujo%20b%C3%A1sico%20para%20pasarle%20leads%20a%20ventas%20sin%20que%20se%20enfr%C3%ADen%20https%3A%2F%2Flavidadeuncreativo.com%2Fblog%2Fflujo-sla-leads-ventas" target="_blank" rel="noopener">WhatsApp</a><a class="pg-btn" href="https://www.threads.com/intent/post?text=El%20flujo%20b%C3%A1sico%20para%20pasarle%20leads%20a%20ventas%20sin%20que%20se%20enfr%C3%ADen%20https%3A%2F%2Flavidadeuncreativo.com%2Fblog%2Fflujo-sla-leads-ventas" target="_blank" rel="noopener">Threads</a></div></div></div></aside></div>
