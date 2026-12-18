@@ -10,6 +10,7 @@
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" id="grainFx" aria-hidden="true"></div>
 
 <header class="top ui">
   <a class="logo" href="/">lavidadeuncreativo</a>
@@ -18,21 +19,26 @@
 
 <h1 class="sr">Bruma: fondo en movimiento con música, sonidos y temporizador</h1>
 
-<div class="clock" id="clock" role="button" tabindex="0" aria-label="Pausar o seguir el temporizador"><div class="num" id="clockNum">25:00</div><div class="lbl" id="clockLbl"></div></div>
+<div class="clock" id="clock" role="button" tabindex="0" aria-label="Pausar o seguir el temporizador"><div class="num" id="clockNum">25:00</div><div class="lbl" id="clockLbl"></div><div class="csub" id="clockSub"></div></div>
 
 <!-- Widget: Música -->
 <section class="wd" id="w-musica" style="--w:380px" aria-label="Música">
   <div class="wd-h"><span>Música</span><button class="x" data-close="musica" aria-label="Cerrar">✕</button></div>
+  <div class="lists" id="pls"></div>
   <div class="art" id="art"><div class="art-blob"></div><div id="ytPlayer"></div></div>
-  <div class="np"><b id="title">Nada sonando</b><small id="sub">Elige una playlist o tus canciones</small></div>
+  <div class="np"><b id="title">Elige una playlist</b><small id="sub">Empieza en aleatorio</small></div>
   <div class="bar"><span id="cur">0:00</span><div class="track" id="seek"><div class="fill" id="fill"></div></div><span id="dur">0:00</span></div>
   <div class="ctrls">
+    <button class="ib" id="bShuf" aria-label="Aleatorio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
     <button class="ib" id="bPrev" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
     <button class="play" id="bPlay" aria-label="Play"><svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
     <button class="ib" id="bNext" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button class="ib" id="mic" aria-pressed="false" aria-label="Que el fondo escuche con el micrófono" title="Que el fondo escuche con el micrófono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   </div>
-  <div class="lists" id="pls"></div>
-  <button class="mini wide" id="mic" aria-pressed="false">🎙 Que el fondo escuche con el micrófono</button>
+  <div class="qwrap" id="qWrap">
+    <div class="qh"><span id="qLabel">Sonando</span><span id="qCount"></span></div>
+    <ol class="queue" id="queue"></ol>
+  </div>
 </section>
 
 <!-- Widget: Sonidos -->
@@ -58,7 +64,7 @@
     <button class="ib sm" id="tReset" aria-label="Reiniciar">↺</button>
   </div>
   <div class="sl"><span>Bajar el sonido al terminar</span><button class="toggle" id="tFade" aria-label="Bajar el sonido al terminar"></button></div>
-  <div class="sl"><span>Reloj grande en pantalla</span><button class="toggle" id="tBig" aria-label="Reloj grande en pantalla"></button></div>
+  <div class="sl"><span>Modo enfoque al esconderse</span><button class="toggle" id="tBig" aria-label="Modo enfoque al esconderse"></button></div>
 </section>
 
 <!-- Widget: Ambiente -->
@@ -91,6 +97,8 @@
   <i class="sep"></i>
   <button id="bFull" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><em>Pantalla completa</em></button>
 </nav>
+
+<footer class="foot ui">Hecho por <a href="/">Isra</a><span> · </span><a href="https://www.threads.com/@lavidadeuncreativo" target="_blank" rel="noopener">Sígueme en Threads ↗</a><span class="hide-m"> · </span><a class="hide-m" href="https://www.instagram.com/lavidadeuncreativo/" target="_blank" rel="noopener">Instagram ↗</a></footer>
 
 <div class="drop" id="drop">Suelta tus canciones aquí</div>
 <input type="file" id="file" accept="audio/*" multiple hidden>

@@ -10,5 +10,6 @@
 - Herramienta: fondo en movimiento (WebGL) con widgets de Música, Sonidos, Temporizador, Ambiente y Hora.
 - Archivos: `bruma/index.html`, `assets/bruma.css`, `assets/bruma.js`. Todo el código va en `bruma.js` (el CSP no deja scripts en línea).
 - `/bruma` tiene su propio Content-Security-Policy en `vercel.json` (permite YouTube para las playlists y `blob:` para las canciones del usuario). La regla general excluye `/bruma`.
-- Playlists recomendadas: arreglo `PLAYLISTS` al inicio de `bruma.js`. Tonos: arreglo `TONES`. Sonidos: `SOUNDS` (se generan en el navegador, sin archivos).
+- Playlists recomendadas: arreglo `PLAYLISTS` al inicio de `bruma.js`. Bruma arma su propia cola (aleatoria por defecto) con los IDs de la playlist y pide los títulos a `api/yt.js`, que consulta el oEmbed de YouTube y guarda en caché un día. El video de YouTube se queda visible porque lo exigen sus reglas. Tonos: arreglo `TONES`. Sonidos: `SOUNDS` (se generan en el navegador, sin archivos).
+- El grano es una capa aparte (`#grainFx`) a resolución completa, no está dentro del shader.
 - Las preferencias de cada visitante (colores, widgets abiertos y su posición) se guardan en su navegador (localStorage `bruma`).
