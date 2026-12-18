@@ -21,6 +21,7 @@
 
 <div class="stage" id="stage"><p class="phrase" id="phrase"></p><div class="clock" id="clock" role="button" tabindex="0" aria-label="Pausar o seguir el temporizador"><div class="num" id="clockNum">25:00</div><div class="lbl" id="clockLbl"></div><div class="csub" id="clockSub"></div></div></div>
 
+<div class="deck" id="deck">
 <!-- Widget: Música -->
 <section class="wd" id="w-musica" style="--w:380px" aria-label="Música">
   <div class="wd-h"><span>Música</span><button class="pillt" id="bVid" aria-pressed="false" title="Mostrar el video más grande">Video</button><button class="x" data-close="musica" aria-label="Cerrar">✕</button></div>
@@ -104,12 +105,17 @@
   <p class="note">Se guardan solo en este navegador.</p>
 </section>
 
-<!-- Widget: Datos raros -->
-<section class="wd" id="w-datos" style="--w:300px" aria-label="Datos raros">
-  <div class="wd-h"><span>Dato raro</span><button class="x" data-close="datos" aria-label="Cerrar">✕</button></div>
-  <p class="fact" id="factText"></p>
-  <button class="mini" id="factNext">↻ Otro dato</button>
+<!-- Widget: Respira -->
+<section class="wd" id="w-respira" style="--w:280px" aria-label="Respira">
+  <div class="wd-h"><span>Respira</span><button class="x" data-close="respira" aria-label="Cerrar">✕</button></div>
+  <div class="seg three" id="brSeg" role="group" aria-label="Tipo de respiración"><button data-p="caja" class="sel">Caja</button><button data-p="calma">4·7·8</button><button data-p="simple">Simple</button></div>
+  <div class="br"><div class="br-orb" id="brOrb"></div><div class="br-txt"><b id="brLabel">Respira</b><span id="brCount"></span></div></div>
+  <p class="note br-r" id="brRounds"></p>
+  <button class="main" id="brGo">Empezar</button>
 </section>
+
+<i class="deck-pad" id="deckPad"></i>
+</div>
 
 <!-- Dock -->
 <nav class="dock ui" aria-label="Widgets">
@@ -120,8 +126,9 @@
   <button data-w="reloj" aria-label="Hora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M8 12h2M14 12h2"/></svg><em>Hora</em></button>
   <button data-w="calendario" aria-label="Calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><em>Calendario</em></button>
   <button data-w="notas" aria-label="Notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/></svg><em>Notas</em></button>
-  <button data-w="datos" aria-label="Dato raro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><em>Dato raro</em></button>
+  <button data-w="respira" aria-label="Respira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><em>Respira</em></button>
   <i class="sep"></i>
+  <button id="bArrange" aria-label="Acomodar widgets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/></svg><em>Acomodar widgets</em></button>
   <button id="bLock" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></svg><em></em></button>
   <button id="bFull" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><em>Pantalla completa</em></button>
 </nav>

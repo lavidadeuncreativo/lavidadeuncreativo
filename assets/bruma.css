@@ -38,7 +38,10 @@ body.idle{cursor:none}
 .glass,.wd,.dock{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(34px) saturate(160%);-webkit-backdrop-filter:blur(34px) saturate(160%);box-shadow:0 24px 70px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35)}
 
 /* Widgets */
-.wd{position:fixed;left:0;top:0;width:var(--w);border-radius:30px;padding:16px;opacity:0;transform:scale(.92);pointer-events:none;z-index:10}
+.deck{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;z-index:10;pointer-events:none;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.deck-pad{position:absolute;left:0;width:1px;height:1px}
+.wd{position:absolute;left:0;top:0;width:var(--w);border-radius:30px;padding:16px;opacity:0;transform:scale(.92);pointer-events:none;z-index:10}
 .wd.show{opacity:1;transform:none;pointer-events:auto}
 .wd.drag{transition:none;box-shadow:0 34px 90px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.35)}
 .wd-h{display:flex;align-items:center;gap:8px;margin:-2px -2px 12px 2px;cursor:grab;user-select:none;touch-action:none}
@@ -158,7 +161,7 @@ body.dragging .drop{opacity:.8}
 /* Celular: los widgets salen como tarjetas abajo, uno a la vez */
 @media (max-width:700px){
   .top{left:18px}
-  .wd{left:10px!important;right:10px;top:auto!important;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 74px);width:auto;max-height:calc(100dvh - 170px);overflow-y:auto;transform:translateY(24px) scale(.97)}
+  .wd{position:fixed;left:10px!important;right:10px;top:auto!important;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 74px);width:auto;max-height:calc(100dvh - 170px);overflow-y:auto;transform:translateY(24px) scale(.97)}
   .wd.show{transform:none}
   .wd-h{cursor:default}
   .dock button{width:44px;height:44px}
@@ -218,11 +221,9 @@ body.has-phrase.idle .clock.on .num{font-size:clamp(64px,11vw,140px)}
 .wd.sized .qwrap.on{flex:1;min-height:0;display:flex;flex-direction:column}
 .wd.sized .queue{flex:1;max-height:none}
 .wd.sized .grow{flex:1;min-height:0;overflow-y:auto}
-.wd.sized .fact{flex:1}
 .ring{width:min(62cqw,320px);height:min(62cqw,320px)}
 .rt b{font-size:min(14.5cqw,76px)}
 .rel b{font-size:min(27cqw,150px)}
-.fact{font-size:clamp(16px,6.4cqw,30px)}
 @media (max-width:700px){.rz{display:none}}
 
 /* Video: mini (200 x 200) por defecto, grande opcional */
@@ -263,13 +264,31 @@ body.has-phrase.idle .clock.on .num{font-size:clamp(64px,11vw,140px)}
 .postit button:hover{background:rgba(0,0,0,.08)}
 .pillt:disabled{opacity:.4;cursor:default}
 
-/* Dato raro */
-.fact{font-family:var(--serif);line-height:1.2;margin:2px 0 14px;text-wrap:pretty}
-.fact.in{animation:factIn .7s var(--ease)}
-@keyframes factIn{from{opacity:0;transform:translateY(6px)}}
-
 /* Dock con más botones */
 .dock::-webkit-scrollbar{display:none}
 .dock button{flex:none}
 #bLock.on{background:var(--txt);color:var(--inv)}
 @media (max-width:700px){.dock{max-width:calc(100vw - 20px);overflow-x:auto;scrollbar-width:none}.dock button{width:40px;height:40px;border-radius:14px}.dock button svg{width:20px;height:20px}.stage{top:38%}}
+
+/* Acomodo suave al soltar */
+.wd.settle{transition:left .5s var(--spring),top .5s var(--spring),opacity .9s var(--ease),transform .9s var(--spring)}
+
+/* Contenido que se reacomoda cuando el widget es más alto */
+.wd.sized .ring{flex:1 1 auto;min-height:120px;width:auto;height:auto;max-width:100%;aspect-ratio:1;align-self:center;container-type:size}
+.wd.sized .ring .rt b{font-size:22cqmin}
+.wd.sized .rel{flex:1;display:flex;flex-direction:column;justify-content:center}
+.wd.sized .calg{flex:1;grid-auto-rows:1fr;align-content:stretch}
+.wd.sized .calg span{aspect-ratio:auto;border-radius:14px}
+.wd.sized .notes{flex:1}
+.wd.sized .br{flex:1;height:auto;min-height:150px}
+
+/* Respira */
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.br{position:relative;height:min(72cqw,260px);display:grid;place-items:center;margin:4px 0 6px}
+.br-orb{position:absolute;width:min(72cqw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--acc) 55%,white),var(--acc) 70%);opacity:.85;transform:scale(.45);box-shadow:0 0 60px color-mix(in srgb,var(--acc) 45%,transparent)}
+.wd.sized .br-orb{width:auto;height:90%}
+.br-txt{position:relative;text-align:center;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.br-txt b{display:block;font-family:var(--serif);font-weight:400;font-size:min(10cqw,34px);line-height:1}
+.br-txt span{display:block;font-size:13px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums}
+.br-r{text-align:center;min-height:1.4em;margin:0 0 8px}
+#brGo{width:100%}

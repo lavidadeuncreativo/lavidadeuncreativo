@@ -7,10 +7,11 @@
 - Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy verde de la reforma de las 40 horas: #0F7A4A, #2FA36B, #9BDB8A).
 
 ## Bruma (/bruma)
-- Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas y Dato raro. Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
+- Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas y Respira. Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
 - Frase en pantalla y modo enfoque del temporizador se quedan visibles aunque se escondan los widgets.
 - Video de YouTube: mini (200 x 200, el mínimo que permite YouTube) por defecto; el botón Video lo agranda. No se puede esconder del todo por las reglas de YouTube.
-- Datos raros: arreglo `FACTS` en `bruma.js`.
+- Acomodo: `arrangeAll()` en `bruma.js` llena filas de izquierda a derecha con 16 px entre widgets, centra el conjunto y, si no caben, sigue hacia abajo con scroll (capa `#deck`). Se ejecuta al mostrar, ocultar o cambiar el tamaño de un widget, y con el botón Acomodar del dock.
+- Respira: patrones en `BREATH` dentro de `bruma.js`.
 - Archivos: `bruma/index.html`, `assets/bruma.css`, `assets/bruma.js`. Todo el código va en `bruma.js` (el CSP no deja scripts en línea).
 - `/bruma` tiene su propio Content-Security-Policy en `vercel.json` (permite YouTube para las playlists y `blob:` para las canciones del usuario). La regla general excluye `/bruma`.
 - Playlists recomendadas: arreglo `PLAYLISTS` al inicio de `bruma.js`. Bruma arma su propia cola (aleatoria por defecto) con los IDs de la playlist y pide los títulos a `api/yt.js`, que consulta el oEmbed de YouTube y guarda en caché un día. El video de YouTube se queda visible porque lo exigen sus reglas. Tonos: arreglo `TONES`. Sonidos: `SOUNDS` (se generan en el navegador, sin archivos).

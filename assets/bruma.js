@@ -33,7 +33,7 @@
     ["fuego", "Fogata"], ["cafeteria", "Cafetería"], ["noche", "Noche"]
   ];
   const TIMES = [5, 15, 25, 45, 60, 90];
-  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj", "calendario", "notas", "datos"];
+  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj", "calendario", "notas", "respira"];
   const mobile = () => matchMedia("(max-width:700px)").matches;
   const setT = (id, v) => { const el = $(id); el.classList.toggle("on", v); el.setAttribute("aria-pressed", v); };
 
@@ -45,7 +45,7 @@
   const DEF = { base: TONES[0][1], acc: TONES[0][2], tone: 0, cycle: false, speed: 1, grain: .05, react: true,
     ambVol: .6, fade: true, big: true, tMin: 25, pos: {}, size: {}, lock: false, phrase: "", style: "bruma", video: false,
     notes: [{ t: "Toma agua 💧", c: 0 }],
-    open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false, calendario: false, notas: false, datos: false } };
+    open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false, calendario: false, notas: false, respira: false } };
   const saved = store.get() || {};
   const S = Object.assign({}, DEF, saved, { open: Object.assign({}, DEF.open, saved.open || {}), pos: saved.pos || {}, size: saved.size || {} });
   const save = () => store.set(S);
@@ -647,57 +647,38 @@
   };
   renderNotes();
 
-  // ---------- Datos raros ----------
-  const FACTS = [
-    "Los pulpos tienen tres corazones y sangre azul.",
-    "Un día en Venus dura más que un año en Venus: tarda 243 días terrestres en girar sobre sí mismo y 225 en darle la vuelta al Sol.",
-    "Los wombats hacen popó en forma de cubo.",
-    "Los plátanos son ligeramente radiactivos por el potasio que tienen.",
-    "En botánica, las fresas no son bayas, pero los plátanos sí.",
-    "Un rayo es unas cinco veces más caliente que la superficie del Sol.",
-    "La Torre Eiffel puede crecer unos 15 cm en verano porque el metal se dilata con el calor.",
-    "En los caballitos de mar, el que se embaraza es el macho.",
-    "Cleopatra vivió más cerca de la llegada del ser humano a la Luna que de la construcción de la Gran Pirámide.",
-    "Hay más árboles en la Tierra (unos 3 billones) que estrellas en la Vía Láctea.",
-    "Los koalas tienen huellas digitales casi idénticas a las humanas.",
-    "El ajolote puede regenerar patas completas y hasta partes de su corazón y su cerebro.",
-    "La palabra aguacate viene del náhuatl ahuacatl, y tomate viene de tomatl.",
-    "Los gatos no pueden saborear lo dulce.",
-    "Tu cerebro usa cerca del 20% de la energía de todo tu cuerpo.",
-    "Las jirafas tienen siete vértebras en el cuello, las mismas que tú.",
-    "El Sol tiene alrededor del 99.8% de toda la masa del sistema solar.",
-    "Los tiburones ya existían antes que los árboles.",
-    "La Universidad de Oxford ya daba clases antes de que se fundara Tenochtitlan en 1325.",
-    "Los cuervos pueden recordar caras humanas durante años.",
-    "La palabra robot viene del checo robota, que significa trabajo forzado.",
-    "Los colibríes pueden volar hacia atrás.",
-    "Las huellas de los astronautas en la Luna pueden durar millones de años porque allá no hay viento.",
-    "En Neptuno hay vientos de más de 2,000 km/h, los más rápidos del sistema solar.",
-    "Los delfines duermen con la mitad del cerebro a la vez.",
-    "El ojo de un avestruz es más grande que su cerebro.",
-    "La Gran Muralla China no se alcanza a ver a simple vista desde el espacio.",
-    "Las mariposas monarca vuelan miles de kilómetros desde Canadá y Estados Unidos hasta los bosques de Michoacán y el Estado de México.",
-    "Debajo de las rayas, la piel de las cebras es oscura.",
-    "Los osos polares tienen la piel negra y su pelo es transparente.",
-    "En ciertas condiciones, el agua caliente se congela más rápido que la fría. Se llama efecto Mpemba.",
-    "Los pulpos pueden saborear con los brazos: sus ventosas detectan sustancias químicas.",
-    "Popocatépetl significa cerro que humea en náhuatl.",
-    "Las uñas de las manos crecen más rápido que las de los pies.",
-    "El sonido viaja unas cuatro veces más rápido en el agua que en el aire.",
-    "Los tardígrados, animales de menos de un milímetro, han sobrevivido al vacío del espacio.",
-    "Las nutrias marinas se toman de la mano al dormir para que la corriente no las separe.",
-    "Los flamencos son rosas por los pigmentos de los camarones y algas que comen.",
-    "Las abejas pueden aprender a reconocer rostros humanos.",
-    "El corazón de una ballena azul pesa alrededor de 180 kilos.",
-    "Un año luz equivale a unos 9.5 billones de kilómetros."
-  ];
-  let factIdx = -1;
-  function nextFact() {
-    let i; do { i = Math.floor(Math.random() * FACTS.length); } while (i === factIdx && FACTS.length > 1);
-    factIdx = i; const el = $("factText"); el.classList.remove("in"); void el.offsetWidth; el.textContent = FACTS[i]; el.classList.add("in");
+  // ---------- Respira ----------
+  // Ejercicios de respiración guiada: el círculo crece al inhalar y se encoge al exhalar
+  const BREATH = {
+    caja: [["Inhala", 4, 1], ["Sostén", 4, 1], ["Exhala", 4, 0], ["Sostén", 4, 0]],
+    calma: [["Inhala", 4, 1], ["Sostén", 7, 1], ["Exhala", 8, 0]],
+    simple: [["Inhala", 5, 1], ["Exhala", 5, 0]]
+  };
+  let br = { on: false, pat: "caja", step: 0, t0: 0, rounds: 0 };
+  function brDraw(now) {
+    const orb = $("brOrb");
+    if (!br.on) return;
+    const seq = BREATH[br.pat], [label, secs, full] = seq[br.step];
+    const el = (now - br.t0) / 1000;
+    if (el >= secs) { br.step = (br.step + 1) % seq.length; if (br.step === 0) br.rounds++; br.t0 = now; return brDraw(now); }
+    const prev = seq[(br.step - 1 + seq.length) % seq.length][2];
+    const x = el / secs, e = .5 - Math.cos(Math.PI * x) / 2;
+    const v = full === prev ? full : prev + (full - prev) * e;
+    orb.style.transform = `scale(${.45 + .55 * v})`;
+    $("brLabel").textContent = label; $("brCount").textContent = Math.ceil(secs - el);
+    $("brRounds").textContent = br.rounds ? `${br.rounds} ${br.rounds === 1 ? "vuelta" : "vueltas"}` : "";
   }
-  $("factNext").onclick = nextFact;
-  nextFact();
+  function brSet(on) {
+    br.on = on; br.step = 0; br.t0 = performance.now(); br.rounds = 0;
+    $("brGo").textContent = on ? "Detener" : "Empezar";
+    if (!on) { $("brOrb").style.transform = "scale(.45)"; $("brLabel").textContent = "Respira"; $("brCount").textContent = ""; $("brRounds").textContent = ""; }
+    $("w-respira").classList.toggle("keep", on);
+  }
+  $("brGo").onclick = () => brSet(!br.on);
+  document.querySelectorAll("#brSeg button").forEach(b => b.onclick = () => {
+    br.pat = b.dataset.p; document.querySelectorAll("#brSeg button").forEach(x => x.classList.toggle("sel", x === b)); if (br.on) brSet(true);
+  });
+  brSet(false);
 
   // ---------- Widgets: mostrar, acomodar y arrastrar ----------
   const W = id => $("w-" + id);
@@ -706,22 +687,65 @@
     const el = W(id), p = S.pos[id]; if (!p || mobile()) return;
     const w = el.offsetWidth, h = el.offsetHeight;
     p.x = Math.max(8, Math.min(innerWidth - w - 8, p.x));
-    p.y = Math.max(60, Math.min(innerHeight - h - 96, p.y));
-    if (innerHeight - h - 96 < 60) p.y = 8;
+    p.y = Math.max(TOP, p.y);
     el.style.left = p.x + "px"; el.style.top = p.y + "px";
   }
-  // Busca un lugar libre: columnas desde las orillas hacia el centro, sin encimarse con los widgets abiertos
-  function defaultPos(id) {
-    const el = W(id), w = el.offsetWidth, h = el.offsetHeight, gap = 16, top = 76, bottom = innerHeight - 96;
-    const rects = WIDGETS.filter(k => k !== id && S.open[k] && S.pos[k]).map(k => ({ x: S.pos[k].x, y: S.pos[k].y, w: W(k).offsetWidth, h: W(k).offsetHeight }));
-    const hit = (x, y) => rects.some(r => x < r.x + r.w + gap && x + w + gap > r.x && y < r.y + r.h + gap && y + h + gap > r.y);
-    const xs = [];
-    for (let x = 28; x + w < innerWidth / 2 + w / 2; x += w + gap) xs.push(x);
-    for (let x = innerWidth - 28 - w; x > innerWidth / 2 - w / 2; x -= w + gap) xs.push(x);
-    xs.sort((a, b) => Math.abs(a + w / 2 - innerWidth / 2) < Math.abs(b + w / 2 - innerWidth / 2) ? 1 : -1);
-    if (id === "reloj") xs.unshift((innerWidth - w) / 2);
-    for (const x of xs) for (let y = top; y + h <= bottom; y += 24) if (!hit(x, y)) return { x, y };
-    const n = rects.length; return { x: (innerWidth - w) / 2 + (n - 2) * 24, y: top + n * 12 };
+  // Acomodo: nunca se enciman y siempre quedan a 16 px entre sí y de las orillas.
+  // Busca el lugar libre más cercano al punto que quieres, probando junto a las orillas de los demás widgets.
+  const GAP = 16, TOP = 72, SIDE = 24;
+  const rectOf = k => ({ x: S.pos[k].x, y: S.pos[k].y, w: W(k).offsetWidth, h: W(k).offsetHeight });
+  function freeSpot(id, want, others, rows) {
+    const el = W(id), w = el.offsetWidth, h = el.offsetHeight;
+    const maxX = innerWidth - SIDE - w, maxY = 1e6; // hacia abajo no hay límite: si no caben, la vista hace scroll
+    const rs = (others || WIDGETS.filter(k => k !== id && S.open[k] && S.pos[k])).map(rectOf);
+    const ok = (x, y) => x >= SIDE - .5 && y >= TOP - .5 && x <= maxX + .5 && y <= maxY + .5 &&
+      !rs.some(r => x < r.x + r.w + GAP && x + w + GAP > r.x && y < r.y + r.h + GAP && y + h + GAP > r.y);
+    const xs = new Set([SIDE, maxX, Math.round(want.x)]), ys = new Set([TOP, Math.round(want.y)]);
+    rs.forEach(r => { xs.add(r.x + r.w + GAP); xs.add(r.x - w - GAP); xs.add(r.x); xs.add(r.x + r.w - w); ys.add(r.y + r.h + GAP); ys.add(r.y - h - GAP); ys.add(r.y); });
+    let best = null, bd = Infinity;
+    xs.forEach(x => ys.forEach(y => { if (!ok(x, y)) return; const d = rows ? y * 1e4 + x : Math.hypot(x - want.x, (y - want.y) * 1.15); if (d < bd) { bd = d; best = { x, y }; } }));
+    if (best) return best;
+    // no cabe: lo deja donde estaba, sin salirse de la pantalla
+    return { x: Math.max(SIDE, Math.min(maxX, want.x)), y: Math.max(TOP, Math.min(maxY, want.y)) };
+  }
+  function defaultPos(id) { return freeSpot(id, { x: SIDE, y: TOP }); }
+  function settle(id) {
+    const el = W(id); el.classList.add("settle");
+    S.pos[id] = freeSpot(id, S.pos[id]); el.style.left = S.pos[id].x + "px"; el.style.top = S.pos[id].y + "px";
+    setTimeout(() => el.classList.remove("settle"), 500);
+  }
+  // Si un widget creció, mueve a los que ahora se enciman con él
+  function pushOthers(id) {
+    const placed = [id];
+    WIDGETS.filter(k => k !== id && S.open[k] && S.pos[k]).forEach(k => {
+      const a = rectOf(id), r = rectOf(k);
+      if (r.x < a.x + a.w + GAP && r.x + r.w + GAP > a.x && r.y < a.y + a.h + GAP && r.y + r.h + GAP > a.y) {
+        const el = W(k); el.classList.add("settle");
+        S.pos[k] = freeSpot(k, S.pos[k]); el.style.left = S.pos[k].x + "px"; el.style.top = S.pos[k].y + "px";
+        setTimeout(() => el.classList.remove("settle"), 500);
+      }
+      placed.push(k);
+    });
+  }
+  // Acomodar todo en grid: llena filas de izquierda a derecha con 16 px entre widgets y centra el conjunto
+  let arranging = false;
+  function arrangeAll(animate) {
+    if (mobile()) return;
+    const ids = WIDGETS.filter(k => S.open[k]), done = [];
+    ids.forEach(k => { S.pos[k] = freeSpot(k, { x: SIDE, y: TOP }, done, true); done.push(k); });
+    if (ids.length) {
+      const right = Math.max(...ids.map(k => S.pos[k].x + W(k).offsetWidth));
+      const shift = Math.max(0, Math.floor((innerWidth - SIDE - right) / 2));
+      ids.forEach(k => S.pos[k].x += shift);
+      const bottom = Math.max(...ids.map(k => S.pos[k].y + W(k).offsetHeight));
+      $("deckPad").style.top = (bottom + 100) + "px"; // espacio para que el último no quede detrás del dock
+    }
+    ids.forEach(k => {
+      const el = W(k); if (animate !== false) el.classList.add("settle");
+      el.style.left = S.pos[k].x + "px"; el.style.top = S.pos[k].y + "px";
+      setTimeout(() => el.classList.remove("settle"), 600);
+    });
+    save();
   }
   function applySize(id) {
     const el = W(id), z = S.size[id];
@@ -734,10 +758,11 @@
     const el = W(id);
     if (on) {
       applySize(id);
-      if (!S.pos[id]) S.pos[id] = defaultPos(id);
+      S.pos[id] = S.pos[id] ? freeSpot(id, S.pos[id]) : defaultPos(id);
       clampPos(id); el.style.zIndex = ++zTop;
     }
     el.classList.toggle("show", on);
+    if (!arranging) arrangeAll();
     document.querySelectorAll(".dock [data-w]").forEach(b => b.classList.toggle("on", !!S.open[b.dataset.w]));
     save();
   }
@@ -755,15 +780,15 @@
       const p = S.pos[id], sx = e.clientX - p.x, sy = e.clientY - p.y;
       el.classList.add("drag"); head.setPointerCapture(e.pointerId);
       const move = ev => { p.x = ev.clientX - sx; p.y = ev.clientY - sy; clampPos(id); };
-      const up = () => { el.classList.remove("drag"); head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up); save(); };
+      const up = () => { el.classList.remove("drag"); head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up); settle(id); save(); };
       head.addEventListener("pointermove", move); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
     });
   });
   // Redimensionar: esquina de abajo a la derecha. Doble clic la regresa a su tamaño normal.
-  const MINW = { musica: 300, timer: 230, reloj: 200, calendario: 240, notas: 240, datos: 240, sonidos: 260, ambiente: 300 };
+  const MINW = { musica: 300, timer: 230, reloj: 200, calendario: 240, notas: 240, respira: 240, sonidos: 260, ambiente: 300 };
   WIDGETS.forEach(id => {
     const el = W(id), hd = document.createElement("i"); hd.className = "rz"; hd.title = "Arrastra para cambiar el tamaño"; el.appendChild(hd);
-    hd.addEventListener("dblclick", () => { delete S.size[id]; applySize(id); clampPos(id); save(); });
+    hd.addEventListener("dblclick", () => { delete S.size[id]; applySize(id); arrangeAll(); });
     hd.addEventListener("pointerdown", e => {
       if (mobile()) return; e.stopPropagation(); e.preventDefault();
       const w0 = el.offsetWidth, h0 = el.offsetHeight, x0 = e.clientX, y0 = e.clientY;
@@ -774,16 +799,18 @@
         const hh = Math.max(Math.min(nat, 160), Math.min(innerHeight - 40, h0 + ev.clientY - y0));
         S.size[id] = { w, h: Math.abs(hh - nat) < 6 ? 0 : hh }; applySize(id);
       };
-      const up = () => { el.classList.remove("rsz"); hd.removeEventListener("pointermove", move); hd.removeEventListener("pointerup", up); clampPos(id); save(); };
+      const up = () => { el.classList.remove("rsz"); hd.removeEventListener("pointermove", move); hd.removeEventListener("pointerup", up); clampPos(id); arrangeAll(); };
       hd.addEventListener("pointermove", move); hd.addEventListener("pointerup", up);
     });
   });
   // en celular, al abrir solo deja el primero que estaba abierto
   if (mobile()) { let first = true; WIDGETS.forEach(id => { if (S.open[id] && !first) S.open[id] = false; if (S.open[id]) first = false; }); }
   renderSounds(); renderSources(); setT("bShuf", S.shuffle); setVideo(S.video);
-  WIDGETS.forEach(id => showWidget(id, !!S.open[id]));
-  addEventListener("resize", () => { resizeGL(); WIDGETS.forEach(id => S.open[id] && clampPos(id)); });
+  arranging = true; WIDGETS.forEach(id => showWidget(id, !!S.open[id])); arranging = false;
+  requestAnimationFrame(() => arrangeAll(false));
+  let rzT; addEventListener("resize", () => { resizeGL(); WIDGETS.forEach(id => S.open[id] && clampPos(id)); clearTimeout(rzT); rzT = setTimeout(() => arrangeAll(), 300); });
 
+  $("bArrange").onclick = arrangeAll;
   $("bFull").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()); };
 
   // ---------- Arrastrar canciones ----------
@@ -842,6 +869,7 @@
       lastUI = now; progress();
       if (T.state === "run") { if (T.end - now <= 0) finish(); else drawTimer(); }
     }
+    brDraw(now);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
