@@ -596,11 +596,22 @@
     const d = new Date();
     $("rTime").textContent = `${d.getHours()}:${pad(d.getMinutes())}`;
     $("idleTime").textContent = $("rTime").textContent;
+    $("idleSec").textContent = ":" + pad(d.getSeconds());
     const s = d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
     $("rDate").textContent = s.charAt(0).toUpperCase() + s.slice(1);
     $("idleDate").textContent = $("rDate").textContent;
+    // mini calendario del mes al lado de la hora
+    const key = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+    if (drawClock.k !== key) {
+      drawClock.k = key;
+      $("idleMonth").textContent = MESES[d.getMonth()] + " " + d.getFullYear();
+      const g = $("idleCal"), off = (new Date(d.getFullYear(), d.getMonth(), 1).getDay() + 6) % 7, days = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      let html = ["L", "M", "M", "J", "V", "S", "D"].map(x => `<span class="dw">${x}</span>`).join("") + "<span></span>".repeat(off);
+      for (let i = 1; i <= days; i++) html += `<span${i === d.getDate() ? ' class="td"' : ""}>${i}</span>`;
+      g.innerHTML = html;
+    }
   }
-  drawClock(); setInterval(drawClock, 5000);
+  setInterval(drawClock, 1000);
 
   // ---------- Calendario ----------
   const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
@@ -624,10 +635,10 @@
   $("calPrev").onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
   $("calNext").onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
   $("calTitle").onclick = calToday;
-  calToday();
+  calToday(); drawClock();
 
   // ---------- Notas (post-its) ----------
-  const NOTE_COLORS = ["#fff1a6", "#ffd3dd", "#cfe6ff", "#d3f3dc", "#e8dcff"];
+  const NOTE_COLORS = ["#fffdf8", "#f5eee1", "#ece2d0"]; // blanco, beige y arena
   function renderNotes() {
     const el = $("notesGrid"); el.innerHTML = "";
     S.notes.forEach((n, i) => {

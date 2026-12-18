@@ -254,7 +254,7 @@ body.has-phrase.idle .clock.on .num{font-size:clamp(64px,11vw,140px)}
 /* Notas */
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:340px;overflow-y:auto;padding:4px 2px 6px}
 .wd.sized .notes{max-height:none}
-.postit{position:relative;border-radius:6px 6px 18px 6px;padding:12px 10px 24px;min-height:120px;color:#2a2418;transform:rotate(var(--rot));box-shadow:0 8px 18px rgba(0,0,0,.12),inset 0 -12px 18px -14px rgba(0,0,0,.25);transition:transform .45s var(--spring)}
+.postit{position:relative;border-radius:6px 6px 18px 6px;border:1px solid rgba(60,45,20,.06);padding:12px 10px 24px;min-height:120px;color:#2a2418;transform:rotate(var(--rot));box-shadow:0 8px 18px rgba(0,0,0,.12),inset 0 -12px 18px -14px rgba(0,0,0,.25);transition:transform .45s var(--spring)}
 .postit:hover,.postit:focus-within{transform:rotate(0) scale(1.02)}
 .postit textarea{width:100%;height:100%;min-height:84px;border:0;background:transparent;resize:none;outline:none;font-weight:500;font-size:14px;line-height:1.35;color:inherit}
 .postit textarea::placeholder{color:rgba(42,36,24,.45)}
@@ -294,11 +294,19 @@ body.has-phrase.idle .clock.on .num{font-size:clamp(64px,11vw,140px)}
 #brGo{width:100%}
 
 /* Hora grande cuando se esconde todo (si no hay temporizador activo) */
-.idleclock{text-align:center;opacity:0;max-height:0;transition:opacity .9s var(--ease)}
-.idleclock b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(96px,17vw,220px);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.idleclock small{display:block;font-size:15px;color:var(--sub);margin-top:6px}
+.idleclock{display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,56px);opacity:0;max-height:0;transition:opacity .9s var(--ease)}
+.ic-l{text-align:left}
+.idleclock b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(64px,8.5vw,124px);line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.idleclock .sec{font-size:.42em;color:var(--sub);margin-left:4px;letter-spacing:0}
+.idleclock small{display:block;font-size:15px;color:var(--sub);margin-top:10px}
+.ic-sep{width:1px;align-self:stretch;background:var(--soft)}
+.ic-cal p{font-family:var(--serif);font-size:22px;margin-bottom:8px}
+.ic-grid{display:grid;grid-template-columns:repeat(7,26px);gap:3px;font-size:12px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.ic-grid span{height:26px;line-height:26px;border-radius:50%}
+.ic-grid .dw{font-size:10px;font-weight:700;color:var(--sub)}
+.ic-grid .td{background:var(--txt);color:var(--inv);font-weight:700}
 body.idle .idleclock.on{opacity:1;max-height:400px}
-body.has-phrase.idle .idleclock.on b{font-size:clamp(80px,13vw,170px)}
+@media (max-width:700px){.idleclock{flex-direction:column;gap:20px}.ic-l{text-align:center}.ic-sep{display:none}}
 
 /* Pendientes */
 .tadd{display:flex;align-items:center;gap:6px;padding:6px;border-radius:16px;background:var(--glass2);margin-bottom:8px}
