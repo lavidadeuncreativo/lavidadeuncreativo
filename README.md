@@ -5,3 +5,10 @@
 ## Inicio: tarjeta grande y color de las ondas
 - La tarjeta grande del inicio siempre es el artículo más reciente del blog (nunca un expediente de Entre vivos y muertos).
 - Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy verde de la reforma de las 40 horas: #0F7A4A, #2FA36B, #9BDB8A).
+
+## Bruma (/bruma)
+- Herramienta: fondo en movimiento (WebGL) con widgets de Música, Sonidos, Temporizador, Ambiente y Hora.
+- Archivos: `bruma/index.html`, `assets/bruma.css`, `assets/bruma.js`. Todo el código va en `bruma.js` (el CSP no deja scripts en línea).
+- `/bruma` tiene su propio Content-Security-Policy en `vercel.json` (permite YouTube para las playlists y `blob:` para las canciones del usuario). La regla general excluye `/bruma`.
+- Playlists recomendadas: arreglo `PLAYLISTS` al inicio de `bruma.js`. Tonos: arreglo `TONES`. Sonidos: `SOUNDS` (se generan en el navegador, sin archivos).
+- Las preferencias de cada visitante (colores, widgets abiertos y su posición) se guardan en su navegador (localStorage `bruma`).
