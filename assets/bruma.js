@@ -44,7 +44,7 @@
   };
   const DEF = { base: TONES[0][1], acc: TONES[0][2], tone: 0, cycle: false, speed: 1, grain: .05, react: true,
     ambVol: .6, fade: true, big: true, tMin: 25, pos: {}, size: {}, lock: false, phrase: "", style: "bruma", video: false,
-    notes: [{ t: "Toma agua 💧", c: 0 }],
+    notes: [], bare: false,
     open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false, calendario: false, notas: false, respira: false, pendientes: true } };
   const saved = store.get() || {};
   const S = Object.assign({}, DEF, saved, { open: Object.assign({}, DEF.open, saved.open || {}), pos: saved.pos || {}, size: saved.size || {} });
@@ -458,6 +458,10 @@
   }
   $("cBase").oninput = e => { S.base = e.target.value; syncColors(); };
   $("cAcc").oninput = e => { S.acc = e.target.value; syncColors(); };
+  // Marco y fondo de los widgets: visibles o transparentes
+  function setBare(v) { S.bare = v; save(); document.body.classList.toggle("bare", v); setT("bareT", !v); }
+  $("bareT").onclick = () => setBare(!S.bare);
+  setBare(!!S.bare);
   // Estilo del fondo
   function setStyle(v) { S.style = v; save(); resizeGL(); document.querySelectorAll("#styleSeg button").forEach(b => b.classList.toggle("sel", b.dataset.s === v)); }
   document.querySelectorAll("#styleSeg button").forEach(b => b.onclick = () => setStyle(b.dataset.s));
@@ -694,68 +698,130 @@
   });
   brSet(false);
 
-  // ---------- Pendientes del día (con hora y prioridad) ----------
+  // ---------- Pendientes de hoy: agenda por horas ----------
+  // Toca un espacio vacío para crear un bloque. Arrástralo para moverlo, estira su borde de abajo
+  // para cambiar la duración, doble clic para editar el texto. Todo se ajusta en pasos de 15 minutos.
   const PRIO = [["Alta", "#ef4444"], ["Media", "#f59e0b"], ["Baja", "#9ca3af"]];
-  if (!Array.isArray(S.todos)) S.todos = [
-    { t: "Bloque de enfoque", time: "10:00", p: 0, done: false },
-    { t: "Comer sin pantalla", time: "14:30", p: 2, done: false }
-  ];
-  let newPrio = 1;
-  const toMin = s => { if (!s) return 1e4; const [h, m] = s.split(":").map(Number); return h * 60 + m; };
-  function sortedTodos() {
-    return S.todos.map((t, i) => ({ t, i })).sort((a, b) =>
-      (a.t.done - b.t.done) || (toMin(a.t.time) - toMin(b.t.time)) || (a.t.p - b.t.p));
+  const H0 = 6, H1 = 24, PX = 46, STEP = 15;
+  const toMin = s => { if (!s) return null; const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  const fmtM = m => `${Math.floor(m / 60)}:${pad(m % 60)}`;
+  const snap = m => Math.round(m / STEP) * STEP;
+  const nowM = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  // pasa los pendientes de la versión anterior a bloques (y quita los ejemplos que puse yo)
+  (function migrate() {
+    const EX = ["Bloque de enfoque|10:00", "Comer sin pantalla|14:30"];
+    let next = Math.max(H0 * 60, snap(nowM() + 15));
+    S.todos = (Array.isArray(S.todos) ? S.todos : []).filter(t => !EX.includes(t.t + "|" + t.time)).map(t => {
+      if (t.start != null) return t;
+      let start = toMin(t.time); if (start == null) { start = next; next += 30; }
+      return { t: t.t, start: Math.max(H0 * 60, Math.min(H1 * 60 - 30, start)), dur: 30, p: t.p == null ? 1 : t.p, done: !!t.done };
+    });
+    S.notes = (S.notes || []).filter(n => n.t !== "Toma agua 💧");
+    save(); renderNotes();
+  })();
+  let newPrio = 1, editIdx = -1, scrolled = false;
+  function layoutCols(items) {
+    // bloques que se cruzan en el tiempo se reparten el ancho
+    const sorted = items.slice().sort((a, b) => a.t.start - b.t.start || b.t.dur - a.t.dur);
+    let cluster = [], end = -1; const out = [];
+    const flush = () => { const cols = []; cluster.forEach(it => { let c = cols.findIndex(e => e <= it.t.start); if (c < 0) { c = cols.length; cols.push(0); } cols[c] = it.t.start + it.t.dur; it.col = c; }); cluster.forEach(it => { it.ncol = cols.length; out.push(it); }); cluster = []; };
+    sorted.forEach(it => { if (it.t.start >= end) { flush(); end = -1; } cluster.push(it); end = Math.max(end, it.t.start + it.t.dur); });
+    flush(); return out;
   }
   function renderTodos() {
-    const el = $("todoList"); el.innerHTML = "";
-    const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
-    let nowShown = false;
-    const nowRow = () => { const li = document.createElement("li"); li.className = "now"; li.innerHTML = `<span class="tt nt">${now.getHours()}:${pad(now.getMinutes())}</span><span class="nl">Ahora</span>`; el.appendChild(li); nowShown = true; };
-    sortedTodos().forEach(({ t, i }) => {
-      if (!nowShown && !t.done && t.time && toMin(t.time) > nowMin) nowRow();
-      const li = document.createElement("li");
-      const past = t.time && toMin(t.time) < nowMin && !t.done;
-      li.className = (t.done ? "done" : "") + (past ? " past" : "");
-      li.style.setProperty("--pc", PRIO[t.p][1]);
-      li.innerHTML = `<button class="tt" aria-label="Cambiar hora"></button><button class="pd" aria-label="Prioridad"></button>
-        <button class="ck" aria-label="Marcar como hecho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-        <input class="tx" type="text" maxlength="140" aria-label="Pendiente"><button class="dl" aria-label="Borrar">✕</button>`;
-      const time = li.querySelector(".tt"), tx = li.querySelector(".tx");
-      time.textContent = t.time || "--:--"; tx.value = t.t;
-      li.querySelector(".pd").title = "Prioridad " + PRIO[t.p][0].toLowerCase() + " · toca para cambiar";
-      // la hora se muestra siempre en formato de 24 h; al tocarla aparece el selector
-      time.onclick = () => {
-        const inp = document.createElement("input"); inp.type = "time"; inp.className = "tt edit"; inp.value = t.time || "";
-        time.replaceWith(inp); inp.focus(); try { inp.showPicker && inp.showPicker(); } catch (e) {}
-        let doneEdit = false; const commit = () => { if (doneEdit) return; doneEdit = true; t.time = inp.value; save(); renderTodos(); };
-        inp.onchange = commit; inp.onblur = commit; inp.onkeydown = e => { if (e.key === "Enter") commit(); if (e.key === "Escape") { doneEdit = true; renderTodos(); } };
-      };
-      tx.oninput = () => { t.t = tx.value; save(); };
-      tx.onkeydown = e => { if (e.key === "Enter") tx.blur(); };
-      li.querySelector(".pd").onclick = () => { t.p = (t.p + 1) % 3; save(); renderTodos(); };
-      li.querySelector(".ck").onclick = () => { t.done = !t.done; save(); renderTodos(); };
-      li.querySelector(".dl").onclick = () => { S.todos.splice(i, 1); save(); renderTodos(); };
-      el.appendChild(li);
+    const grid = $("dayGrid"); grid.innerHTML = "";
+    grid.style.height = (H1 - H0) * PX + "px";
+    for (let h = H0; h < H1; h++) {
+      const r = document.createElement("div"); r.className = "hr"; r.style.top = (h - H0) * PX + "px";
+      r.innerHTML = `<span>${pad(h)}:00</span>`; grid.appendChild(r);
+    }
+    layoutCols(S.todos.map((t, i) => ({ t, i }))).forEach(({ t, i, col, ncol }) => {
+      const b = document.createElement("div");
+      b.className = "blk" + (t.done ? " done" : "") + (t.dur <= 30 ? " short" : "");
+      b.style.setProperty("--pc", PRIO[t.p][1]);
+      b.style.top = (t.start - H0 * 60) / 60 * PX + "px";
+      b.style.height = Math.max(STEP, t.dur) / 60 * PX - 2 + "px";
+      b.style.left = `calc(${col / ncol * 100}% + 1px)`; b.style.width = `calc(${100 / ncol}% - 3px)`;
+      b.innerHTML = `<button class="bpd" aria-label="Prioridad"></button><div class="bm"><b class="bt"></b><span class="br">${fmtM(t.start)} – ${fmtM(t.start + t.dur)}</span></div>
+        <button class="bck" aria-label="Marcar como hecho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <button class="bx" aria-label="Borrar">✕</button><i class="bh" title="Estira para cambiar la duración"></i>`;
+      b.querySelector(".bt").textContent = t.t || "Sin título";
+      b.querySelector(".bpd").title = "Prioridad " + PRIO[t.p][0].toLowerCase();
+      b.querySelector(".bpd").onclick = e => { e.stopPropagation(); t.p = (t.p + 1) % 3; save(); renderTodos(); };
+      b.querySelector(".bck").onclick = e => { e.stopPropagation(); t.done = !t.done; save(); renderTodos(); };
+      b.querySelector(".bx").onclick = e => { e.stopPropagation(); S.todos.splice(i, 1); save(); renderTodos(); };
+      b.ondblclick = e => { if (!e.target.closest("button")) editBlock(i); };
+      // mover
+      b.addEventListener("pointerdown", e => {
+        if (e.target.closest("button,input,.bh")) return;
+        e.stopPropagation(); const y0 = e.clientY, s0 = t.start; let moved = false;
+        b.setPointerCapture(e.pointerId);
+        const mv = ev => { const dy = ev.clientY - y0; if (Math.abs(dy) > 4) moved = true; if (!moved) return;
+          t.start = Math.max(H0 * 60, Math.min(H1 * 60 - t.dur, snap(s0 + dy / PX * 60)));
+          b.style.top = (t.start - H0 * 60) / 60 * PX + "px"; b.querySelector(".br").textContent = `${fmtM(t.start)} – ${fmtM(t.start + t.dur)}`; b.classList.add("moving"); };
+        const up = () => { b.removeEventListener("pointermove", mv); b.removeEventListener("pointerup", up); if (moved) { save(); renderTodos(); } };
+        b.addEventListener("pointermove", mv); b.addEventListener("pointerup", up);
+      });
+      // estirar o acortar
+      b.querySelector(".bh").addEventListener("pointerdown", e => {
+        e.stopPropagation(); e.preventDefault(); const y0 = e.clientY, d0 = t.dur, hd = e.currentTarget; hd.setPointerCapture(e.pointerId);
+        const mv = ev => { t.dur = Math.max(STEP, Math.min(H1 * 60 - t.start, snap(d0 + (ev.clientY - y0) / PX * 60)));
+          b.style.height = t.dur / 60 * PX - 2 + "px"; b.querySelector(".br").textContent = `${fmtM(t.start)} – ${fmtM(t.start + t.dur)}`; b.classList.toggle("short", t.dur <= 30); };
+        const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); save(); renderTodos(); };
+        hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
+      });
+      grid.appendChild(b);
     });
-    if (!nowShown && S.todos.some(t => !t.done)) nowRow();
-    if (!S.todos.length) el.innerHTML = '<li class="empty">Nada pendiente. Agrega lo que sigue ↑</li>';
-    const done = S.todos.filter(t => t.done).length;
-    $("todoFoot").textContent = S.todos.length ? `${done} de ${S.todos.length} listos` : "";
-    $("todoClear").style.display = done ? "" : "none";
-    if (typeof dockLive === "function") try { dockLive(); } catch (e) {}
+    const line = document.createElement("div"); line.className = "nowl"; line.id = "nowLine"; grid.appendChild(line); placeNow();
+    if (!scrolled) { scrolled = true; requestAnimationFrame(() => { $("dayScroll").scrollTop = Math.max(0, (nowM() / 60 - H0 - 1) * PX); }); }
+    const pend = S.todos.filter(t => !t.done).length;
+    $("todoFoot").textContent = S.todos.length ? `${pend} pendientes · doble clic para editar` : "Toca una hora para crear un bloque";
+    $("todoClear").style.display = S.todos.some(t => t.done) ? "" : "none";
+    if (editIdx >= 0) { const k = editIdx; editIdx = -1; editBlock(k); }
+    try { dockLive(); } catch (e) {}
   }
+  function placeNow() {
+    const l = $("nowLine"); if (!l) return; const m = nowM();
+    l.style.display = m >= H0 * 60 && m < H1 * 60 ? "" : "none";
+    l.style.top = (m - H0 * 60) / 60 * PX + "px"; l.dataset.t = fmtM(m);
+    // esconde la etiqueta de la hora que quede encimada con la de "ahora"
+    $("dayGrid").querySelectorAll(".hr").forEach((r, k) => r.classList.toggle("near", Math.abs(m - (H0 + k) * 60) < 14));
+  }
+  function editBlock(i) {
+    const t = S.todos[i]; if (!t) return;
+    const blks = [...$("dayGrid").querySelectorAll(".blk")];
+    const b = blks.find(x => x.style.top === (t.start - H0 * 60) / 60 * PX + "px" && x.querySelector(".bt").textContent === (t.t || "Sin título")); if (!b) return;
+    const bt = b.querySelector(".bt"), inp = document.createElement("input");
+    inp.className = "bti"; inp.value = t.t; inp.maxLength = 120; inp.placeholder = "¿Qué vas a hacer?";
+    bt.replaceWith(inp); setTimeout(() => inp.focus(), 0);
+    let fin = false; const commit = () => { if (fin) return; fin = true; t.t = inp.value.trim(); if (!t.t) S.todos.splice(S.todos.indexOf(t), 1); save(); renderTodos(); };
+    inp.onblur = commit; inp.onkeydown = e => { if (e.key === "Enter") commit(); if (e.key === "Escape") { inp.value = t.t; commit(); } };
+    inp.onpointerdown = e => e.stopPropagation();
+  }
+  function createAt(start, title) {
+    const st = Math.max(H0 * 60, Math.min(H1 * 60 - 30, start));
+    S.todos.push({ t: title || "", start: st, dur: 30, p: newPrio, done: false });
+    if (!title) editIdx = S.todos.length - 1;
+    save(); renderTodos();
+  }
+  $("dayGrid").addEventListener("pointerdown", e => {
+    if (e.target.closest(".blk")) return;
+    e.preventDefault(); // evita que el clic le quite el foco al bloque nuevo
+    const r = $("dayGrid").getBoundingClientRect();
+    createAt(H0 * 60 + Math.floor((e.clientY - r.top) / PX * 60 / STEP) * STEP);
+  });
   function setNewPrio(p) { newPrio = p; $("todoPrio").style.setProperty("--pc", PRIO[p][1]); $("todoPrio").title = "Prioridad " + PRIO[p][0].toLowerCase(); }
   setNewPrio(1);
   $("todoPrio").onclick = () => setNewPrio((newPrio + 1) % 3);
   function addTodo() {
-    const t = $("todoText").value.trim(); if (!t) return;
-    S.todos.push({ t, time: $("todoTime").value, p: newPrio, done: false });
-    $("todoText").value = ""; $("todoTime").value = ""; save(); renderTodos(); $("todoText").focus();
+    const v = $("todoText").value.trim(); if (!v) return;
+    // va al siguiente espacio de 15 minutos a partir de ahora
+    createAt(Math.ceil((nowM() + 1) / STEP) * STEP, v); $("todoText").value = "";
   }
   $("todoAdd").onclick = addTodo;
   $("todoText").onkeydown = e => { if (e.key === "Enter") addTodo(); };
   $("todoClear").onclick = () => { S.todos = S.todos.filter(t => !t.done); save(); renderTodos(); };
-  setInterval(() => { if (!document.activeElement.closest || !document.activeElement.closest("#w-pendientes")) renderTodos(); }, 60000);
+  setInterval(placeNow, 30000);
 
   // ---------- Widgets: grid de columnas (tipo iOS) ----------
   // La pantalla se divide en columnas iguales. Cada widget ocupa 1 o más columnas de ancho
@@ -783,20 +849,38 @@
     if (z.h) { el.style.height = z.h + "px"; el.classList.add("sized"); } else { el.style.height = ""; el.classList.remove("sized"); }
   }
   let arranging = false;
-  function arrangeAll(animate) {
-    if (mobile()) return;
-    measureGrid();
-    const ids = S.order.filter(k => S.open[k]);
-    ids.forEach(applySize);
-    const heights = new Array(cols).fill(TOP), place = {};
+  function measureGridWith(colmin) {
+    const avail = innerWidth - SIDE * 2;
+    cols = Math.max(1, Math.floor((avail + GAP) / (colmin + GAP)));
+    colW = (avail - (cols - 1) * GAP) / cols;
+  }
+  // Acomoda con un ancho mínimo de columna. Si un widget no cabe completo abajo, se ajusta al espacio
+  // que queda (con scroll adentro). Regresa cuánto se sale de la pantalla (0 = todo cabe).
+  function layoutWith(colmin, ids) {
+    measureGridWith(colmin);
+    const limit = innerHeight - 92, maxH = Math.max(260, limit - TOP);
+    ids.forEach(k => { applySize(k); const el = W(k); el.style.maxHeight = maxH + "px";
+      if (S.size[k] && S.size[k].h > maxH) { S.size[k].h = maxH; el.style.height = maxH + "px"; } });
+    const heights = new Array(cols).fill(TOP), place = {}; let over = 0;
     ids.forEach(k => {
       const s = spanOf(k); let best = 0, bestTop = Infinity;
       for (let c = 0; c + s <= cols; c++) { const top = Math.max(...heights.slice(c, c + s)); if (top < bestTop - .5) { bestTop = top; best = c; } }
+      const el = W(k), room = limit - bestTop; let h = el.offsetHeight;
+      if (bestTop + h > limit) { if (room >= 170) { el.style.maxHeight = room + "px"; h = room; } else over += bestTop + h - limit; }
       place[k] = { c: best, y: bestTop, s };
-      const h = W(k).offsetHeight;
       for (let c = best; c < best + s; c++) heights[c] = bestTop + h + GAP;
     });
-    // centra el conjunto si sobran columnas
+    return { place, heights, over };
+  }
+  function arrangeAll(animate) {
+    if (mobile()) return;
+    const ids = S.order.filter(k => S.open[k]);
+    // primero con columnas cómodas; si no cabe todo, prueba columnas un poco más angostas
+    let best = null;
+    for (const cm of [290, 262]) { const r = layoutWith(cm, ids); r.cm = cm; if (!best || r.over < best.over) best = r; if (r.over === 0) break; }
+    const res = best.cm === 262 && best.over === 0 ? best : (best.cm === 262 ? best : layoutWith(best.cm, ids));
+    const { place, heights } = res;
+    document.body.classList.toggle("narrow", colW < 290);
     const used = ids.length ? Math.max(...ids.map(k => place[k].c + place[k].s)) : 0;
     const shift = (cols - used) * (colW + GAP) / 2;
     ids.forEach(k => {

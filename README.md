@@ -7,7 +7,7 @@
 - Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy verde de la reforma de las 40 horas: #0F7A4A, #2FA36B, #9BDB8A).
 
 ## Bruma (/bruma)
-- Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas, Respira y Pendientes (con hora y prioridad). Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
+- Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas, Respira y Pendientes (agenda por horas de 6:00 a 24:00: tocar para crear, arrastrar para mover, estirar para cambiar duración, pasos de 15 min). Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
 - Frase en pantalla y modo enfoque del temporizador se quedan visibles aunque se escondan los widgets.
 - Video de YouTube: mini (200 x 200, el mínimo que permite YouTube) por defecto; el botón Video lo agranda. No se puede esconder del todo por las reglas de YouTube.
 - Acomodo: grid de columnas tipo iOS (`arrangeAll()` en `bruma.js`). La pantalla se divide en columnas de al menos 290 px; cada widget ocupa 1 o más columnas (`SPAN`) y se acomodan en el orden de `S.order`, cada uno en la columna más alta libre, con 16 px de separación. Si no caben, sigue hacia abajo con scroll (capa `#deck`). Arrastrar un widget sobre otro cambia el orden; la esquina cambia el ancho por columnas y el alto libre. El botón Acomodar regresa orden y tamaños originales.
@@ -18,3 +18,6 @@
 - Playlists recomendadas: arreglo `PLAYLISTS` al inicio de `bruma.js`. Bruma arma su propia cola (aleatoria por defecto) con los IDs de la playlist y pide los títulos a `api/yt.js`, que consulta el oEmbed de YouTube y guarda en caché un día. El video de YouTube se queda visible porque lo exigen sus reglas. Tonos: arreglo `TONES`. Sonidos: `SOUNDS` (se generan en el navegador, sin archivos).
 - El grano es una capa aparte (`#grainFx`) a resolución completa, no está dentro del shader.
 - Las preferencias de cada visitante (colores, widgets abiertos y su posición) se guardan en su navegador (localStorage `bruma`).
+
+- Que todo quepa: ningún widget pasa del alto de la pantalla; si no caben, el grid prueba columnas de 262 px y los widgets de abajo se ajustan al espacio que queda (scroll adentro). Si aun así no caben, la vista hace scroll.
+- Interruptor "Marco y fondo de los widgets" en Ambiente (clase `body.bare`).
