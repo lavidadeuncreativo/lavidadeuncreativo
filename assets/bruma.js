@@ -33,7 +33,7 @@
     ["fuego", "Fogata"], ["cafeteria", "Cafetería"], ["noche", "Noche"]
   ];
   const TIMES = [5, 15, 25, 45, 60, 90];
-  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj"];
+  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj", "calendario", "notas", "datos"];
   const mobile = () => matchMedia("(max-width:700px)").matches;
   const setT = (id, v) => { const el = $(id); el.classList.toggle("on", v); el.setAttribute("aria-pressed", v); };
 
@@ -43,10 +43,11 @@
     set(v) { try { localStorage.setItem("bruma", JSON.stringify(v)); } catch (e) {} }
   };
   const DEF = { base: TONES[0][1], acc: TONES[0][2], tone: 0, cycle: false, speed: 1, grain: .05, react: true,
-    ambVol: .6, fade: true, big: true, tMin: 25, pos: {},
-    open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false } };
+    ambVol: .6, fade: true, big: true, tMin: 25, pos: {}, size: {}, lock: false, phrase: "", style: "bruma", video: false,
+    notes: [{ t: "Toma agua 💧", c: 0 }],
+    open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false, calendario: false, notas: false, datos: false } };
   const saved = store.get() || {};
-  const S = Object.assign({}, DEF, saved, { open: Object.assign({}, DEF.open, saved.open || {}), pos: saved.pos || {} });
+  const S = Object.assign({}, DEF, saved, { open: Object.assign({}, DEF.open, saved.open || {}), pos: saved.pos || {}, size: saved.size || {} });
   const save = () => store.set(S);
 
   // ---------- Fondo (WebGL) ----------
@@ -54,13 +55,13 @@
   const gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false });
   const VS = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   const FS = `precision highp float;
-  uniform vec2 r;uniform float t,amp,grain;uniform vec3 base,acc;
+  uniform vec2 r;uniform float t,amp,style,cell;uniform vec3 base,acc;
   float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
   float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
     return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+1.),f.x),f.y);}
   float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
-  void main(){
-    vec2 uv=gl_FragCoord.xy/r; float a=r.x/r.y;
+  float field(vec2 fc){
+    vec2 uv=fc/r; float a=r.x/r.y;
     vec2 p=uv; p.x*=a;
     float tt=t*.09;
     vec2 q=p+(vec2(fbm(p*1.1+tt),fbm(p*1.1-tt+7.))-.5)*.5;
@@ -69,11 +70,29 @@
       vec2 c=vec2(a*(.5+.62*sin(tt*(.55+fi*.21)+fi*2.4)),.5+.62*cos(tt*(.43+fi*.27)+fi*1.7));
       float s=(.05+.035*fract(fi*.618))*(1.+amp*.9);
       float d=length(q-c); b+=exp(-d*d/s)*(.75+.25*sin(tt*2.+fi));}
-    vec3 soft=mix(base,acc,.22), midc=mix(base,acc,.62), deep=acc*(.92+.08*base);
-    vec3 col=mix(base,soft,smoothstep(.02,.32,b));
-    col=mix(col,midc,smoothstep(.22,.75,b));
-    col=mix(col,deep,smoothstep(.7,1.45,b));
-    gl_FragColor=vec4(clamp(col,0.,1.),1.);
+    return b;
+  }
+  void main(){
+    if(style<.5){
+      float b=field(gl_FragCoord.xy);
+      vec3 soft=mix(base,acc,.22), midc=mix(base,acc,.62), deep=acc*(.92+.08*base);
+      vec3 col=mix(base,soft,smoothstep(.02,.32,b));
+      col=mix(col,midc,smoothstep(.22,.75,b));
+      col=mix(col,deep,smoothstep(.7,1.45,b));
+      gl_FragColor=vec4(clamp(col,0.,1.),1.);
+      return;
+    }
+    // Halftone: puntos en una retícula a 45°, su tamaño sale de la misma bruma
+    mat2 R=mat2(.7071,.7071,-.7071,.7071);
+    vec2 g=(R*gl_FragCoord.xy)/cell;
+    vec2 id=floor(g)+.5, f=g-id;
+    vec2 center=(id*cell)*R;
+    float b=field(center);
+    float k=clamp(smoothstep(.0,1.25,b),0.,1.);
+    float rad=.06+.62*sqrt(k), aa=1.2/cell;
+    float dotm=1.-smoothstep(rad-aa,rad+aa,length(f));
+    vec3 ink=mix(mix(base,acc,.7),acc*(.9+.1*base),k);
+    gl_FragColor=vec4(clamp(mix(base,ink,dotm),0.,1.),1.);
   }`;
   let U = {};
   if (gl) {
@@ -85,10 +104,15 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ["r", "t", "amp", "grain", "base", "acc"].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+    ["r", "t", "amp", "style", "cell", "base", "acc"].forEach(k => U[k] = gl.getUniformLocation(pr, k));
   }
-  const SCALE = .55;
-  function resizeGL() { if (!gl) return; cv.width = Math.round(innerWidth * SCALE); cv.height = Math.round(innerHeight * SCALE); gl.viewport(0, 0, cv.width, cv.height); }
+  // La bruma es suave y se dibuja a menos pixeles; el halftone necesita resolución completa para puntos nítidos
+  let scale = .55;
+  function resizeGL() {
+    if (!gl) return;
+    scale = S.style === "halftone" ? Math.min(window.devicePixelRatio || 1, 2) : .55;
+    cv.width = Math.round(innerWidth * scale); cv.height = Math.round(innerHeight * scale); gl.viewport(0, 0, cv.width, cv.height);
+  }
   resizeGL();
   const hex = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
   let curBase = hex(S.base), curAcc = hex(S.acc);
@@ -226,7 +250,7 @@
   async function selectPlaylist(pl) {
     audio.pause(); source = "yt"; curPl = pl; pendingPl = pl;
     Q.items = []; Q.order = []; Q.pos = 0; renderSources(); renderQueue();
-    $("title").textContent = pl.name; $("sub").textContent = "Cargando la lista…"; $("art").className = "art yt";
+    $("title").textContent = pl.name; $("sub").textContent = "Cargando la lista…"; $("art").className = "art yt" + (S.video ? " big" : "");
     try { await ensurePlayer(); } catch (e) { $("sub").textContent = "No se pudo cargar YouTube"; return; }
     yt.cuePlaylist({ list: pl.id, listType: "playlist", index: 0 });
     clearTimeout(cueTimer);
@@ -360,6 +384,9 @@
   $("seek").onclick = e => { const r = e.currentTarget.getBoundingClientRect(); ctl.seek((e.clientX - r.left) / r.width); };
   $("bPlay").onclick = ctl.toggle; $("bNext").onclick = ctl.next; $("bPrev").onclick = ctl.prev;
   $("bShuf").onclick = () => setShuffle(!S.shuffle);
+  // Video: mini por defecto (200 x 200, lo más chico que YouTube permite) o grande
+  function setVideo(v) { S.video = v; save(); $("art").classList.toggle("big", v); setT("bVid", v); }
+  $("bVid").onclick = () => setVideo(!S.video);
   function setMeta(title, artist, album) {
     if ("mediaSession" in navigator && window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title, artist, album: album + " · Bruma" });
   }
@@ -413,11 +440,13 @@
       btn.className = "tone" + (S.base === b && S.acc === a ? " sel" : "");
       btn.style.background = toneBg(b, a); btn.setAttribute("aria-label", name);
       btn.innerHTML = `<span style="color:${lum(b) > .5 ? "#1c1712" : "#fff"}">${name}</span>`;
-      btn.onclick = () => { S.tone = i; S.base = b; S.acc = a; cycleT = performance.now(); syncColors(); };
+      btn.onclick = () => { S.tone = i; S.base = b; S.acc = a; cycleT = performance.now(); syncColors(900); };
       el.appendChild(btn);
     });
   }
-  function syncColors() {
+  let colFrom = null, colT0 = 0, colDur = 900;
+  function syncColors(dur) {
+    colFrom = { b: curBase.slice(), a: curAcc.slice() }; colT0 = performance.now(); colDur = dur || 600;
     renderTones();
     $("cBase").value = S.base; $("cAcc").value = S.acc;
     $("dBase").style.background = S.base; $("dAcc").style.background = S.acc;
@@ -429,6 +458,15 @@
   }
   $("cBase").oninput = e => { S.base = e.target.value; syncColors(); };
   $("cAcc").oninput = e => { S.acc = e.target.value; syncColors(); };
+  // Estilo del fondo
+  function setStyle(v) { S.style = v; save(); resizeGL(); document.querySelectorAll("#styleSeg button").forEach(b => b.classList.toggle("sel", b.dataset.s === v)); }
+  document.querySelectorAll("#styleSeg button").forEach(b => b.onclick = () => setStyle(b.dataset.s));
+  setStyle(S.style);
+  // Frase en el centro
+  const phraseEl = $("phrase");
+  function setPhrase(v) { S.phrase = v.slice(0, 120); phraseEl.textContent = S.phrase; document.body.classList.toggle("has-phrase", !!S.phrase.trim()); save(); }
+  $("phraseIn").value = S.phrase; setPhrase(S.phrase);
+  $("phraseIn").oninput = e => setPhrase(e.target.value);
   setT("cycle", S.cycle); setT("react", S.react);
   $("cycle").onclick = () => { S.cycle = !S.cycle; cycleT = performance.now(); setT("cycle", S.cycle); save(); };
   $("react").onclick = () => { S.react = !S.react; setT("react", S.react); save(); };
@@ -458,9 +496,14 @@
     syncColors();
   };
   let cycleT = performance.now();
+  // Auto: cada 25 s pasa al siguiente tono de la misma familia (claro u oscuro), en una transición de 8 s
   function cycleStep(now) {
-    if (!S.cycle || now - cycleT < 20000) return;
-    cycleT = now; S.tone = (S.tone + 1) % TONES.length; S.base = TONES[S.tone][1]; S.acc = TONES[S.tone][2]; syncColors();
+    if (!S.cycle || now - cycleT < 25000) return;
+    cycleT = now;
+    const light = lum(S.base) > .5;
+    const fam = TONES.map((x, i) => i).filter(i => (lum(TONES[i][1]) > .5) === light);
+    const at = fam.indexOf(S.tone);
+    S.tone = fam[(at + 1) % fam.length]; S.base = TONES[S.tone][1]; S.acc = TONES[S.tone][2]; syncColors(8000);
   }
   syncColors();
 
@@ -556,6 +599,106 @@
   }
   drawClock(); setInterval(drawClock, 5000);
 
+  // ---------- Calendario ----------
+  const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  let calY, calM;
+  function calToday() { const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); }
+  function renderCal() {
+    const now = new Date(), first = new Date(calY, calM, 1), days = new Date(calY, calM + 1, 0).getDate();
+    const off = (first.getDay() + 6) % 7; // semana empieza en lunes
+    $("calTitle").textContent = `${MESES[calM]} ${calY}`;
+    const g = $("calGrid"); g.innerHTML = "";
+    ["L", "M", "M", "J", "V", "S", "D"].forEach(d => { const s = document.createElement("span"); s.className = "dow"; s.textContent = d; g.appendChild(s); });
+    for (let i = 0; i < off; i++) g.appendChild(document.createElement("span"));
+    for (let d = 1; d <= days; d++) {
+      const s = document.createElement("span"); s.textContent = d;
+      if (d === now.getDate() && calM === now.getMonth() && calY === now.getFullYear()) s.className = "today";
+      g.appendChild(s);
+    }
+    const left = Math.ceil((new Date(now.getFullYear(), 11, 31) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+    $("calFoot").textContent = left > 0 ? `Faltan ${left} días para que termine el año` : "Último día del año ✦";
+  }
+  $("calPrev").onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
+  $("calNext").onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
+  $("calTitle").onclick = calToday;
+  calToday();
+
+  // ---------- Notas (post-its) ----------
+  const NOTE_COLORS = ["#fff1a6", "#ffd3dd", "#cfe6ff", "#d3f3dc", "#e8dcff"];
+  function renderNotes() {
+    const el = $("notesGrid"); el.innerHTML = "";
+    S.notes.forEach((n, i) => {
+      const d = document.createElement("div"); d.className = "postit"; d.style.background = NOTE_COLORS[n.c % NOTE_COLORS.length];
+      d.style.setProperty("--rot", ((i * 37) % 5 - 2) * .6 + "deg");
+      const ta = document.createElement("textarea"); ta.value = n.t; ta.maxLength = 280; ta.placeholder = "Escribe aquí…"; ta.setAttribute("aria-label", "Nota " + (i + 1));
+      ta.oninput = () => { n.t = ta.value; save(); dockLive(); };
+      const col = document.createElement("button"); col.className = "nc"; col.setAttribute("aria-label", "Cambiar color"); col.textContent = "●";
+      col.onclick = () => { n.c = (n.c + 1) % NOTE_COLORS.length; save(); renderNotes(); };
+      const del = document.createElement("button"); del.className = "nx"; del.setAttribute("aria-label", "Borrar nota"); del.textContent = "✕";
+      del.onclick = () => { S.notes.splice(i, 1); save(); renderNotes(); dockLive(); };
+      d.append(ta, col, del); el.appendChild(d);
+    });
+    $("noteAdd").disabled = S.notes.length >= 12;
+  }
+  $("noteAdd").onclick = () => {
+    if (S.notes.length >= 12) return;
+    S.notes.push({ t: "", c: S.notes.length % NOTE_COLORS.length }); save(); renderNotes();
+    const tas = $("notesGrid").querySelectorAll("textarea"); tas[tas.length - 1].focus();
+  };
+  renderNotes();
+
+  // ---------- Datos raros ----------
+  const FACTS = [
+    "Los pulpos tienen tres corazones y sangre azul.",
+    "Un día en Venus dura más que un año en Venus: tarda 243 días terrestres en girar sobre sí mismo y 225 en darle la vuelta al Sol.",
+    "Los wombats hacen popó en forma de cubo.",
+    "Los plátanos son ligeramente radiactivos por el potasio que tienen.",
+    "En botánica, las fresas no son bayas, pero los plátanos sí.",
+    "Un rayo es unas cinco veces más caliente que la superficie del Sol.",
+    "La Torre Eiffel puede crecer unos 15 cm en verano porque el metal se dilata con el calor.",
+    "En los caballitos de mar, el que se embaraza es el macho.",
+    "Cleopatra vivió más cerca de la llegada del ser humano a la Luna que de la construcción de la Gran Pirámide.",
+    "Hay más árboles en la Tierra (unos 3 billones) que estrellas en la Vía Láctea.",
+    "Los koalas tienen huellas digitales casi idénticas a las humanas.",
+    "El ajolote puede regenerar patas completas y hasta partes de su corazón y su cerebro.",
+    "La palabra aguacate viene del náhuatl ahuacatl, y tomate viene de tomatl.",
+    "Los gatos no pueden saborear lo dulce.",
+    "Tu cerebro usa cerca del 20% de la energía de todo tu cuerpo.",
+    "Las jirafas tienen siete vértebras en el cuello, las mismas que tú.",
+    "El Sol tiene alrededor del 99.8% de toda la masa del sistema solar.",
+    "Los tiburones ya existían antes que los árboles.",
+    "La Universidad de Oxford ya daba clases antes de que se fundara Tenochtitlan en 1325.",
+    "Los cuervos pueden recordar caras humanas durante años.",
+    "La palabra robot viene del checo robota, que significa trabajo forzado.",
+    "Los colibríes pueden volar hacia atrás.",
+    "Las huellas de los astronautas en la Luna pueden durar millones de años porque allá no hay viento.",
+    "En Neptuno hay vientos de más de 2,000 km/h, los más rápidos del sistema solar.",
+    "Los delfines duermen con la mitad del cerebro a la vez.",
+    "El ojo de un avestruz es más grande que su cerebro.",
+    "La Gran Muralla China no se alcanza a ver a simple vista desde el espacio.",
+    "Las mariposas monarca vuelan miles de kilómetros desde Canadá y Estados Unidos hasta los bosques de Michoacán y el Estado de México.",
+    "Debajo de las rayas, la piel de las cebras es oscura.",
+    "Los osos polares tienen la piel negra y su pelo es transparente.",
+    "En ciertas condiciones, el agua caliente se congela más rápido que la fría. Se llama efecto Mpemba.",
+    "Los pulpos pueden saborear con los brazos: sus ventosas detectan sustancias químicas.",
+    "Popocatépetl significa cerro que humea en náhuatl.",
+    "Las uñas de las manos crecen más rápido que las de los pies.",
+    "El sonido viaja unas cuatro veces más rápido en el agua que en el aire.",
+    "Los tardígrados, animales de menos de un milímetro, han sobrevivido al vacío del espacio.",
+    "Las nutrias marinas se toman de la mano al dormir para que la corriente no las separe.",
+    "Los flamencos son rosas por los pigmentos de los camarones y algas que comen.",
+    "Las abejas pueden aprender a reconocer rostros humanos.",
+    "El corazón de una ballena azul pesa alrededor de 180 kilos.",
+    "Un año luz equivale a unos 9.5 billones de kilómetros."
+  ];
+  let factIdx = -1;
+  function nextFact() {
+    let i; do { i = Math.floor(Math.random() * FACTS.length); } while (i === factIdx && FACTS.length > 1);
+    factIdx = i; const el = $("factText"); el.classList.remove("in"); void el.offsetWidth; el.textContent = FACTS[i]; el.classList.add("in");
+  }
+  $("factNext").onclick = nextFact;
+  nextFact();
+
   // ---------- Widgets: mostrar, acomodar y arrastrar ----------
   const W = id => $("w-" + id);
   let zTop = 10;
@@ -580,11 +723,17 @@
     for (const x of xs) for (let y = top; y + h <= bottom; y += 24) if (!hit(x, y)) return { x, y };
     const n = rects.length; return { x: (innerWidth - w) / 2 + (n - 2) * 24, y: top + n * 12 };
   }
+  function applySize(id) {
+    const el = W(id), z = S.size[id];
+    if (z && !mobile()) { el.style.width = z.w + "px"; if (z.h) { el.style.height = z.h + "px"; el.classList.add("sized"); } }
+    else { el.style.width = ""; el.style.height = ""; el.classList.remove("sized"); }
+  }
   function showWidget(id, on) {
     if (on && mobile()) WIDGETS.forEach(k => { if (k !== id && S.open[k]) { S.open[k] = false; W(k).classList.remove("show"); } });
     S.open[id] = on;
     const el = W(id);
     if (on) {
+      applySize(id);
       if (!S.pos[id]) S.pos[id] = defaultPos(id);
       clampPos(id); el.style.zIndex = ++zTop;
     }
@@ -593,7 +742,7 @@
     save();
   }
   function dockLive() {
-    const live = { musica: isPlaying(), sonidos: anySound(), timer: T.state === "run" || T.state === "pause" };
+    const live = { musica: isPlaying(), sonidos: anySound(), timer: T.state === "run" || T.state === "pause", notas: S.notes.some(n => n.t.trim()) };
     document.querySelectorAll(".dock [data-w]").forEach(b => b.classList.toggle("live", !!live[b.dataset.w]));
   }
   document.querySelectorAll(".dock [data-w]").forEach(b => b.onclick = () => showWidget(b.dataset.w, !S.open[b.dataset.w]));
@@ -610,9 +759,28 @@
       head.addEventListener("pointermove", move); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
     });
   });
+  // Redimensionar: esquina de abajo a la derecha. Doble clic la regresa a su tamaño normal.
+  const MINW = { musica: 300, timer: 230, reloj: 200, calendario: 240, notas: 240, datos: 240, sonidos: 260, ambiente: 300 };
+  WIDGETS.forEach(id => {
+    const el = W(id), hd = document.createElement("i"); hd.className = "rz"; hd.title = "Arrastra para cambiar el tamaño"; el.appendChild(hd);
+    hd.addEventListener("dblclick", () => { delete S.size[id]; applySize(id); clampPos(id); save(); });
+    hd.addEventListener("pointerdown", e => {
+      if (mobile()) return; e.stopPropagation(); e.preventDefault();
+      const w0 = el.offsetWidth, h0 = el.offsetHeight, x0 = e.clientX, y0 = e.clientY;
+      el.classList.add("rsz"); hd.setPointerCapture(e.pointerId);
+      const move = ev => {
+        const w = Math.max(MINW[id] || 240, Math.min(760, w0 + ev.clientX - x0));
+        const nat = (el.style.height = "", el.classList.remove("sized"), el.style.width = w + "px", el.scrollHeight);
+        const hh = Math.max(Math.min(nat, 160), Math.min(innerHeight - 40, h0 + ev.clientY - y0));
+        S.size[id] = { w, h: Math.abs(hh - nat) < 6 ? 0 : hh }; applySize(id);
+      };
+      const up = () => { el.classList.remove("rsz"); hd.removeEventListener("pointermove", move); hd.removeEventListener("pointerup", up); clampPos(id); save(); };
+      hd.addEventListener("pointermove", move); hd.addEventListener("pointerup", up);
+    });
+  });
   // en celular, al abrir solo deja el primero que estaba abierto
   if (mobile()) { let first = true; WIDGETS.forEach(id => { if (S.open[id] && !first) S.open[id] = false; if (S.open[id]) first = false; }); }
-  renderSounds(); renderSources(); setT("bShuf", S.shuffle);
+  renderSounds(); renderSources(); setT("bShuf", S.shuffle); setVideo(S.video);
   WIDGETS.forEach(id => showWidget(id, !!S.open[id]));
   addEventListener("resize", () => { resizeGL(); WIDGETS.forEach(id => S.open[id] && clampPos(id)); });
 
@@ -628,13 +796,22 @@
   // ---------- Modo screensaver ----------
   let idleT;
   function wake() { document.body.classList.remove("idle"); clearTimeout(idleT);
-    idleT = setTimeout(() => { if (!document.querySelector(".wd.drag")) document.body.classList.add("idle"); }, 4000); }
+    if (S.lock) return;
+    idleT = setTimeout(() => { if (!document.querySelector(".wd.drag, .wd.rsz") && !document.activeElement.matches("textarea,input[type=text]")) document.body.classList.add("idle"); }, 4000); }
+  function setLock(v) {
+    S.lock = v; save(); const b = $("bLock"); b.classList.toggle("on", v); b.setAttribute("aria-pressed", v);
+    b.querySelector("em").textContent = v ? "Widgets fijos: no se esconden" : "Los widgets se esconden solos";
+    b.querySelector("svg").innerHTML = v ? '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' : '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>';
+    wake();
+  }
+  $("bLock").onclick = () => setLock(!S.lock);
+  setLock(S.lock);
   ["mousemove", "pointerdown", "keydown", "touchstart", "wheel"].forEach(ev => addEventListener(ev, wake, { passive: true }));
   wake();
 
   // ---------- Teclado ----------
   addEventListener("keydown", e => {
-    if (e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.closest("input,textarea,select,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); ctl.toggle(); }
     else if (e.key === "ArrowRight") ctl.next();
@@ -649,11 +826,15 @@
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     analyze(now); cycleStep(now);
     t += dt * S.speed * (1 + energy * .8);
-    const k = S.cycle ? .008 : .05, tb = hex(S.base), ta = hex(S.acc);
-    curBase = curBase.map((v, j) => v + (tb[j] - v) * k); curAcc = curAcc.map((v, j) => v + (ta[j] - v) * k);
+    if (colFrom) {
+      const x = Math.min(1, (now - colT0) / colDur), e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      const tb = hex(S.base), ta = hex(S.acc);
+      curBase = colFrom.b.map((v, j) => v + (tb[j] - v) * e); curAcc = colFrom.a.map((v, j) => v + (ta[j] - v) * e);
+      if (x >= 1) colFrom = null;
+    }
     if (gl) {
       gl.uniform2f(U.r, cv.width, cv.height); gl.uniform1f(U.t, t);
-      gl.uniform1f(U.amp, energy); gl.uniform1f(U.grain, S.grain);
+      gl.uniform1f(U.amp, energy); gl.uniform1f(U.style, S.style === "halftone" ? 1 : 0); gl.uniform1f(U.cell, 9 * scale);
       gl.uniform3fv(U.base, curBase); gl.uniform3fv(U.acc, curAcc);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
