@@ -7,10 +7,11 @@
 - Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy verde de la reforma de las 40 horas: #0F7A4A, #2FA36B, #9BDB8A).
 
 ## Bruma (/bruma)
-- Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas y Respira. Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
+- Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas, Respira y Pendientes (con hora y prioridad). Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
 - Frase en pantalla y modo enfoque del temporizador se quedan visibles aunque se escondan los widgets.
 - Video de YouTube: mini (200 x 200, el mínimo que permite YouTube) por defecto; el botón Video lo agranda. No se puede esconder del todo por las reglas de YouTube.
-- Acomodo: `arrangeAll()` en `bruma.js` llena filas de izquierda a derecha con 16 px entre widgets, centra el conjunto y, si no caben, sigue hacia abajo con scroll (capa `#deck`). Se ejecuta al mostrar, ocultar o cambiar el tamaño de un widget, y con el botón Acomodar del dock.
+- Acomodo: grid de columnas tipo iOS (`arrangeAll()` en `bruma.js`). La pantalla se divide en columnas de al menos 290 px; cada widget ocupa 1 o más columnas (`SPAN`) y se acomodan en el orden de `S.order`, cada uno en la columna más alta libre, con 16 px de separación. Si no caben, sigue hacia abajo con scroll (capa `#deck`). Arrastrar un widget sobre otro cambia el orden; la esquina cambia el ancho por columnas y el alto libre. El botón Acomodar regresa orden y tamaños originales.
+- Al esconderse todo se ve la hora grande; si hay temporizador activo, se ve el temporizador.
 - Respira: patrones en `BREATH` dentro de `bruma.js`.
 - Archivos: `bruma/index.html`, `assets/bruma.css`, `assets/bruma.js`. Todo el código va en `bruma.js` (el CSP no deja scripts en línea).
 - `/bruma` tiene su propio Content-Security-Policy en `vercel.json` (permite YouTube para las playlists y `blob:` para las canciones del usuario). La regla general excluye `/bruma`.

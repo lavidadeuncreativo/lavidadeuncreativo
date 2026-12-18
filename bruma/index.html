@@ -19,12 +19,12 @@
 
 <h1 class="sr">Bruma: fondo en movimiento con música, sonidos y temporizador</h1>
 
-<div class="stage" id="stage"><p class="phrase" id="phrase"></p><div class="clock" id="clock" role="button" tabindex="0" aria-label="Pausar o seguir el temporizador"><div class="num" id="clockNum">25:00</div><div class="lbl" id="clockLbl"></div><div class="csub" id="clockSub"></div></div></div>
+<div class="stage" id="stage"><p class="phrase" id="phrase"></p><div class="idleclock" id="idleClock" aria-hidden="true"><b id="idleTime"></b><small id="idleDate"></small></div><div class="clock" id="clock" role="button" tabindex="0" aria-label="Pausar o seguir el temporizador"><div class="num" id="clockNum">25:00</div><div class="lbl" id="clockLbl"></div><div class="csub" id="clockSub"></div></div></div>
 
 <div class="deck" id="deck">
 <!-- Widget: Música -->
 <section class="wd" id="w-musica" style="--w:380px" aria-label="Música">
-  <div class="wd-h"><span>Música</span><button class="pillt" id="bVid" aria-pressed="false" title="Mostrar el video más grande">Video</button><button class="x" data-close="musica" aria-label="Cerrar">✕</button></div>
+  <div class="wd-h"><span>Música</span><button class="pillt" id="bVid" aria-pressed="false" title="Cambiar entre portada cuadrada y video horizontal">16:9</button><button class="x" data-close="musica" aria-label="Cerrar">✕</button></div>
   <div class="lists" id="pls"></div>
   <div class="art" id="art"><div class="art-blob"></div><div id="ytPlayer"></div></div>
   <div class="np"><b id="title">Elige una playlist</b><small id="sub">Empieza en aleatorio</small></div>
@@ -114,6 +114,19 @@
   <button class="main" id="brGo">Empezar</button>
 </section>
 
+<!-- Widget: Pendientes -->
+<section class="wd" id="w-pendientes" style="--w:320px" aria-label="Pendientes">
+  <div class="wd-h"><span>Pendientes de hoy</span><button class="pillt" id="todoClear">Limpiar hechos</button><button class="x" data-close="pendientes" aria-label="Cerrar">✕</button></div>
+  <div class="tadd">
+    <input type="text" id="todoText" maxlength="140" placeholder="¿Qué sigue?" autocomplete="off" aria-label="Nuevo pendiente">
+    <input type="time" id="todoTime" aria-label="Hora (opcional)">
+    <button class="pd" id="todoPrio" aria-label="Prioridad del nuevo pendiente"></button>
+    <button class="tplus" id="todoAdd" aria-label="Agregar">+</button>
+  </div>
+  <ol class="todos grow" id="todoList"></ol>
+  <p class="note" id="todoFoot"></p>
+</section>
+
 <i class="deck-pad" id="deckPad"></i>
 </div>
 
@@ -126,6 +139,7 @@
   <button data-w="reloj" aria-label="Hora"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M8 12h2M14 12h2"/></svg><em>Hora</em></button>
   <button data-w="calendario" aria-label="Calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><em>Calendario</em></button>
   <button data-w="notas" aria-label="Notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/></svg><em>Notas</em></button>
+  <button data-w="pendientes" aria-label="Pendientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11"/><circle cx="5" cy="18" r="1.2"/></svg><em>Pendientes</em></button>
   <button data-w="respira" aria-label="Respira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><em>Respira</em></button>
   <i class="sep"></i>
   <button id="bArrange" aria-label="Acomodar widgets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/></svg><em>Acomodar widgets</em></button>

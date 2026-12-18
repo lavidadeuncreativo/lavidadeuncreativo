@@ -33,7 +33,7 @@
     ["fuego", "Fogata"], ["cafeteria", "Cafetería"], ["noche", "Noche"]
   ];
   const TIMES = [5, 15, 25, 45, 60, 90];
-  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj", "calendario", "notas", "respira"];
+  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj", "calendario", "notas", "respira", "pendientes"];
   const mobile = () => matchMedia("(max-width:700px)").matches;
   const setT = (id, v) => { const el = $(id); el.classList.toggle("on", v); el.setAttribute("aria-pressed", v); };
 
@@ -45,7 +45,7 @@
   const DEF = { base: TONES[0][1], acc: TONES[0][2], tone: 0, cycle: false, speed: 1, grain: .05, react: true,
     ambVol: .6, fade: true, big: true, tMin: 25, pos: {}, size: {}, lock: false, phrase: "", style: "bruma", video: false,
     notes: [{ t: "Toma agua 💧", c: 0 }],
-    open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false, calendario: false, notas: false, respira: false } };
+    open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false, calendario: false, notas: false, respira: false, pendientes: true } };
   const saved = store.get() || {};
   const S = Object.assign({}, DEF, saved, { open: Object.assign({}, DEF.open, saved.open || {}), pos: saved.pos || {}, size: saved.size || {} });
   const save = () => store.set(S);
@@ -535,6 +535,7 @@
     const running = T.state === "run" || T.state === "pause";
     $("clock").classList.toggle("on", S.big && (running || T.state === "done"));
     $("clock").classList.toggle("paused", T.state === "pause");
+    $("idleClock").classList.toggle("on", !(S.big && (running || T.state === "done")));
     $("w-timer").classList.toggle("keep", running && !S.big);
     dockLive();
   }
@@ -594,8 +595,10 @@
   function drawClock() {
     const d = new Date();
     $("rTime").textContent = `${d.getHours()}:${pad(d.getMinutes())}`;
+    $("idleTime").textContent = $("rTime").textContent;
     const s = d.toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
     $("rDate").textContent = s.charAt(0).toUpperCase() + s.slice(1);
+    $("idleDate").textContent = $("rDate").textContent;
   }
   drawClock(); setInterval(drawClock, 5000);
 
@@ -680,137 +683,197 @@
   });
   brSet(false);
 
-  // ---------- Widgets: mostrar, acomodar y arrastrar ----------
-  const W = id => $("w-" + id);
-  let zTop = 10;
-  function clampPos(id) {
-    const el = W(id), p = S.pos[id]; if (!p || mobile()) return;
-    const w = el.offsetWidth, h = el.offsetHeight;
-    p.x = Math.max(8, Math.min(innerWidth - w - 8, p.x));
-    p.y = Math.max(TOP, p.y);
-    el.style.left = p.x + "px"; el.style.top = p.y + "px";
+  // ---------- Pendientes del día (con hora y prioridad) ----------
+  const PRIO = [["Alta", "#ef4444"], ["Media", "#f59e0b"], ["Baja", "#9ca3af"]];
+  if (!Array.isArray(S.todos)) S.todos = [
+    { t: "Bloque de enfoque", time: "10:00", p: 0, done: false },
+    { t: "Comer sin pantalla", time: "14:30", p: 2, done: false }
+  ];
+  let newPrio = 1;
+  const toMin = s => { if (!s) return 1e4; const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+  function sortedTodos() {
+    return S.todos.map((t, i) => ({ t, i })).sort((a, b) =>
+      (a.t.done - b.t.done) || (toMin(a.t.time) - toMin(b.t.time)) || (a.t.p - b.t.p));
   }
-  // Acomodo: nunca se enciman y siempre quedan a 16 px entre sí y de las orillas.
-  // Busca el lugar libre más cercano al punto que quieres, probando junto a las orillas de los demás widgets.
-  const GAP = 16, TOP = 72, SIDE = 24;
-  const rectOf = k => ({ x: S.pos[k].x, y: S.pos[k].y, w: W(k).offsetWidth, h: W(k).offsetHeight });
-  function freeSpot(id, want, others, rows) {
-    const el = W(id), w = el.offsetWidth, h = el.offsetHeight;
-    const maxX = innerWidth - SIDE - w, maxY = 1e6; // hacia abajo no hay límite: si no caben, la vista hace scroll
-    const rs = (others || WIDGETS.filter(k => k !== id && S.open[k] && S.pos[k])).map(rectOf);
-    const ok = (x, y) => x >= SIDE - .5 && y >= TOP - .5 && x <= maxX + .5 && y <= maxY + .5 &&
-      !rs.some(r => x < r.x + r.w + GAP && x + w + GAP > r.x && y < r.y + r.h + GAP && y + h + GAP > r.y);
-    const xs = new Set([SIDE, maxX, Math.round(want.x)]), ys = new Set([TOP, Math.round(want.y)]);
-    rs.forEach(r => { xs.add(r.x + r.w + GAP); xs.add(r.x - w - GAP); xs.add(r.x); xs.add(r.x + r.w - w); ys.add(r.y + r.h + GAP); ys.add(r.y - h - GAP); ys.add(r.y); });
-    let best = null, bd = Infinity;
-    xs.forEach(x => ys.forEach(y => { if (!ok(x, y)) return; const d = rows ? y * 1e4 + x : Math.hypot(x - want.x, (y - want.y) * 1.15); if (d < bd) { bd = d; best = { x, y }; } }));
-    if (best) return best;
-    // no cabe: lo deja donde estaba, sin salirse de la pantalla
-    return { x: Math.max(SIDE, Math.min(maxX, want.x)), y: Math.max(TOP, Math.min(maxY, want.y)) };
-  }
-  function defaultPos(id) { return freeSpot(id, { x: SIDE, y: TOP }); }
-  function settle(id) {
-    const el = W(id); el.classList.add("settle");
-    S.pos[id] = freeSpot(id, S.pos[id]); el.style.left = S.pos[id].x + "px"; el.style.top = S.pos[id].y + "px";
-    setTimeout(() => el.classList.remove("settle"), 500);
-  }
-  // Si un widget creció, mueve a los que ahora se enciman con él
-  function pushOthers(id) {
-    const placed = [id];
-    WIDGETS.filter(k => k !== id && S.open[k] && S.pos[k]).forEach(k => {
-      const a = rectOf(id), r = rectOf(k);
-      if (r.x < a.x + a.w + GAP && r.x + r.w + GAP > a.x && r.y < a.y + a.h + GAP && r.y + r.h + GAP > a.y) {
-        const el = W(k); el.classList.add("settle");
-        S.pos[k] = freeSpot(k, S.pos[k]); el.style.left = S.pos[k].x + "px"; el.style.top = S.pos[k].y + "px";
-        setTimeout(() => el.classList.remove("settle"), 500);
-      }
-      placed.push(k);
+  function renderTodos() {
+    const el = $("todoList"); el.innerHTML = "";
+    const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+    let nowShown = false;
+    const nowRow = () => { const li = document.createElement("li"); li.className = "now"; li.innerHTML = `<span class="tt nt">${now.getHours()}:${pad(now.getMinutes())}</span><span class="nl">Ahora</span>`; el.appendChild(li); nowShown = true; };
+    sortedTodos().forEach(({ t, i }) => {
+      if (!nowShown && !t.done && t.time && toMin(t.time) > nowMin) nowRow();
+      const li = document.createElement("li");
+      const past = t.time && toMin(t.time) < nowMin && !t.done;
+      li.className = (t.done ? "done" : "") + (past ? " past" : "");
+      li.style.setProperty("--pc", PRIO[t.p][1]);
+      li.innerHTML = `<button class="tt" aria-label="Cambiar hora"></button><button class="pd" aria-label="Prioridad"></button>
+        <button class="ck" aria-label="Marcar como hecho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+        <input class="tx" type="text" maxlength="140" aria-label="Pendiente"><button class="dl" aria-label="Borrar">✕</button>`;
+      const time = li.querySelector(".tt"), tx = li.querySelector(".tx");
+      time.textContent = t.time || "--:--"; tx.value = t.t;
+      li.querySelector(".pd").title = "Prioridad " + PRIO[t.p][0].toLowerCase() + " · toca para cambiar";
+      // la hora se muestra siempre en formato de 24 h; al tocarla aparece el selector
+      time.onclick = () => {
+        const inp = document.createElement("input"); inp.type = "time"; inp.className = "tt edit"; inp.value = t.time || "";
+        time.replaceWith(inp); inp.focus(); try { inp.showPicker && inp.showPicker(); } catch (e) {}
+        let doneEdit = false; const commit = () => { if (doneEdit) return; doneEdit = true; t.time = inp.value; save(); renderTodos(); };
+        inp.onchange = commit; inp.onblur = commit; inp.onkeydown = e => { if (e.key === "Enter") commit(); if (e.key === "Escape") { doneEdit = true; renderTodos(); } };
+      };
+      tx.oninput = () => { t.t = tx.value; save(); };
+      tx.onkeydown = e => { if (e.key === "Enter") tx.blur(); };
+      li.querySelector(".pd").onclick = () => { t.p = (t.p + 1) % 3; save(); renderTodos(); };
+      li.querySelector(".ck").onclick = () => { t.done = !t.done; save(); renderTodos(); };
+      li.querySelector(".dl").onclick = () => { S.todos.splice(i, 1); save(); renderTodos(); };
+      el.appendChild(li);
     });
+    if (!nowShown && S.todos.some(t => !t.done)) nowRow();
+    if (!S.todos.length) el.innerHTML = '<li class="empty">Nada pendiente. Agrega lo que sigue ↑</li>';
+    const done = S.todos.filter(t => t.done).length;
+    $("todoFoot").textContent = S.todos.length ? `${done} de ${S.todos.length} listos` : "";
+    $("todoClear").style.display = done ? "" : "none";
+    if (typeof dockLive === "function") try { dockLive(); } catch (e) {}
   }
-  // Acomodar todo en grid: llena filas de izquierda a derecha con 16 px entre widgets y centra el conjunto
+  function setNewPrio(p) { newPrio = p; $("todoPrio").style.setProperty("--pc", PRIO[p][1]); $("todoPrio").title = "Prioridad " + PRIO[p][0].toLowerCase(); }
+  setNewPrio(1);
+  $("todoPrio").onclick = () => setNewPrio((newPrio + 1) % 3);
+  function addTodo() {
+    const t = $("todoText").value.trim(); if (!t) return;
+    S.todos.push({ t, time: $("todoTime").value, p: newPrio, done: false });
+    $("todoText").value = ""; $("todoTime").value = ""; save(); renderTodos(); $("todoText").focus();
+  }
+  $("todoAdd").onclick = addTodo;
+  $("todoText").onkeydown = e => { if (e.key === "Enter") addTodo(); };
+  $("todoClear").onclick = () => { S.todos = S.todos.filter(t => !t.done); save(); renderTodos(); };
+  setInterval(() => { if (!document.activeElement.closest || !document.activeElement.closest("#w-pendientes")) renderTodos(); }, 60000);
+
+  // ---------- Widgets: grid de columnas (tipo iOS) ----------
+  // La pantalla se divide en columnas iguales. Cada widget ocupa 1 o más columnas de ancho
+  // y se acomodan en orden, cada uno en la columna más alta disponible (masonry).
+  // Separación fija de 16 px entre widgets y con las orillas.
+  const W = id => $("w-" + id);
+  const GAP = 16, TOP = 72, SIDE = 24, COLMIN = 290;
+  const SPAN = { musica: 1, sonidos: 1, timer: 1, ambiente: 1, reloj: 1, calendario: 1, notas: 2, respira: 1, pendientes: 1 };
+  Object.keys(S.size).forEach(k => { if (!S.size[k] || S.size[k].span === undefined) delete S.size[k]; }); // tamaños de la versión anterior
+  if (!Array.isArray(S.order)) S.order = WIDGETS.slice();
+  WIDGETS.forEach(id => { if (!S.order.includes(id)) S.order.push(id); });
+  S.order = S.order.filter(id => WIDGETS.includes(id));
+  let zTop = 10, cols = 1, colW = 300;
+  function measureGrid() {
+    const avail = innerWidth - SIDE * 2;
+    cols = Math.max(1, Math.floor((avail + GAP) / (COLMIN + GAP)));
+    colW = (avail - (cols - 1) * GAP) / cols;
+  }
+  const spanOf = id => Math.max(1, Math.min(cols, (S.size[id] && S.size[id].span) || SPAN[id] || 1));
+  const widthOf = s => s * colW + (s - 1) * GAP;
+  function applySize(id) {
+    const el = W(id), z = S.size[id] || {};
+    if (mobile()) { el.style.width = ""; el.style.height = ""; el.classList.remove("sized"); return; }
+    el.style.width = widthOf(spanOf(id)) + "px";
+    if (z.h) { el.style.height = z.h + "px"; el.classList.add("sized"); } else { el.style.height = ""; el.classList.remove("sized"); }
+  }
   let arranging = false;
   function arrangeAll(animate) {
     if (mobile()) return;
-    const ids = WIDGETS.filter(k => S.open[k]), done = [];
-    ids.forEach(k => { S.pos[k] = freeSpot(k, { x: SIDE, y: TOP }, done, true); done.push(k); });
-    if (ids.length) {
-      const right = Math.max(...ids.map(k => S.pos[k].x + W(k).offsetWidth));
-      const shift = Math.max(0, Math.floor((innerWidth - SIDE - right) / 2));
-      ids.forEach(k => S.pos[k].x += shift);
-      const bottom = Math.max(...ids.map(k => S.pos[k].y + W(k).offsetHeight));
-      $("deckPad").style.top = (bottom + 100) + "px"; // espacio para que el último no quede detrás del dock
-    }
+    measureGrid();
+    const ids = S.order.filter(k => S.open[k]);
+    ids.forEach(applySize);
+    const heights = new Array(cols).fill(TOP), place = {};
     ids.forEach(k => {
-      const el = W(k); if (animate !== false) el.classList.add("settle");
-      el.style.left = S.pos[k].x + "px"; el.style.top = S.pos[k].y + "px";
+      const s = spanOf(k); let best = 0, bestTop = Infinity;
+      for (let c = 0; c + s <= cols; c++) { const top = Math.max(...heights.slice(c, c + s)); if (top < bestTop - .5) { bestTop = top; best = c; } }
+      place[k] = { c: best, y: bestTop, s };
+      const h = W(k).offsetHeight;
+      for (let c = best; c < best + s; c++) heights[c] = bestTop + h + GAP;
+    });
+    // centra el conjunto si sobran columnas
+    const used = ids.length ? Math.max(...ids.map(k => place[k].c + place[k].s)) : 0;
+    const shift = (cols - used) * (colW + GAP) / 2;
+    ids.forEach(k => {
+      const p = place[k], el = W(k);
+      S.pos[k] = { x: SIDE + shift + p.c * (colW + GAP), y: p.y };
+      if (animate !== false && !el.classList.contains("drag")) el.classList.add("settle");
+      if (!el.classList.contains("drag")) { el.style.left = S.pos[k].x + "px"; el.style.top = S.pos[k].y + "px"; }
       setTimeout(() => el.classList.remove("settle"), 600);
     });
+    $("deckPad").style.top = (Math.max(TOP, ...heights) + 96) + "px"; // margen abajo para el dock
     save();
-  }
-  function applySize(id) {
-    const el = W(id), z = S.size[id];
-    if (z && !mobile()) { el.style.width = z.w + "px"; if (z.h) { el.style.height = z.h + "px"; el.classList.add("sized"); } }
-    else { el.style.width = ""; el.style.height = ""; el.classList.remove("sized"); }
   }
   function showWidget(id, on) {
     if (on && mobile()) WIDGETS.forEach(k => { if (k !== id && S.open[k]) { S.open[k] = false; W(k).classList.remove("show"); } });
     S.open[id] = on;
     const el = W(id);
-    if (on) {
-      applySize(id);
-      S.pos[id] = S.pos[id] ? freeSpot(id, S.pos[id]) : defaultPos(id);
-      clampPos(id); el.style.zIndex = ++zTop;
-    }
+    if (on) { applySize(id); el.style.zIndex = ++zTop; }
     el.classList.toggle("show", on);
     if (!arranging) arrangeAll();
     document.querySelectorAll(".dock [data-w]").forEach(b => b.classList.toggle("on", !!S.open[b.dataset.w]));
     save();
   }
   function dockLive() {
-    const live = { musica: isPlaying(), sonidos: anySound(), timer: T.state === "run" || T.state === "pause", notas: S.notes.some(n => n.t.trim()) };
+    const live = { musica: isPlaying(), sonidos: anySound(), timer: T.state === "run" || T.state === "pause", notas: S.notes.some(n => n.t.trim()), pendientes: (S.todos || []).some(t => !t.done) };
     document.querySelectorAll(".dock [data-w]").forEach(b => b.classList.toggle("live", !!live[b.dataset.w]));
   }
   document.querySelectorAll(".dock [data-w]").forEach(b => b.onclick = () => showWidget(b.dataset.w, !S.open[b.dataset.w]));
   document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => showWidget(b.dataset.close, false));
+
+  // Mover: arrastra un widget encima de otro para cambiarlos de lugar en el grid
   WIDGETS.forEach(id => {
     const el = W(id), head = el.querySelector(".wd-h");
     el.addEventListener("pointerdown", () => { el.style.zIndex = ++zTop; });
     head.addEventListener("pointerdown", e => {
-      if (e.target.closest("button") || mobile()) return;
-      const p = S.pos[id], sx = e.clientX - p.x, sy = e.clientY - p.y;
+      if (e.target.closest("button,input") || mobile()) return;
+      const p = S.pos[id], sx = e.clientX - p.x, sy = e.clientY - p.y, deck = $("deck");
       el.classList.add("drag"); head.setPointerCapture(e.pointerId);
-      const move = ev => { p.x = ev.clientX - sx; p.y = ev.clientY - sy; clampPos(id); };
-      const up = () => { el.classList.remove("drag"); head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up); settle(id); save(); };
+      const move = ev => { el.style.left = (ev.clientX - sx) + "px"; el.style.top = (ev.clientY - sy) + "px"; };
+      const up = ev => {
+        head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up);
+        const px = ev.clientX, py = ev.clientY + deck.scrollTop;
+        let target = null, bd = Infinity;
+        S.order.filter(k => k !== id && S.open[k]).forEach(k => {
+          const q = S.pos[k], w = W(k).offsetWidth, h = W(k).offsetHeight, cx = q.x + w / 2, cy = q.y + h / 2;
+          const d = Math.hypot(px - cx, py - cy); if (d < bd) { bd = d; target = { k, cx, cy, h }; }
+        });
+        if (target) {
+          const before = py < target.cy - target.h / 4 || (Math.abs(py - target.cy) <= target.h / 4 && px < target.cx);
+          S.order.splice(S.order.indexOf(id), 1);
+          S.order.splice(S.order.indexOf(target.k) + (before ? 0 : 1), 0, id);
+        }
+        el.classList.remove("drag"); arrangeAll();
+      };
       head.addEventListener("pointermove", move); head.addEventListener("pointerup", up); head.addEventListener("pointercancel", up);
     });
   });
-  // Redimensionar: esquina de abajo a la derecha. Doble clic la regresa a su tamaño normal.
-  const MINW = { musica: 300, timer: 230, reloj: 200, calendario: 240, notas: 240, respira: 240, sonidos: 260, ambiente: 300 };
+
+  // Cambiar tamaño: el ancho brinca de columna en columna; el alto es libre. Doble clic: tamaño normal.
   WIDGETS.forEach(id => {
-    const el = W(id), hd = document.createElement("i"); hd.className = "rz"; hd.title = "Arrastra para cambiar el tamaño"; el.appendChild(hd);
-    hd.addEventListener("dblclick", () => { delete S.size[id]; applySize(id); arrangeAll(); });
+    const el = W(id), hd = document.createElement("i"); hd.className = "rz"; hd.title = "Arrastra para cambiar el tamaño · doble clic para regresar"; el.appendChild(hd);
+    hd.addEventListener("dblclick", () => { delete S.size[id]; arrangeAll(); });
     hd.addEventListener("pointerdown", e => {
       if (mobile()) return; e.stopPropagation(); e.preventDefault();
       const w0 = el.offsetWidth, h0 = el.offsetHeight, x0 = e.clientX, y0 = e.clientY;
       el.classList.add("rsz"); hd.setPointerCapture(e.pointerId);
+      let z = Object.assign({}, S.size[id] || {});
       const move = ev => {
-        const w = Math.max(MINW[id] || 240, Math.min(760, w0 + ev.clientX - x0));
-        const nat = (el.style.height = "", el.classList.remove("sized"), el.style.width = w + "px", el.scrollHeight);
-        const hh = Math.max(Math.min(nat, 160), Math.min(innerHeight - 40, h0 + ev.clientY - y0));
-        S.size[id] = { w, h: Math.abs(hh - nat) < 6 ? 0 : hh }; applySize(id);
+        const span = Math.max(1, Math.min(cols, Math.round((w0 + ev.clientX - x0 + GAP) / (colW + GAP))));
+        z.span = span; S.size[id] = Object.assign({}, z, { h: 0 }); applySize(id);
+        const nat = el.offsetHeight, want = h0 + ev.clientY - y0;
+        z.h = want > nat + 8 ? Math.round(want) : 0; // solo crece; si lo achicas, regresa a su alto natural
+        S.size[id] = Object.assign({}, z); applySize(id); arrangeAll(false);
       };
-      const up = () => { el.classList.remove("rsz"); hd.removeEventListener("pointermove", move); hd.removeEventListener("pointerup", up); clampPos(id); arrangeAll(); };
+      const up = () => { el.classList.remove("rsz"); hd.removeEventListener("pointermove", move); hd.removeEventListener("pointerup", up); arrangeAll(); };
       hd.addEventListener("pointermove", move); hd.addEventListener("pointerup", up);
     });
   });
+
   // en celular, al abrir solo deja el primero que estaba abierto
   if (mobile()) { let first = true; WIDGETS.forEach(id => { if (S.open[id] && !first) S.open[id] = false; if (S.open[id]) first = false; }); }
-  renderSounds(); renderSources(); setT("bShuf", S.shuffle); setVideo(S.video);
+  renderSounds(); renderSources(); setT("bShuf", S.shuffle); setVideo(S.video); renderTodos();
   arranging = true; WIDGETS.forEach(id => showWidget(id, !!S.open[id])); arranging = false;
   requestAnimationFrame(() => arrangeAll(false));
-  let rzT; addEventListener("resize", () => { resizeGL(); WIDGETS.forEach(id => S.open[id] && clampPos(id)); clearTimeout(rzT); rzT = setTimeout(() => arrangeAll(), 300); });
+  // si algo cambia de alto (fuentes, portada, lista), se reacomoda
+  if (window.ResizeObserver) { let ro; const obs = new ResizeObserver(() => { clearTimeout(ro); ro = setTimeout(() => { if (!document.querySelector(".wd.rsz,.wd.drag")) arrangeAll(false); }, 120); }); WIDGETS.forEach(id => obs.observe(W(id))); }
+  let rzT; addEventListener("resize", () => { resizeGL(); clearTimeout(rzT); rzT = setTimeout(() => arrangeAll(), 200); });
 
-  $("bArrange").onclick = arrangeAll;
+  $("bArrange").onclick = () => { S.order = WIDGETS.slice(); S.size = {}; arrangeAll(); };
   $("bFull").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()); };
 
   // ---------- Arrastrar canciones ----------
