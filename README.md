@@ -4,7 +4,7 @@
 
 ## Inicio: tarjeta grande y color de las ondas
 - La tarjeta grande del inicio siempre es el artículo más reciente del blog (nunca un expediente de Entre vivos y muertos).
-- Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy verde de la reforma de las 40 horas: #0F7A4A, #2FA36B, #9BDB8A).
+- Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy durazno del artículo de Bruma: #FF6A2B, #FDA16A, #FBD5B5; `--g` #D9521A).
 
 ## Bruma (/bruma)
 - Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas, Respira y Pendientes (agenda por horas de 6:00 a 24:00: tocar para crear, arrastrar para mover, estirar para cambiar duración, pasos de 15 min). Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
