@@ -10,9 +10,11 @@
      data-espera    Segundos de uso antes de que aparezca. Por defecto: 60.
      data-visitas   Desde qué visita aparece (1 = desde la primera). Por defecto: 2.
      data-scroll    Para guías: aparece al leer este porcentaje de la página (0 a 100). Por defecto: no se usa.
+     data-auto      "no" para que nunca salga sola; solo con un botón que llame a window.Apoyo.abrir() (como en el inicio).
 
    Para verla sin esperar: agrega ?apoyo al final de la dirección.
-   Desde el código de la página: window.Apoyo.mostrar() y window.Apoyo.esconder().
+   Desde el código de la página: window.Apoyo.mostrar(), window.Apoyo.abrir() (muestra la barra con las opciones abiertas)
+   y window.Apoyo.esconder(). En el sitio, cualquier botón con [data-apoyo] llama a abrir() (assets/comunidad.js).
    Avisa a la página con el evento "apoyo:cambio" y deja la clase "apoyo-on" en <html> mientras se ve,
    con su alto en la variable CSS --apoyo-h, para que la página acomode lo que tenga abajo. */
 (function () {
@@ -41,6 +43,7 @@
   var espera = ds.espera != null ? +ds.espera : 60;
   var minVis = ds.visitas != null ? +ds.visitas : 2;
   var scrollPct = ds.scroll != null ? +ds.scroll : null;
+  var auto = ds.auto !== "no";
   var forzar = /[?&]apoyo\b/.test(location.search);
 
   var st = {};
@@ -166,9 +169,13 @@
     if (dias) { st.hasta = Math.max(st.hasta || 0, Date.now() + dias * 864e5); guardar(); }
     if (!visible) return; visible = false; abrir(false); aviso();
   }
-  window.Apoyo = { mostrar: mostrar, esconder: function () { esconder(); } };
+  window.Apoyo = {
+    mostrar: mostrar,
+    abrir: function () { mostrar(); setTimeout(function () { abrir(true); }, 380); },
+    esconder: function () { esconder(); }
+  };
 
-  function puede() { return forzar || (!(st.hasta > Date.now()) && st.v[ruta] >= minVis); }
+  function puede() { return forzar || (auto && !(st.hasta > Date.now()) && st.v[ruta] >= minVis); }
   function iniciar() {
     if (!puede()) return;
     if (forzar) return setTimeout(mostrar, 1500);
