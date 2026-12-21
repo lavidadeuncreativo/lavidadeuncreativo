@@ -365,57 +365,79 @@ body.drag .vw::after{content:"";position:absolute;inset:12px;border:1.5px dashed
 </div>
 
 <style>
-/* Celular: foto arriba siempre visible, panel de la pestaña elegida y barra de pestañas abajo */
+/* Celular: la foto a pantalla completa, los controles flotan encima en vidrio y las pestañas van abajo */
 @media(max-width:900px){
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-  body.mob .app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
-  html.apoyo-on body.mob .app{height:calc(100dvh - var(--apoyo-h,0px))}
   html.apoyo-on body{padding-bottom:0!important}
-  body.mob .hd{position:relative;flex:none;flex-wrap:nowrap;gap:8px;padding:8px 10px}
+  body.mob .app{position:relative;display:flex;flex-direction:column;height:100dvh;overflow:hidden;--mbh:62px}
+  html.apoyo-on body.mob .app{height:calc(100dvh - var(--apoyo-h,0px))}
+  body.mob .hd{position:relative;flex:none;flex-wrap:nowrap;gap:8px;padding:8px 10px;z-index:7}
   body.mob .hd h1{display:none}
-  body.mob .app:not(.empty) #up{display:none}
-  body.mob .cats{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:8px 12px 0}
-  body.mob .cats::-webkit-scrollbar{display:none}
-  body.mob .cats>*{flex:none}
-  body.mob .insp .ih{display:none}
   body.mob .app.empty .hd h1{display:block;font-size:15px;margin-right:auto}
-  body.mob .wheel{height:78px}
-  body.mob .dcap{display:none}
+  body.mob .app:not(.empty) #up{display:none}
   body.mob .lib{order:0;flex:1 1 auto;min-width:0;flex-basis:auto;padding:2px}
   body.mob .acts{gap:2px}
   body.mob .acts .ib{width:36px;height:36px}
   body.mob .acts #theme{display:none}
   body.mob .acts .btn{min-height:36px;padding:0 12px;font-size:13px}
   body.mob .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-  body.mob .vw{order:1;flex:1 1 auto;height:auto;min-height:0}
-  body.mob #view{padding:8px}
-  body.mob .wcol,body.mob .tools,body.mob .insp{display:none}
-  body.mob[data-mt=looks] .wcol{display:flex;order:2;flex:none;border-top:1px solid var(--line);background:var(--surface)}
-  body.mob[data-mt=looks] .tools,body.mob[data-mt=crop] .tools,body.mob[data-mt=frame] .tools{display:grid;order:3;flex:none;max-height:34dvh;overflow-y:auto;background:var(--surface);padding:6px 12px 10px}
-  body.mob[data-mt=crop] .tools,body.mob[data-mt=frame] .tools{border-top:1px solid var(--line)}
-  body.mob .tools .mode{display:none}
-  body.mob[data-mt=luz] .insp,body.mob[data-mt=color] .insp,body.mob[data-mt=efectos] .insp{display:flex;flex:none;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px 12px;border-top:1px solid var(--line)}
+  body.mob .vw{flex:1 1 auto;height:auto;min-height:0}
+  body.mob #view{padding:8px;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+  body.mob #out{-webkit-touch-callout:none}
+  body.mob:not(.mclosed) #view{padding-bottom:calc(var(--shh,0px) + 16px)}
+  body.mob .vw .zoom{top:8px}
+  body.mob #view{padding-top:52px}
+  /* Hoja de vidrio encima de la foto */
+  .msheet{position:absolute;left:8px;right:8px;bottom:calc(var(--mbh) + 8px);z-index:6;max-height:44dvh;overflow-y:auto;overscroll-behavior:contain;
+    border-radius:22px;background:color-mix(in srgb,var(--surface) 72%,transparent);
+    -webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+    box-shadow:0 12px 40px rgba(0,0,0,.16),inset 0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);
+    transition:background .25s,box-shadow .25s,backdrop-filter .25s,opacity .3s,transform .4s var(--ease);scrollbar-width:none}
+  .msheet::-webkit-scrollbar{display:none}
+  .msheet>*{display:none!important;background:none!important;border:0!important}
+  body[data-mt=looks] .msheet>.wcol{display:flex!important}
+  body[data-mt=looks] .msheet>.tools,body[data-mt=crop] .msheet>.tools,body[data-mt=frame] .msheet>.tools{display:grid!important}
+  body[data-mt=luz] .msheet>.insp,body[data-mt=color] .msheet>.insp,body[data-mt=efectos] .msheet>.insp{display:flex!important;overflow:visible;padding:12px 14px 12px}
+  body.mclosed .msheet{opacity:0;transform:translateY(16px);pointer-events:none}
   body.mob .insp .g{display:none}
-  body.mob[data-mt=luz] .insp .g[data-mt=luz],body.mob[data-mt=color] .insp .g[data-mt=color],body.mob[data-mt=efectos] .insp .g[data-mt=efectos]{display:block;padding-top:0;border-top:0}
-  body.mob .insp .if{display:none}
-  body.mob .ih{flex-wrap:nowrap;font-size:12px}
-  body.mob .ih>div:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  body.mob.mclosed .wcol,body.mob.mclosed .tools,body.mob.mclosed .insp{display:none!important}
-  body.mob .vw .zoom{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;background:var(--solid);border-radius:999px;padding:3px;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+  body[data-mt=luz] .insp .g[data-mt=luz],body[data-mt=color] .insp .g[data-mt=color],body[data-mt=efectos] .insp .g[data-mt=efectos]{display:block;padding-top:0;border-top:0}
+  body.mob .insp .if,body.mob .insp .ih{display:none}
+  body.mob .tools{padding:6px 12px 10px;grid-template-columns:minmax(0,1fr);justify-items:center}
+  body.mob .tools .mode{display:none}
+  body.mob .wcol{flex-direction:column}
+  body.mob .cats{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:10px 12px 0}
+  body.mob .cats::-webkit-scrollbar{display:none}
+  body.mob .cats>*{flex:none}
+  body.mob .wheel{height:78px}
+  body.mob .dcap{display:none}
+  /* Renglones: se deslizan desde cualquier parte */
+  body.mob .msheet .rr,body.mob .msheet .fr{touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:12px;transition:opacity .2s,background .2s}
+  body.mob .msheet .rr{padding:3px 0}
+  body.mob .msheet .rt{height:36px;background:color-mix(in srgb,var(--solid) 70%,transparent)}
+  body.mob .msheet input[type=range]{pointer-events:none}
+  /* Mientras ajustas: el panel casi desaparece y solo queda el control que mueves */
+  body.tweak .msheet{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.tweak .msheet .rr:not(.act),body.tweak .msheet .fr:not(.act),body.tweak .msheet .g h2,body.tweak .msheet .cats,body.tweak .msheet .wact{opacity:0}
+  body.tweak .msheet .act{background:color-mix(in srgb,var(--surface) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.14)}
+  /* Zoom y "ver original" arriba de la foto */
+  body.mob .vw .zoom{position:absolute;left:50%;top:10px;bottom:auto;transform:translateX(-50%);z-index:5;background:color-mix(in srgb,var(--solid) 80%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:999px;padding:3px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:opacity .25s}
   body.mob .vw .zoom #cmp{min-height:32px}
-  .mb{display:flex;flex:none;justify-content:space-around;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:6}
+  body.tweak .vw .zoom,body.orig .vw .zoom{opacity:0}
+  .mhint{position:absolute;left:50%;bottom:calc(var(--shh,0px) + 22px);transform:translate(-50%,-6px);z-index:5;padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--surface);font:560 12.5px var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .35s,transform .45s var(--ease)}
+  .mhint.on{opacity:1;transform:translate(-50%,0)}
+  /* Barra de pestañas */
+  .mb{position:relative;display:flex;flex:none;justify-content:space-around;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:7}
   .mb button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border:0;border-radius:14px;background:none;color:var(--sub);font:560 11px var(--sans);-webkit-tap-highlight-color:transparent}
   .mb svg{width:22px;height:22px}
   .mb button[aria-pressed=true]{color:var(--ink);background:var(--field)}
-  body.mob .app.empty .mb{display:none}
-  body.mob .app.empty .stage{flex:1}
+  body.mob .app.empty .mb,body.mob .app.empty .msheet{display:none}
   body.mob #empty{min-height:0;flex:1}
 }
-@media(min-width:901px){.mb{display:none}}
+@media(min-width:901px){.mb,.msheet,.mhint{display:none}}
 </style>
 <style>@media(min-width:901px){html.apoyo-on .app{height:calc(100dvh - var(--apoyo-h))}}html.apoyo-on #msg{bottom:calc(28px + var(--apoyo-h))}@media(max-width:900px){html.apoyo-on body{padding-bottom:var(--apoyo-h)}}</style>
 <script src="/sintetiko-lab/app.js"></script>
-<script src="/sintetiko-lab/mobile.js"></script>
+<script src="/sintetiko-lab/mobile.js?v=3"></script>
 <script src="/assets/apoyo.js?v=20261221e" data-nombre="Sintétiko Lab" defer></script>
 </body>
 </html>

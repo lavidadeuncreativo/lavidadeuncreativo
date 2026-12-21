@@ -57,10 +57,12 @@
 - `assets/cursor.js` (cursor tipo Figma con etiquetas) ahora hace una chispa al dar clic: anillo rojo de la marca y 8 rayitas. Se apaga con "reducir movimiento" y en pantallas táctiles.
 
 ## Sintétiko Lab en celular
-- En pantallas de 900 px o menos (`sintetiko-lab/mobile.js` + el bloque de estilos "Celular" en `sintetiko-lab/index.html`): la foto queda arriba siempre a la vista y abajo hay una barra de pestañas (Looks, Luz, Color, Efectos, Recorte, Marco), como en las apps de edición.
-- Cada pestaña abre solo su panel; tocar la pestaña abierta lo cierra para ver la foto completa. Recorte y Marco cambian el modo de la herramienta.
-- El zoom y "Ver original" flotan sobre la foto. La página nunca hace scroll: todo vive en una pantalla.
-- En compu no cambia nada.
+- En pantallas de 900 px o menos (`sintetiko-lab/mobile.js` + el bloque de estilos "Celular" en `sintetiko-lab/index.html`).
+- La foto ocupa la pantalla y se acomoda en el espacio libre arriba del panel. Los controles flotan en una hoja de vidrio translúcido sobre la barra de pestañas (Looks, Luz, Color, Efectos, Recorte, Marco). Tocar la pestaña abierta la cierra y la foto crece a pantalla completa.
+- Controles: se deslizan desde cualquier parte del renglón (no hay que agarrar el control). De lado cambia el valor, arriba o abajo hace scroll, doble toque regresa al valor normal; se detiene un poquito en el cero con una vibración.
+- Mientras mueves un control, la hoja se vuelve transparente y solo queda ese renglón, para ver el cambio en la foto.
+- Mantener presionada la foto muestra la original (la primera vez sale un aviso que lo explica).
+- En compu no cambia nada: las piezas regresan a su lugar.
 
 ## Inicio: tira del blog, apariencia al azar y cursor
 - **Apariencia al azar** (`assets/fondo.js`): botón 🎲 abajo a la izquierda con el motor de fondo de Bruma (solo la bruma de luz, sin halftone) y a veces grano. Cada clic alterna claro y oscuro; en oscuro el inicio cambia de colores con `html.fondo-dark` (estilos al final de `home-v3.css`). También cambia el footer (`shader-footer.js` expone `window.FooterShader.colores()` y `.original()`) con una paleta propia, a 120°–220° del tono del fondo para que nunca sean iguales. Se guarda en `localStorage` (`lvdc-apariencia`); ↺ regresa al fondo y footer originales.
