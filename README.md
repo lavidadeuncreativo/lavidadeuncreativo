@@ -85,3 +85,10 @@
 - Quien ya dio su correo (inicio, descarga del blog o la puerta) tiene `lvdc-comunidad` en `localStorage` y entra directo. En otro navegador basta con volver a poner el correo.
 - Para una herramienta nueva: `<script src="/assets/puerta.js?v=20261221a" data-nombre="Nombre"></script>` antes de `</head>`.
 - Es un candado amable, no seguridad.
+
+## Sintétiko Lab: marcos, nitidez y 4K
+- **Borde liso** (antes "Borde blanco"): color Blanco, Negro o Crema (`S.fcol`).
+- **Esquinas** (`S.rad`, 0 a 100): redondea la foto dentro del Borde liso, Polaroid e Instax. Sin borde no se redondea, porque el JPG no tiene transparencia.
+- **Quitar el marco:** tocar el marco que está puesto lo quita, o el botón "Quitar marco".
+- **Nitidez** (Efectos, `sharp`): máscara de enfoque de 3x3 que se aplica antes del grano y la viñeta, para no afilar el grano. Realza el detalle que hay; no lo inventa.
+- **Exportar en 4K:** el lado largo queda en 3840 px (máximo 16 MP, el límite de los iPhone). Si la foto se agrandó, se le suma nitidez y se guarda en JPG al 95%.

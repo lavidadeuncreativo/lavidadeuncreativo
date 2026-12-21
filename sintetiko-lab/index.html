@@ -207,6 +207,17 @@ body.drag .vw::after{content:"";position:absolute;inset:12px;border:1.5px dashed
 .frames button:hover{background:var(--field);color:var(--ink)}
 .frames button[aria-pressed=true]{background:var(--field);color:var(--ink);font-weight:560;box-shadow:inset 0 0 0 1.5px var(--ink)}
 .frames svg{width:34px;height:27px}
+.fopt{display:flex;flex-direction:column;gap:8px;width:100%;max-width:420px;margin:8px auto 0}
+.fcol{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub)}
+.fcol>span{margin-right:auto}
+.fcol button{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;border-radius:999px;background:var(--field);color:var(--ink);font-size:12.5px}
+.fcol button[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:560}
+.fcol i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.sw-w{background:#fff}.sw-b{background:#111}.sw-c{background:#F1EBDD}
+.frad{display:grid;grid-template-columns:auto minmax(0,1fr) 30px;align-items:center;gap:10px;font-size:12.5px;color:var(--sub)}
+.frad input{width:100%;accent-color:var(--ink);height:28px}
+.frad output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.frnone{display:block;margin:6px auto 0;font-size:12.5px}
 .ptext{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:min(100%,620px)}
 .ptext input{flex:1 1 120px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--solid);font:600 20px var(--hand);color:#2A3050}
 .ptext input:first-child{flex:2 1 200px}
@@ -246,6 +257,11 @@ body.drag .vw::after{content:"";position:absolute;inset:12px;border:1.5px dashed
         </div>
         <div class="pane" id="paneFrame" hidden>
           <div class="frames" id="frames" aria-label="Marco"></div>
+          <div class="fopt" id="fopt" hidden>
+            <div class="fcol" id="fcolRow" role="group" aria-label="Color del borde"><span>Color</span><button type="button" data-fc="white"><i class="sw-w"></i>Blanco</button><button type="button" data-fc="black"><i class="sw-b"></i>Negro</button><button type="button" data-fc="cream"><i class="sw-c"></i>Crema</button></div>
+            <label class="frad"><span>Esquinas</span><input type="range" id="s-rad" min="0" max="100" value="0" step="1"><output id="o-rad">0</output></label>
+          </div>
+          <button class="txt frnone" id="frNone" type="button" hidden>Quitar marco</button>
           <div class="ptext" id="ptext" hidden>
             <input id="pNote" maxlength="40" placeholder="Escribe algo, por ejemplo: el mejor día" aria-label="Nota escrita a mano">
             <input id="pPlace" maxlength="30" placeholder="Lugar" aria-label="Lugar">
@@ -355,7 +371,7 @@ body.drag .vw::after{content:"";position:absolute;inset:12px;border:1.5px dashed
     <div class="tilt"><div class="holo" id="holo"><img id="hImg" alt="Tu foto editada"><i class="foil"></i><i class="glare"></i></div></div>
     <div class="exi"><h2 id="exT">Lista para descargar</h2><p id="exMeta"></p></div>
     <div class="exc">
-      <div class="seg" id="size" aria-label="Tamaño"><button type="button" data-sz="full">Completa</button><button type="button" data-sz="ig">Instagram</button></div>
+      <div class="seg" id="size" aria-label="Tamaño"><button type="button" data-sz="full">Completa</button><button type="button" data-sz="ig">Instagram</button><button type="button" data-sz="k4">4K</button></div>
       <button class="btn ghost" id="exX" type="button">Cerrar</button>
       <button class="btn ghost" id="zipAll" type="button" hidden>Todas en .zip</button>
       <button class="btn" id="dl" type="button">Descargar</button>
@@ -414,7 +430,9 @@ body.drag .vw::after{content:"";position:absolute;inset:12px;border:1.5px dashed
   body.mob .msheet .rr,body.mob .msheet .fr{touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:12px;transition:opacity .2s,background .2s}
   body.mob .msheet .rr{padding:3px 0}
   body.mob .msheet .rt{height:36px;background:color-mix(in srgb,var(--solid) 70%,transparent)}
-  body.mob .msheet input[type=range]{pointer-events:none}
+  body.mob .msheet .rr input[type=range],body.mob .msheet .fr input[type=range]{pointer-events:none}
+  body.mob .tools>div{min-width:0;width:100%}
+  body.mob .frames{justify-content:flex-start}
   /* Mientras ajustas: el panel casi desaparece y solo queda el control que mueves */
   body.tweak .msheet{background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   body.tweak .msheet .rr:not(.act),body.tweak .msheet .fr:not(.act),body.tweak .msheet .g h2,body.tweak .msheet .cats,body.tweak .msheet .wact{opacity:0}
@@ -436,8 +454,8 @@ body.drag .vw::after{content:"";position:absolute;inset:12px;border:1.5px dashed
 @media(min-width:901px){.mb,.msheet,.mhint{display:none}}
 </style>
 <style>@media(min-width:901px){html.apoyo-on .app{height:calc(100dvh - var(--apoyo-h))}}html.apoyo-on #msg{bottom:calc(28px + var(--apoyo-h))}@media(max-width:900px){html.apoyo-on body{padding-bottom:var(--apoyo-h)}}</style>
-<script src="/sintetiko-lab/app.js"></script>
-<script src="/sintetiko-lab/mobile.js?v=3"></script>
+<script src="/sintetiko-lab/app.js?v=3"></script>
+<script src="/sintetiko-lab/mobile.js?v=4"></script>
 <script src="/assets/apoyo.js?v=20261221e" data-nombre="Sintétiko Lab" defer></script>
 </body>
 </html>
