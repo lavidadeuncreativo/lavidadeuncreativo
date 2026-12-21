@@ -36,20 +36,20 @@
     "-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:600;" +
     "animation:bpreHue 7s linear infinite}" +
     "@keyframes bpreHue{to{background-position:5px 5px,400% 50%}}" +
-    /* Bienvenido de vuelta: tu bruma de colores moviéndose, con grano de halftone */
-    ".bpre.back{background:" + base + ";overflow:hidden}" +
-    ".bpre.back:before{content:'';position:absolute;inset:-30%;" +
-    "background:radial-gradient(38% 42% at 22% 30%," + acc + ",transparent 70%),radial-gradient(34% 38% at 78% 70%," + acc + "cc,transparent 70%)," +
-    "radial-gradient(40% 44% at 70% 18%,#fffaf3,transparent 70%),radial-gradient(36% 40% at 30% 82%," + base + ",transparent 70%);" +
-    "filter:blur(30px);animation:bpreDrift 6s ease-in-out infinite alternate}" +
-    ".bpre.back:after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(28,23,18,.13) 28%,transparent 32%) 0 0/6px 6px;mix-blend-mode:multiply;pointer-events:none}" +
-    ".bpre.back p,.bpre.back small{position:relative;z-index:1}.bpre.back small{color:#1c1712;opacity:0}.bpre.back.go small{opacity:.55}" +
+    /* Bienvenido de vuelta: el mismo fondo claro, con manchas suaves de tu color y grano de halftone */
+    ".bpre.back{overflow:hidden}" +
+    ".bpre.back:before{content:'';position:absolute;inset:-30%;opacity:.38;" +
+    "background:radial-gradient(30% 34% at 18% 26%," + acc + ",transparent 70%),radial-gradient(28% 32% at 82% 74%," + acc + ",transparent 70%)," +
+    "radial-gradient(26% 30% at 76% 20%,#ff9a6b,transparent 70%),radial-gradient(26% 30% at 24% 80%,#7b5cff,transparent 70%);" +
+    "filter:blur(40px);animation:bpreDrift 6s ease-in-out infinite alternate}" +
+    ".bpre.back:after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(28,23,18,.07) 28%,transparent 32%) 0 0/6px 6px;pointer-events:none}" +
+    ".bpre.back p{position:relative;z-index:1}.bpre.back small{z-index:1}" +
     "@keyframes bpreDrift{0%{transform:translate(-4%,-3%) rotate(0deg) scale(1)}100%{transform:translate(5%,4%) rotate(14deg) scale(1.12)}}";
   d.head.appendChild(st);
   var en = false;
   try { en = localStorage.getItem("lang") === "en"; } catch (e) {}
   var words = back
-    ? (en ? [["Welcome", 0], ["back", 1]] : [["Bienvenido", 0], ["de", 1], ["vuelta", 1]])
+    ? (en ? [["Welcome", 2], ["back", 1]] : [["Bienvenido", 2], ["de", 1], ["vuelta", 1]])
     : (en ? [["Bruma", 2], [",", 3], ["a", 0], ["space", 1], ["for", 1], ["you", 1]]
           : [["Bruma", 2], [",", 3], ["un", 0], ["espacio", 1], ["para", 1], ["ti", 1]]);
   var done = false, pl;
