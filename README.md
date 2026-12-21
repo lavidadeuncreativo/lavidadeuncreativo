@@ -63,8 +63,8 @@
 - En compu no cambia nada.
 
 ## Inicio: tira del blog, apariencia al azar y cursor
-- **Apariencia al azar** (`assets/fondo.js`): botón 🎲 abajo a la izquierda con el motor de fondo de Bruma (solo la bruma de luz, sin halftone) y a veces grano. Cada clic alterna claro y oscuro; en oscuro el inicio cambia de colores con `html.fondo-dark` (estilos al final de `home-v3.css`). Se guarda en `localStorage` (`lvdc-apariencia`); ↺ regresa al fondo original.
-- **Cursor** (`assets/cursor.js`): puntero normal; al pasar por links y botones aparece un círculo grande de 120 px que invierte los colores (mix-blend-mode: difference) y sigue al mouse con un poco de suavizado.
+- **Apariencia al azar** (`assets/fondo.js`): botón 🎲 abajo a la izquierda con el motor de fondo de Bruma (solo la bruma de luz, sin halftone) y a veces grano. Cada clic alterna claro y oscuro; en oscuro el inicio cambia de colores con `html.fondo-dark` (estilos al final de `home-v3.css`). También cambia el footer (`shader-footer.js` expone `window.FooterShader.colores()` y `.original()`) con una paleta propia, a 120°–220° del tono del fondo para que nunca sean iguales. Se guarda en `localStorage` (`lvdc-apariencia`); ↺ regresa al fondo y footer originales.
+- **Cursor** (`assets/cursor.js`): la flecha crece 2.4 veces (con rebote) al pasar por links y botones.
 - **Lo último que hice:** la lista vertical de siempre (antes "Lo último que escribí").
 
 ## Recursos del blog solo con correo (assets/recursos.js)

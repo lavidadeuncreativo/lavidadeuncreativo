@@ -64,6 +64,18 @@
     gl.uniform2f(uR, w, h);
   }
   var on = false, raf = 0, t0 = performance.now(), base = 12;
+  /* La Apariencia del inicio (assets/fondo.js) cambia estos colores: window.FooterShader.colores(["#..","#..","#.."]) y .original() */
+  var orig = [c1, c2, c3];
+  function poner(cs3) {
+    gl.uniform3fv(gl.getUniformLocation(pr, "a"), cs3[0]);
+    gl.uniform3fv(gl.getUniformLocation(pr, "b"), cs3[1]);
+    gl.uniform3fv(gl.getUniformLocation(pr, "c"), cs3[2]);
+    if (!on || reduce) draw(performance.now());
+  }
+  window.FooterShader = {
+    colores: function (hx) { poner(hx.map(function (x) { return hex(x, "#000000"); })); },
+    original: function () { poner(orig); }
+  };
   function draw(now) {
     size();
     gl.uniform1f(uT, base + (reduce ? 0 : (now - t0) / 1000));
