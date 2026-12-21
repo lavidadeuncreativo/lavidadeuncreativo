@@ -1,8 +1,23 @@
-// Suscribe un correo a la comunidad (newsletter en Kit) desde el formulario del sitio.
-// El navegador manda {email, sitio} a /api/suscribir; este endpoint lo pasa al formulario público de Kit.
-// No necesita API key: usa el mismo endpoint que los formularios que Kit da para incrustar.
-// KIT_FORM_ID se puede cambiar en las variables de entorno de Vercel; por defecto es el formulario "Comunidad web".
+// Suscribe un correo a la comunidad (newsletter en Kit) desde los formularios del sitio
+// (inicio, puerta de las herramientas y descargas del blog). El navegador manda {email, sitio}.
+//
+// Camino principal: la API oficial v4 de Kit, con la variable de entorno KIT_API_KEY (Kit → Settings → Developer).
+//   1) POST /v4/subscribers  → crea a la persona en estado "inactive" (si ya existe, Kit la regresa tal cual).
+//   2) POST /v4/forms/{id}/subscribers → la agrega al formulario "Comunidad web". Como el formulario tiene
+//      doble confirmación, Kit le manda el correo para confirmar.
+// Sin KIT_API_KEY usa el formulario público de Kit, que desde un servidor suele caer en la "cuarentena" contra bots
+// y no da de alta a nadie. Por eso la API es obligatoria para que funcione de verdad.
+// En los logs de Vercel queda qué respondió Kit (sin el correo, solo el dominio).
 const FORM_ID = process.env.KIT_FORM_ID || "10366136";
+const KEY = process.env.KIT_API_KEY;
+
+const kit = (path, body) => fetch("https://api.kit.com" + path, {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json", "X-Kit-Api-Key": KEY },
+  body: JSON.stringify(body),
+  signal: AbortSignal.timeout(8000)
+});
+const leer = async r => { const t = await r.text().catch(() => ""); try { return { j: JSON.parse(t), t }; } catch (e) { return { j: null, t }; } };
 
 module.exports = async (req, res) => {
   const send = (code, obj) => {
@@ -22,7 +37,30 @@ module.exports = async (req, res) => {
 
   const email = String(body.email || "").trim().toLowerCase().slice(0, 254);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return send(400, { ok: false, error: "correo" });
+  const dom = email.split("@")[1];
 
+  // ---------- API v4 (lo correcto) ----------
+  if (KEY) {
+    try {
+      const r1 = await kit("/v4/subscribers", { email_address: email, state: "inactive" });
+      const a = await leer(r1);
+      if (r1.status === 401) { console.error("Kit: la KIT_API_KEY no es válida", a.t.slice(0, 200)); return send(502, { ok: false, error: "kit" }); }
+      if (r1.status === 422) { console.warn("Kit no aceptó el correo", dom, a.t.slice(0, 200)); return send(400, { ok: false, error: "correo" }); }
+      if (!r1.ok) { console.error("Kit (crear) respondió", r1.status, a.t.slice(0, 300)); return send(502, { ok: false, error: "kit" }); }
+      const r2 = await kit(`/v4/forms/${FORM_ID}/subscribers`, { email_address: email, referrer: "https://lavidadeuncreativo.com" });
+      const b = await leer(r2);
+      if (!r2.ok) { console.error("Kit (formulario) respondió", r2.status, b.t.slice(0, 300)); return send(502, { ok: false, error: "kit" }); }
+      const estado = (b.j && b.j.subscriber && b.j.subscriber.state) || (a.j && a.j.subscriber && a.j.subscriber.state) || "?";
+      console.log("Kit OK", { dominio: dom, crear: r1.status, formulario: r2.status, estado });
+      return send(200, { ok: true, estado });
+    } catch (e) {
+      console.error("Error con la API de Kit", e && e.message);
+      return send(502, { ok: false, error: "red" });
+    }
+  }
+
+  // ---------- Respaldo sin API key: formulario público (suele caer en cuarentena) ----------
+  console.warn("Falta KIT_API_KEY en Vercel: se usa el formulario público de Kit");
   try {
     const r = await fetch(`https://app.kit.com/forms/${FORM_ID}/subscriptions`, {
       method: "POST",
@@ -31,21 +69,13 @@ module.exports = async (req, res) => {
       redirect: "manual",
       signal: AbortSignal.timeout(8000)
     });
-    if (r.status >= 400) {
-      let detail = ""; try { detail = (await r.text()).slice(0, 300); } catch (e) {}
-      console.error("Kit respondió", r.status, detail);
-      return send(502, { ok: false, error: "kit" });
+    const x = await leer(r);
+    console.log("Kit (formulario público)", { dominio: dom, status: r.status, respuesta: x.t.slice(0, 200) });
+    if (r.status >= 400) return send(502, { ok: false, error: "kit" });
+    if (x.j && x.j.status === "quarantined" && typeof x.j.url === "string" && /^https:\/\/app\.kit\.com\//.test(x.j.url)) {
+      return send(200, { ok: false, error: "verificar", url: x.j.url });
     }
-    let j = null; try { j = JSON.parse(await r.text()); } catch (e) {}
-    // Kit a veces pone el correo en "cuarentena" (su filtro contra bots) y pide verificar en su página.
-    // Eso NO es un correo mal escrito: le pasamos la liga para que la persona termine ahí.
-    if (j && j.status === "quarantined" && typeof j.url === "string" && /^https:\/\/app\.kit\.com\//.test(j.url)) {
-      return send(200, { ok: false, error: "verificar", url: j.url });
-    }
-    if (j && j.status && j.status !== "success") {
-      console.error("Kit no aceptó el correo", JSON.stringify(j).slice(0, 300));
-      return send(400, { ok: false, error: "correo" });
-    }
+    if (x.j && x.j.status && x.j.status !== "success") return send(400, { ok: false, error: "correo" });
     return send(200, { ok: true });
   } catch (e) {
     console.error("Error con Kit", e && e.message);
