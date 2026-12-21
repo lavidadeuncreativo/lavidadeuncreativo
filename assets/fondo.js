@@ -1,7 +1,7 @@
-/* Apariencia al azar del inicio: un botón 🎲 que pone un fondo y una textura aleatorios,
-   con el mismo motor que Bruma (bruma de luz en WebGL o halftone de puntos, más grano de película opcional).
-   Solo usa fondos claros para que el texto siempre se lea. La elección se guarda en el navegador
-   (localStorage "lvdc-apariencia") y el botón ↺ regresa al fondo original del sitio. */
+/* Apariencia al azar del inicio: un botón 🎲 que pone un fondo de color al azar con el motor de Bruma
+   (la bruma de luz en WebGL, sin halftone) y a veces grano de película. Cada clic alterna: claro, oscuro, claro, oscuro…
+   En oscuro el inicio cambia sus colores (clase "fondo-dark" en <html>, estilos en home-v3.css).
+   La elección se guarda en el navegador (localStorage "lvdc-apariencia") y ↺ regresa al fondo original del sitio. */
 (function () {
   "use strict";
   var KEY = "lvdc-apariencia";
@@ -11,9 +11,9 @@
   var st = document.createElement("style");
   st.textContent =
     "#hm-fondo{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none;opacity:0;transition:opacity .8s ease}" +
-    "#hm-grano{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity .8s ease}" +
+    "#hm-grano{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:multiply;opacity:0;transition:opacity .8s ease}html.fondo-dark #hm-grano{mix-blend-mode:screen}" +
     "html.fondo-on #hm-fondo{opacity:var(--fondo-op,.9)}html.fondo-on .hm-lights{opacity:0;transition:opacity .8s}" +
-    ".hm-dado{position:fixed;left:18px;bottom:18px;z-index:50;display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--card,#fff);border:1.5px solid #111;box-shadow:4px 4px 0 #111}" +
+    ".hm-dado{position:fixed;left:18px;bottom:18px;z-index:50;display:flex;gap:6px;padding:5px;border-radius:999px;background:#fff;border:1.5px solid #111;box-shadow:4px 4px 0 #111}" +
     "html.apoyo-on .hm-dado{bottom:calc(18px + var(--apoyo-h,0px))}" +
     ".hm-dado button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#111;border-radius:999px;padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .2s}" +
     ".hm-dado button:hover{background:#f2f0ea}.hm-dado .reset{padding:9px 11px}.hm-dado .reset[hidden]{display:none}" +
@@ -76,18 +76,20 @@
   var S = null, t0 = Math.random() * 100;
   function resize() {
     if (!gl || !S) return;
-    var sc = S.style === "halftone" ? Math.min(window.devicePixelRatio || 1, 1.5) : .5;
+    var sc = .5;
     cv.width = Math.round(innerWidth * sc); cv.height = Math.round(innerHeight * sc); gl.viewport(0, 0, cv.width, cv.height);
   }
   function aplicar(s, animar) {
     S = s;
     var root = document.documentElement;
     if (!S) {
-      root.classList.remove("fondo-on"); grano.style.opacity = 0;
+      root.classList.remove("fondo-on", "fondo-dark"); grano.style.opacity = 0;
       root.style.removeProperty("--fondo-op"); document.body.style.removeProperty("--g");
       reset.hidden = true; try { localStorage.removeItem(KEY); } catch (e) {} return;
     }
-    root.style.setProperty("--fondo-op", S.style === "halftone" ? ".6" : ".92");
+    root.style.setProperty("--fondo-op", "1");
+    root.classList.toggle("fondo-dark", !!S.dark);
+    grano.style.mixBlendMode = S.dark ? "screen" : "multiply";
     document.body.style.setProperty("--g", S.ink);
     grano.style.opacity = S.grain;
     resize(); dibujar(performance.now());
@@ -96,21 +98,23 @@
     if (animar) { caja.classList.remove("gira"); void caja.offsetWidth; caja.classList.add("gira"); }
   }
   function azar() {
-    var hue = Math.random() * 360, alt = Math.random() < .5 ? 0 : 25 + Math.random() * 20;
+    // Alterna: si lo último fue claro, ahora oscuro, y al revés. La primera vez es claro.
+    var dark = !!(S && !S.dark), hue = Math.random() * 360, alt = Math.random() < .5 ? 0 : 25 + Math.random() * 20;
     return {
-      base: hsl2hex(hue, 30 + Math.random() * 15, 95),
-      acc: hsl2hex((hue + alt) % 360, 80 + Math.random() * 20, 55 + Math.random() * 8),
-      ink: hsl2hex((hue + alt) % 360, 75, 40),
-      style: Math.random() < .55 ? "bruma" : "halftone",
-      cell: 7 + Math.round(Math.random() * 6),
-      grain: [0, .08, .16][Math.floor(Math.random() * 3)]
+      dark: dark,
+      base: dark ? hsl2hex(hue, 25 + Math.random() * 15, 6) : hsl2hex(hue, 30 + Math.random() * 15, 95),
+      acc: hsl2hex((hue + alt) % 360, 80 + Math.random() * 20, dark ? 52 + Math.random() * 8 : 55 + Math.random() * 8),
+      ink: hsl2hex((hue + alt) % 360, 80, dark ? 68 : 40),
+      style: "bruma",
+      cell: 10,
+      grain: [0, .08, .14][Math.floor(Math.random() * 3)]
     };
   }
   var last = 0;
   function dibujar(now) {
     if (!gl || !S) return;
     gl.uniform2f(U.r, cv.width, cv.height); gl.uniform1f(U.t, t0 + (reduce ? 0 : now / 1000));
-    gl.uniform1f(U.amp, 0); gl.uniform1f(U.style, S.style === "halftone" ? 1 : 0);
+    gl.uniform1f(U.amp, 0); gl.uniform1f(U.style, 0);
     gl.uniform1f(U.cell, S.cell * (cv.width / innerWidth));
     gl.uniform3fv(U.base, hex(S.base)); gl.uniform3fv(U.acc, hex(S.acc));
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -132,6 +136,6 @@
   reset.addEventListener("click", function () { aplicar(null); });
 
   var guardado = null; try { guardado = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  if (guardado && guardado.base) aplicar(guardado);
+  if (guardado && guardado.base) { guardado.style = "bruma"; aplicar(guardado); }
   requestAnimationFrame(loop);
 })();
