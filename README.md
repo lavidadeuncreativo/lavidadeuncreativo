@@ -77,6 +77,7 @@
 - Es un candado amable: los archivos siguen en su dirección pública.
 
 ## Prueba social de la comunidad
+- `api/suscribir.js` usa la API oficial v4 de Kit con `KIT_API_KEY` (crea a la persona como "inactive" y la agrega al formulario 10366136, que manda el correo de confirmación). Sin la key cae al formulario público, que desde el servidor suele quedar en cuarentena y no da de alta a nadie.
 - `api/comunidad.js` lee el total de suscriptores activos de Kit con la variable de entorno `KIT_API_KEY` (Kit → Settings → Developer → API Key v4) y lo guarda 1 hora en caché.
 - En el hero (`[data-kit-proof]`): desde 100 dice "Ya somos N"; con menos, "Sé de los primeros 100"; sin la variable o si Kit no responde, no se muestra nada. Nunca se inventa un número.
 
