@@ -15,6 +15,8 @@
 - Respira: patrones en `BREATH` dentro de `bruma.js`.
 - Archivos: `bruma/index.html`, `assets/bruma.css`, `assets/bruma.js`. Todo el código va en `bruma.js` (el CSP no deja scripts en línea).
 - `/bruma` tiene su propio Content-Security-Policy en `vercel.json` (permite YouTube para las playlists y `blob:` para las canciones del usuario). La regla general excluye `/bruma`.
+- Cada visitante puede agregar sus propias playlists de YouTube pegando el link ("+ Tu playlist"); se guardan en `S.myPls` de su navegador.
+- Pendientes: cada bloque guarda su día (`d`) y su color automático (`c`); solo se ven los de hoy y se guardan 14 días. Se crea un bloque con doble clic.
 - Playlists recomendadas: arreglo `PLAYLISTS` al inicio de `bruma.js`. Bruma arma su propia cola (aleatoria por defecto) con los IDs de la playlist y pide los títulos a `api/yt.js`, que consulta el oEmbed de YouTube y guarda en caché un día. El video de YouTube se queda visible porque lo exigen sus reglas. Tonos: arreglo `TONES`. Sonidos: `SOUNDS` (se generan en el navegador, sin archivos).
 - El grano es una capa aparte (`#grainFx`) a resolución completa, no está dentro del shader.
 - Las preferencias de cada visitante (colores, widgets abiertos y su posición) se guardan en su navegador (localStorage `bruma`).

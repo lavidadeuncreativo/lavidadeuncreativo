@@ -333,10 +333,34 @@
       b.innerHTML = `<i style="background:radial-gradient(circle at 30% 30%,${pl.colors[1]},${pl.colors[0]} 78%)"></i><span></span>`;
       b.querySelector("span").textContent = pl.name; b.onclick = () => selectPlaylist(pl); el.appendChild(b);
     });
+    (S.myPls || []).forEach((pl, k) => {
+      const b = document.createElement("button"); b.className = "pl mine" + (curPl && curPl.id === pl.id && source === "yt" ? " sel" : "");
+      b.innerHTML = `<i style="background:radial-gradient(circle at 30% 30%,${BLOCK_COLORS[k % BLOCK_COLORS.length]},#1c1712 78%)"></i><span></span><em class="plx" role="button" aria-label="Quitar playlist">✕</em>`;
+      b.querySelector("span").textContent = pl.name;
+      b.onclick = e => { if (e.target.closest(".plx")) { S.myPls.splice(k, 1); save(); renderSources(); return; } selectPlaylist(pl); };
+      el.appendChild(b);
+    });
+    const add = document.createElement("button"); add.className = "pl"; add.innerHTML = "<span>+ Tu playlist</span>";
+    add.onclick = () => { $("plAdd").classList.toggle("on"); if ($("plAdd").classList.contains("on")) $("plUrl").focus(); };
+    el.appendChild(add);
     const f = document.createElement("button"); f.className = "pl" + (source === "file" ? " sel" : "");
     f.innerHTML = `<span>${files.length ? "Tus canciones" : "+ Tus canciones"}</span>`;
     f.onclick = () => files.length && source !== "file" ? useFiles(true) : fileIn.click(); el.appendChild(f);
   }
+  // Pegar el link de una playlist de YouTube o YouTube Music (se guarda solo en este navegador)
+  function addMyPlaylist() {
+    const raw = $("plUrl").value.trim(); let id = null;
+    try { id = new URL(raw).searchParams.get("list"); } catch (e) { if (/^[\w-]{10,64}$/.test(raw)) id = raw; }
+    if (!id || !/^[\w-]{10,64}$/.test(id)) { $("plMsg").textContent = "Ese link no tiene una playlist. Copia el link de la playlist (trae list=…)."; return; }
+    S.myPls = S.myPls || [];
+    if (!S.myPls.some(p => p.id === id) && !PLAYLISTS.some(p => p.id === id)) S.myPls.push({ id, name: ($("plName").value.trim() || "Mi playlist " + (S.myPls.length + 1)).slice(0, 28) });
+    save(); $("plUrl").value = ""; $("plName").value = ""; $("plMsg").textContent = ""; $("plAdd").classList.remove("on");
+    renderSources(); selectPlaylist(S.myPls.find(p => p.id === id) || PLAYLISTS.find(p => p.id === id));
+  }
+  $("plGo").onclick = addMyPlaylist;
+  $("plUrl").onkeydown = e => { if (e.key === "Enter") addMyPlaylist(); };
+  $("plName").onkeydown = e => { if (e.key === "Enter") addMyPlaylist(); };
+
   function renderQueue() {
     const el = $("queue"), wrap = $("qWrap");
     wrap.classList.toggle("on", Q.items.length > 0);
@@ -705,8 +729,9 @@
   // Cada bloque nuevo toma un color distinto en automático (el menos usado del día)
   const BLOCK_COLORS = ["#ff6a2b", "#7b5cff", "#12a874", "#2b8cff", "#ff4f8b", "#e0a100", "#0ea5a5", "#b5552d"];
   function nextColor() {
-    const used = BLOCK_COLORS.map((_, i) => (S.todos || []).filter(t => t.c === i).length);
-    const last = S.todos && S.todos.length ? S.todos[S.todos.length - 1].c : -1;
+    const day = (S.todos || []).filter(t => t.d === today());
+    const used = BLOCK_COLORS.map((_, i) => day.filter(t => t.c === i).length);
+    const last = day.length ? day[day.length - 1].c : -1;
     let best = 0;
     used.forEach((n, i) => { if (i !== last && (n < used[best] || best === last)) best = i; });
     return best;
@@ -716,6 +741,8 @@
   const fmtM = m => `${Math.floor(m / 60)}:${pad(m % 60)}`;
   const snap = m => Math.round(m / STEP) * STEP;
   const nowM = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+  const todays = () => S.todos.filter(t => t.d === today());
   // pasa los pendientes de la versión anterior a bloques (y quita los ejemplos que puse yo)
   (function migrate() {
     const EX = ["Bloque de enfoque|10:00", "Comer sin pantalla|14:30"];
@@ -725,7 +752,10 @@
       let start = toMin(t.time); if (start == null) { start = next; next += 30; }
       return { t: t.t, start: Math.max(H0 * 60, Math.min(H1 * 60 - 30, start)), dur: 30, p: t.p == null ? 1 : t.p, done: !!t.done };
     });
-    S.todos.forEach((t, i) => { if (t.c == null) t.c = i % BLOCK_COLORS.length; });
+    S.todos.forEach((t, i) => { if (t.c == null) t.c = i % BLOCK_COLORS.length; if (!t.d) t.d = today(); });
+    // cada día empieza limpio; se guardan los últimos 14 días por si acaso
+    const cut = new Date(Date.now() - 14 * 864e5); const cutK = `${cut.getFullYear()}-${pad(cut.getMonth() + 1)}-${pad(cut.getDate())}`;
+    S.todos = S.todos.filter(t => t.d >= cutK);
     S.notes = (S.notes || []).filter(n => n.t !== "Toma agua 💧");
     save(); renderNotes();
   })();
@@ -745,7 +775,7 @@
       const r = document.createElement("div"); r.className = "hr"; r.style.top = (h - H0) * PX + "px";
       r.innerHTML = `<span>${pad(h)}:00</span>`; grid.appendChild(r);
     }
-    layoutCols(S.todos.map((t, i) => ({ t, i }))).forEach(({ t, i, col, ncol }) => {
+    layoutCols(S.todos.map((t, i) => ({ t, i })).filter(x => x.t.d === today())).forEach(({ t, i, col, ncol }) => {
       const b = document.createElement("div");
       b.className = "blk" + (t.done ? " done" : "") + (t.dur <= 30 ? " short" : "");
       b.style.setProperty("--pc", PRIO[t.p][1]);
@@ -785,9 +815,9 @@
     });
     const line = document.createElement("div"); line.className = "nowl"; line.id = "nowLine"; grid.appendChild(line); placeNow();
     if (!scrolled) { scrolled = true; requestAnimationFrame(() => { $("dayScroll").scrollTop = Math.max(0, (nowM() / 60 - H0 - 1) * PX); }); }
-    const pend = S.todos.filter(t => !t.done).length;
-    $("todoFoot").textContent = S.todos.length ? `${pend} pendientes · doble clic para editar` : "Toca una hora para crear un bloque";
-    $("todoClear").style.display = S.todos.some(t => t.done) ? "" : "none";
+    const pend = todays().filter(t => !t.done).length;
+    $("todoFoot").textContent = todays().length ? `${pend} ${pend === 1 ? "pendiente" : "pendientes"} · doble clic para editar` : "Doble clic en una hora para crear un bloque";
+    $("todoClear").style.display = todays().some(t => t.done) ? "" : "none";
     if (editIdx >= 0) { const k = editIdx; editIdx = -1; editBlock(k); }
     try { dockLive(); } catch (e) {}
   }
@@ -811,13 +841,13 @@
   }
   function createAt(start, title) {
     const st = Math.max(H0 * 60, Math.min(H1 * 60 - 30, start));
-    S.todos.push({ t: title || "", start: st, dur: 30, p: newPrio, done: false, c: nextColor() });
+    S.todos.push({ t: title || "", start: st, dur: 30, p: newPrio, done: false, c: nextColor(), d: today() });
     if (!title) editIdx = S.todos.length - 1;
     save(); renderTodos();
   }
-  $("dayGrid").addEventListener("pointerdown", e => {
+  $("dayGrid").addEventListener("dblclick", e => {
     if (e.target.closest(".blk")) return;
-    e.preventDefault(); // evita que el clic le quite el foco al bloque nuevo
+    e.preventDefault(); getSelection && getSelection().removeAllRanges();
     const r = $("dayGrid").getBoundingClientRect();
     createAt(H0 * 60 + Math.floor((e.clientY - r.top) / PX * 60 / STEP) * STEP);
   });
@@ -828,14 +858,15 @@
     const v = $("todoText").value.trim(); if (!v) return;
     // va al siguiente hueco libre de 30 minutos a partir de ahora
     let st = Math.max(H0 * 60, Math.ceil((nowM() + 1) / STEP) * STEP);
-    const busy = m => S.todos.some(t => !t.done && m < t.start + t.dur && m + 30 > t.start);
+    const busy = m => todays().some(t => !t.done && m < t.start + t.dur && m + 30 > t.start);
     while (busy(st) && st < H1 * 60 - 30) st += STEP;
     createAt(st, v); $("todoText").value = "";
   }
   $("todoAdd").onclick = addTodo;
   $("todoText").onkeydown = e => { if (e.key === "Enter") addTodo(); };
-  $("todoClear").onclick = () => { S.todos = S.todos.filter(t => !t.done); save(); renderTodos(); };
-  setInterval(placeNow, 30000);
+  $("todoClear").onclick = () => { S.todos = S.todos.filter(t => !(t.done && t.d === today())); save(); renderTodos(); };
+  let dayK = today();
+  setInterval(() => { placeNow(); if (today() !== dayK) { dayK = today(); scrolled = false; renderTodos(); } }, 30000);
 
   // ---------- Widgets: grid de columnas (tipo iOS) ----------
   // La pantalla se divide en columnas iguales. Cada widget ocupa 1 o más columnas de ancho

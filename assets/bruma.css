@@ -370,3 +370,16 @@ body.narrow .play{width:50px;height:50px}
 .mine .mini{white-space:nowrap}
 body.narrow .mine{gap:10px}
 body.narrow .dot span{display:none}
+
+/* Playlists propias */
+.pl.mine{position:relative;padding-right:28px}
+.pl .plx{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:10px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;opacity:.55}
+.pl .plx:hover{opacity:1;background:var(--soft)}
+.pladd{display:none;margin-top:10px;padding:10px;border-radius:16px;background:var(--glass2)}
+.pladd.on{display:block}
+.pladd input{width:100%;border:0;background:transparent;color:var(--txt);font-size:13px;font-weight:500;outline:none;padding:6px 4px}
+.pladd input::placeholder{color:var(--sub)}
+.pladd-r{display:flex;align-items:center;gap:6px;border-top:1px solid var(--soft);margin-top:4px;padding-top:4px}
+.pladd .note{margin:6px 4px 0}
+.dayg{cursor:cell}
+.lists{align-items:center}
