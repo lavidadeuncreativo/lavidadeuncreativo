@@ -1060,7 +1060,7 @@
   function layoutWith(colmin, ids) {
     measureGridWith(colmin);
     // el límite es el borde de arriba del dock, medido en pantalla (no se escala con el zoom)
-    const limit = (innerHeight - 92 - (document.body.classList.contains("supon") ? 76 : 0)) / Z, maxH = Math.max(260, limit - TOP);
+    const limit = (innerHeight - 92 - (document.documentElement.classList.contains("apoyo-on") ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--apoyo-h")) || 0) : 0)) / Z, maxH = Math.max(260, limit - TOP);
     ids.forEach(k => { applySize(k); const el = W(k); el.style.maxHeight = maxH + "px";
       const z = squeeze.has(k) ? null : S.size[k];
       if (z && z.h > maxH) el.style.height = maxH + "px"; });
@@ -1380,30 +1380,10 @@
   };
   applyIdleSize();
 
-  // ---------- Barra de apoyo (estilo Wikipedia): aparece después de un rato, nunca en tu primera visita ----------
-  const COFFEE = ""; // pega aquí tu link de Buy Me a Coffee / Ko-fi / Mercado Pago y aparece el botón del café
+  // ---------- Barra de apoyo: vive en /assets/apoyo.js (la misma para todo el sitio) ----------
+  // Cuando aparece o se va, reacomodamos los widgets para que nada quede debajo del dock.
   S.visits = (S.visits || 0) + 1; save();
-  function supShow() {
-    if (document.body.classList.contains("supon") || document.body.classList.contains("touring")) return;
-    if (COFFEE) { $("supCoffee").href = COFFEE; $("supCoffee").hidden = false; }
-    document.body.classList.add("supon"); arrangeAll(false);
-  }
-  function supHide(days) {
-    document.body.classList.remove("supon"); arrangeAll(false);
-    S.supUntil = Date.now() + days * 864e5; save();
-  }
-  $("supX").onclick = () => supHide(14);
-  $("supCoffee").onclick = () => setTimeout(() => supHide(60), 300);
-  $("supShare").onclick = async () => {
-    const url = "https://lavidadeuncreativo.com/bruma?utm_source=compartir";
-    try {
-      if (navigator.share) await navigator.share({ title: "Bruma", text: "Un espacio para concentrarte, gratis:", url });
-      else { await navigator.clipboard.writeText(url); $("supShare").textContent = "Link copiado ✓"; }
-      setTimeout(() => supHide(30), 1200);
-    } catch (e) {}
-  };
-  if (S.visits >= 2 && !(S.supUntil > Date.now()) && !mobile())
-    setTimeout(supShow, /[?&]apoyo\b/.test(location.search) ? 1500 : 90000);
+  document.addEventListener("apoyo:cambio", () => arrangeAll(false));
 
   // ---------- Al entrar, tu última playlist (o wake and make) ya está puesta ----------
   setTimeout(() => {

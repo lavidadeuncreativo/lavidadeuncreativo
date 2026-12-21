@@ -507,17 +507,9 @@ body[data-isz="l"] #idleClock,body[data-isz="l"] #clock{zoom:1.35}
 .isz-l{font-size:13px;color:var(--sub);margin:4px 0 8px}
 body.preview .wd,body.preview .dock{transition-duration:.35s}
 
-/* Barra de apoyo abajo */
-.sup{position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;align-items:center;gap:12px;padding:12px 20px;background:#fffdf9;color:#1c1712;border-top:1px solid rgba(28,23,18,.08);box-shadow:0 -12px 40px rgba(0,0,0,.08);transform:translateY(110%);transition:transform .7s var(--spring),opacity .4s}
-.sup p{flex:1;min-width:0;font-size:13.5px;line-height:1.4;color:#4a443c}
-.sup p b{color:#1c1712}
-.sup-i{font-size:22px}
-.sup .mini{background:#f1ece4;color:#1c1712;white-space:nowrap;text-decoration:none;display:inline-grid;place-items:center}
-.sup .mini.on{background:#1c1712;color:#fff}
-.sup .x{color:#8a8279}
-body.supon .sup{transform:none}
-body.supon .dock{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 76px)}
-body.supon .foot{opacity:0;pointer-events:none}
-body.supon.idle .sup{transform:translateY(110%)}
-body.supon.idle .dock{bottom:max(20px,env(safe-area-inset-bottom))}
-.sup [hidden]{display:none!important}
+/* Barra de apoyo (assets/apoyo.js): el dock sube mientras se ve, y se esconde junto con todo */
+html.apoyo-on .dock{bottom:calc(max(20px,env(safe-area-inset-bottom)) + var(--apoyo-h,0px))}
+html.apoyo-on .foot{opacity:0;pointer-events:none}
+html.apoyo-on body.idle .apy{transform:translateY(110%)}
+html.apoyo-on body.idle .dock{bottom:max(20px,env(safe-area-inset-bottom))}
+.dock{transition:opacity .9s var(--ease),transform .9s var(--spring),bottom .7s var(--spring)}
