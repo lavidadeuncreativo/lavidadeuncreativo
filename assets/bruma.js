@@ -679,7 +679,8 @@
 
   // ---------- Calendario ----------
   const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-  let calY, calM;
+  let calY, calM, calSel = null;
+  const dKey = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
   function calToday() { const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); renderCal(); }
   function renderCal() {
     const now = new Date(), first = new Date(calY, calM, 1), days = new Date(calY, calM + 1, 0).getDate();
@@ -689,17 +690,64 @@
     ["L", "M", "M", "J", "V", "S", "D"].forEach(d => { const s = document.createElement("span"); s.className = "dow"; s.textContent = d; g.appendChild(s); });
     for (let i = 0; i < off; i++) g.appendChild(document.createElement("span"));
     for (let d = 1; d <= days; d++) {
-      const s = document.createElement("span"); s.textContent = d;
-      if (d === now.getDate() && calM === now.getMonth() && calY === now.getFullYear()) s.className = "today";
+      const s = document.createElement("span"); s.textContent = d; s.dataset.k = dKey(calY, calM, d);
+      const cls = [];
+      if (d === now.getDate() && calM === now.getMonth() && calY === now.getFullYear()) cls.push("today");
+      if ((S.todos || []).some(t => t.d === s.dataset.k && !t.done)) cls.push("has");
+      if (calSel === s.dataset.k) cls.push("sel");
+      s.className = cls.join(" "); s.title = "Agregar un pendiente a este día";
       g.appendChild(s);
     }
     const left = Math.ceil((new Date(now.getFullYear(), 11, 31) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-    $("calFoot").textContent = left > 0 ? `Faltan ${left} días para que termine el año` : "Último día del año ✦";
+    $("calFoot").textContent = left > 0 ? `Faltan ${left} días para que termine el año · toca un día para agendar` : "Último día del año ✦";
+    renderCalDay();
   }
+  // Panel del día elegido: ves sus pendientes y agregas nuevos (aparecen en "Pendientes de hoy" ese día)
+  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  function renderCalDay() {
+    const box = $("calDay"); box.hidden = !calSel; $("calFoot").hidden = !!calSel;
+    if (!calSel) return;
+    const [y, m, d] = calSel.split("-").map(Number), past = calSel < today();
+    $("cdTitle").textContent = calSel === today() ? "Hoy" : `${DIAS[new Date(y, m - 1, d).getDay()]} ${d} de ${MESES[m - 1].toLowerCase()}`;
+    const list = $("cdList"); list.innerHTML = "";
+    const items = (S.todos || []).map((t, i) => [t, i]).filter(([t]) => t.d === calSel).sort((a, b) => a[0].start - b[0].start);
+    if (!items.length) list.innerHTML = `<li class="cd-empty">${past ? "No agendaste nada ese día." : "Nada agendado todavía."}</li>`;
+    items.forEach(([t, i]) => {
+      const li = document.createElement("li"); if (t.done) li.className = "done";
+      li.innerHTML = `<i style="background:${BLOCK_COLORS[t.c || 0]}"></i><time>${fmtM(t.start)}</time><span></span><button class="cd-x" aria-label="Quitar">✕</button>`;
+      li.querySelector("span").textContent = t.t;
+      li.querySelector("button").onclick = () => { S.todos.splice(i, 1); save(); renderTodos(); renderCal(); };
+      list.appendChild(li);
+    });
+    $("cdForm").hidden = past;
+    const sel = $("cdTime"), keep = sel.value;
+    if (!sel.options.length) for (let mm = H0 * 60; mm < H1 * 60; mm += 30) sel.add(new Option(fmtM(mm), mm));
+    if (!keep || box.dataset.k !== calSel) {
+      // el primer hueco libre: hoy desde ahorita, otros días desde las 9:00
+      let st = calSel === today() ? Math.max(H0 * 60, Math.ceil((nowM() + 1) / 30) * 30) : 9 * 60;
+      while (items.some(([t]) => st < t.start + t.dur && st + 30 > t.start) && st < H1 * 60 - 30) st += 30;
+      sel.value = String(Math.min(st, H1 * 60 - 30));
+    }
+    box.dataset.k = calSel;
+  }
+  function calAdd() {
+    const v = $("cdText").value.trim(); if (!v || !calSel) return;
+    S.todos.push({ t: v.slice(0, 80), start: +$("cdTime").value, dur: 30, p: 2, done: false, c: nextColor(calSel), d: calSel });
+    $("cdText").value = ""; $("cdTime").value = "";
+    save(); renderTodos(); renderCal(); $("cdText").focus();
+  }
+  $("calGrid").onclick = e => {
+    const c = e.target.closest("span[data-k]"); if (!c) return;
+    calSel = calSel === c.dataset.k ? null : c.dataset.k; renderCal();
+    if (calSel && calSel >= today()) setTimeout(() => $("cdText").focus(), 60);
+  };
+  $("cdClose").onclick = () => { calSel = null; renderCal(); };
+  $("cdAdd").onclick = calAdd;
+  $("cdText").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") calAdd(); if (e.key === "Escape") { calSel = null; renderCal(); } };
   $("calPrev").onclick = () => { calM--; if (calM < 0) { calM = 11; calY--; } renderCal(); };
   $("calNext").onclick = () => { calM++; if (calM > 11) { calM = 0; calY++; } renderCal(); };
   $("calTitle").onclick = calToday;
-  calToday(); drawClock();
+  calY = new Date().getFullYear(); calM = new Date().getMonth(); drawClock();
 
   // ---------- Notas (post-its) ----------
   const NOTE_COLORS = ["#fffdf8", "#f5eee1", "#ece2d0"]; // blanco, beige y arena
@@ -764,8 +812,8 @@
   const PRIO = [["Alta", "#ef4444"], ["Media", "#f59e0b"], ["Baja", "#9ca3af"]];
   // Cada bloque nuevo toma un color distinto en automático (el menos usado del día)
   const BLOCK_COLORS = ["#ff6a2b", "#7b5cff", "#12a874", "#2b8cff", "#ff4f8b", "#e0a100", "#0ea5a5", "#b5552d"];
-  function nextColor() {
-    const day = (S.todos || []).filter(t => t.d === today());
+  function nextColor(k) {
+    const day = (S.todos || []).filter(t => t.d === (k || today()));
     const used = BLOCK_COLORS.map((_, i) => day.filter(t => t.c === i).length);
     const last = day.length ? day[day.length - 1].c : -1;
     let best = 0;
@@ -805,6 +853,7 @@
     flush(); return out;
   }
   function renderTodos() {
+    if (calY != null) queueMicrotask(renderCal); // los puntitos del calendario siguen a tus pendientes
     const grid = $("dayGrid"); grid.innerHTML = "";
     grid.style.height = (H1 - H0) * PX + "px";
     for (let h = H0; h < H1; h++) {
@@ -905,6 +954,7 @@
   $("todoAdd").onclick = addTodo;
   $("todoText").onkeydown = e => { if (e.key === "Enter") addTodo(); };
   $("todoClear").onclick = () => { S.todos = S.todos.filter(t => !(t.done && t.d === today())); save(); renderTodos(); };
+  renderCal();
   let dayK = today();
   setInterval(() => { placeNow(); if (today() !== dayK) { dayK = today(); scrolled = false; renderTodos(); } }, 30000);
 
@@ -1010,7 +1060,7 @@
   function layoutWith(colmin, ids) {
     measureGridWith(colmin);
     // el límite es el borde de arriba del dock, medido en pantalla (no se escala con el zoom)
-    const limit = (innerHeight - 92) / Z, maxH = Math.max(260, limit - TOP);
+    const limit = (innerHeight - 92 - (document.body.classList.contains("supon") ? 76 : 0)) / Z, maxH = Math.max(260, limit - TOP);
     ids.forEach(k => { applySize(k); const el = W(k); el.style.maxHeight = maxH + "px";
       const z = squeeze.has(k) ? null : S.size[k];
       if (z && z.h > maxH) el.style.height = maxH + "px"; });
@@ -1315,6 +1365,45 @@
   setLock(S.lock);
   ["mousemove", "pointerdown", "keydown", "touchstart", "wheel"].forEach(ev => addEventListener(ev, wake, { passive: true }));
   wake();
+
+  // ---------- Tamaño de la hora y el temporizador cuando se esconde todo ----------
+  function applyIdleSize() {
+    document.body.dataset.isz = S.idleSize || "m";
+    $("iszSeg").querySelectorAll("button").forEach(b => b.classList.toggle("sel", b.dataset.z === (S.idleSize || "m")));
+  }
+  $("iszSeg").onclick = e => {
+    const b = e.target.closest("button[data-z]"); if (!b) return;
+    S.idleSize = b.dataset.z; save(); applyIdleSize();
+    // vista previa: se esconde todo 2.5 s para que veas el tamaño
+    if (!hidden) { document.body.classList.add("idle", "preview"); clearTimeout(applyIdleSize.t);
+      applyIdleSize.t = setTimeout(() => { document.body.classList.remove("idle", "preview"); wake(); }, 2500); }
+  };
+  applyIdleSize();
+
+  // ---------- Barra de apoyo (estilo Wikipedia): aparece después de un rato, nunca en tu primera visita ----------
+  const COFFEE = ""; // pega aquí tu link de Buy Me a Coffee / Ko-fi / Mercado Pago y aparece el botón del café
+  S.visits = (S.visits || 0) + 1; save();
+  function supShow() {
+    if (document.body.classList.contains("supon") || document.body.classList.contains("touring")) return;
+    if (COFFEE) { $("supCoffee").href = COFFEE; $("supCoffee").hidden = false; }
+    document.body.classList.add("supon"); arrangeAll(false);
+  }
+  function supHide(days) {
+    document.body.classList.remove("supon"); arrangeAll(false);
+    S.supUntil = Date.now() + days * 864e5; save();
+  }
+  $("supX").onclick = () => supHide(14);
+  $("supCoffee").onclick = () => setTimeout(() => supHide(60), 300);
+  $("supShare").onclick = async () => {
+    const url = "https://lavidadeuncreativo.com/bruma?utm_source=compartir";
+    try {
+      if (navigator.share) await navigator.share({ title: "Bruma", text: "Un espacio para concentrarte, gratis:", url });
+      else { await navigator.clipboard.writeText(url); $("supShare").textContent = "Link copiado ✓"; }
+      setTimeout(() => supHide(30), 1200);
+    } catch (e) {}
+  };
+  if (S.visits >= 2 && !(S.supUntil > Date.now()) && !mobile())
+    setTimeout(supShow, /[?&]apoyo\b/.test(location.search) ? 1500 : 90000);
 
   // ---------- Al entrar, tu última playlist (o wake and make) ya está puesta ----------
   setTimeout(() => {

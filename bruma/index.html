@@ -80,6 +80,8 @@
     <label class="dot"><input type="color" id="cAcc" aria-label="Color de la mancha"><i id="dAcc"></i><span>Mancha</span></label>
     <button class="mini" id="rand">✦ Al azar</button>
   </div>
+  <p class="isz-l">Hora y temporizador al esconderse</p>
+  <div class="seg three" id="iszSeg" role="group" aria-label="Tamaño al esconderse"><button data-z="s">Chico</button><button data-z="m">Mediano</button><button data-z="l">Grande</button></div>
   <label class="phr"><span>Frase en pantalla</span><input type="text" id="phraseIn" maxlength="120" placeholder="Ej. Un paso a la vez" autocomplete="off"></label>
   <div class="sl"><span>Movimiento</span><input type="range" id="speed" min="0.1" max="3" step="0.05" aria-label="Movimiento"></div>
   <div class="sl"><span>Grano</span><input type="range" id="grain" min="0" max="0.14" step="0.005" aria-label="Grano"></div>
@@ -99,6 +101,11 @@
   <div class="calh"><button class="ib sm" id="calPrev" aria-label="Mes anterior">‹</button><button class="calt" id="calTitle" title="Ir a hoy"></button><button class="ib sm" id="calNext" aria-label="Mes siguiente">›</button></div>
   <div class="calg" id="calGrid"></div>
   <p class="note" id="calFoot"></p>
+  <div class="cd" id="calDay" hidden>
+    <div class="cd-h"><b id="cdTitle"></b><button class="x" id="cdClose" aria-label="Cerrar día">✕</button></div>
+    <ul class="cd-list" id="cdList"></ul>
+    <div class="cd-f" id="cdForm"><input type="text" id="cdText" maxlength="80" placeholder="Nuevo pendiente" autocomplete="off"><select id="cdTime" aria-label="Hora"></select><button class="ib sm on" id="cdAdd" aria-label="Agregar">+</button></div>
+  </div>
 </section>
 
 <!-- Widget: Notas -->
@@ -169,6 +176,14 @@
 <div class="views" id="views" role="dialog" aria-label="Vistas">
   <div id="viewList"></div>
   <div class="vsave"><input type="text" id="viewName" maxlength="24" placeholder="Nombre de esta vista" autocomplete="off" aria-label="Nombre de la vista"><button class="mini" id="viewSave">Guardar</button></div>
+</div>
+
+<div class="sup" id="sup" role="region" aria-label="Apoya Bruma">
+  <span class="sup-i">☕</span>
+  <p><b>Bruma es gratis y la hago yo solito.</b> <span>Sin anuncios ni cuentas. Si te está sirviendo, invítame un café para seguir mejorándola. Y si ahorita no se puede, compartirla también ayuda muchísimo.</span></p>
+  <a class="mini on" id="supCoffee" href="#" target="_blank" rel="noopener" hidden>Regálame un café</a>
+  <button class="mini" id="supShare">Compartir Bruma</button>
+  <button class="x" id="supX" aria-label="Ahora no">✕</button>
 </div>
 
 <div class="tour" id="tour" aria-live="polite">
