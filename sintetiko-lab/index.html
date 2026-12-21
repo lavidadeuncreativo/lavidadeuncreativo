@@ -364,8 +364,58 @@ body.drag .vw::after{content:"";position:absolute;inset:12px;border:1.5px dashed
   </div>
 </div>
 
+<style>
+/* Celular: foto arriba siempre visible, panel de la pestaña elegida y barra de pestañas abajo */
+@media(max-width:900px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body.mob .app{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+  html.apoyo-on body.mob .app{height:calc(100dvh - var(--apoyo-h,0px))}
+  html.apoyo-on body{padding-bottom:0!important}
+  body.mob .hd{position:relative;flex:none;flex-wrap:nowrap;gap:8px;padding:8px 10px}
+  body.mob .hd h1{display:none}
+  body.mob .app:not(.empty) #up{display:none}
+  body.mob .cats{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:8px 12px 0}
+  body.mob .cats::-webkit-scrollbar{display:none}
+  body.mob .cats>*{flex:none}
+  body.mob .insp .ih{display:none}
+  body.mob .app.empty .hd h1{display:block;font-size:15px;margin-right:auto}
+  body.mob .wheel{height:78px}
+  body.mob .dcap{display:none}
+  body.mob .lib{order:0;flex:1 1 auto;min-width:0;flex-basis:auto;padding:2px}
+  body.mob .acts{gap:2px}
+  body.mob .acts .ib{width:36px;height:36px}
+  body.mob .acts #theme{display:none}
+  body.mob .acts .btn{min-height:36px;padding:0 12px;font-size:13px}
+  body.mob .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body.mob .vw{order:1;flex:1 1 auto;height:auto;min-height:0}
+  body.mob #view{padding:8px}
+  body.mob .wcol,body.mob .tools,body.mob .insp{display:none}
+  body.mob[data-mt=looks] .wcol{display:flex;order:2;flex:none;border-top:1px solid var(--line);background:var(--surface)}
+  body.mob[data-mt=looks] .tools,body.mob[data-mt=crop] .tools,body.mob[data-mt=frame] .tools{display:grid;order:3;flex:none;max-height:34dvh;overflow-y:auto;background:var(--surface);padding:6px 12px 10px}
+  body.mob[data-mt=crop] .tools,body.mob[data-mt=frame] .tools{border-top:1px solid var(--line)}
+  body.mob .tools .mode{display:none}
+  body.mob[data-mt=luz] .insp,body.mob[data-mt=color] .insp,body.mob[data-mt=efectos] .insp{display:flex;flex:none;max-height:38dvh;overflow-y:auto;overscroll-behavior:contain;padding:10px 14px 12px;border-top:1px solid var(--line)}
+  body.mob .insp .g{display:none}
+  body.mob[data-mt=luz] .insp .g[data-mt=luz],body.mob[data-mt=color] .insp .g[data-mt=color],body.mob[data-mt=efectos] .insp .g[data-mt=efectos]{display:block;padding-top:0;border-top:0}
+  body.mob .insp .if{display:none}
+  body.mob .ih{flex-wrap:nowrap;font-size:12px}
+  body.mob .ih>div:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.mob.mclosed .wcol,body.mob.mclosed .tools,body.mob.mclosed .insp{display:none!important}
+  body.mob .vw .zoom{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;background:var(--solid);border-radius:999px;padding:3px;box-shadow:0 6px 24px rgba(0,0,0,.14)}
+  body.mob .vw .zoom #cmp{min-height:32px}
+  .mb{display:flex;flex:none;justify-content:space-around;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line);z-index:6}
+  .mb button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border:0;border-radius:14px;background:none;color:var(--sub);font:560 11px var(--sans);-webkit-tap-highlight-color:transparent}
+  .mb svg{width:22px;height:22px}
+  .mb button[aria-pressed=true]{color:var(--ink);background:var(--field)}
+  body.mob .app.empty .mb{display:none}
+  body.mob .app.empty .stage{flex:1}
+  body.mob #empty{min-height:0;flex:1}
+}
+@media(min-width:901px){.mb{display:none}}
+</style>
 <style>@media(min-width:901px){html.apoyo-on .app{height:calc(100dvh - var(--apoyo-h))}}html.apoyo-on #msg{bottom:calc(28px + var(--apoyo-h))}@media(max-width:900px){html.apoyo-on body{padding-bottom:var(--apoyo-h)}}</style>
 <script src="/sintetiko-lab/app.js"></script>
+<script src="/sintetiko-lab/mobile.js"></script>
 <script src="/assets/apoyo.js?v=20261221e" data-nombre="Sintétiko Lab" defer></script>
 </body>
 </html>

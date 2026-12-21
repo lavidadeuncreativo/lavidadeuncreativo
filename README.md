@@ -55,3 +55,9 @@
 
 ## Cursor
 - `assets/cursor.js` (cursor tipo Figma con etiquetas) ahora hace una chispa al dar clic: anillo rojo de la marca y 8 rayitas. Se apaga con "reducir movimiento" y en pantallas táctiles.
+
+## Sintétiko Lab en celular
+- En pantallas de 900 px o menos (`sintetiko-lab/mobile.js` + el bloque de estilos "Celular" en `sintetiko-lab/index.html`): la foto queda arriba siempre a la vista y abajo hay una barra de pestañas (Looks, Luz, Color, Efectos, Recorte, Marco), como en las apps de edición.
+- Cada pestaña abre solo su panel; tocar la pestaña abierta lo cierra para ver la foto completa. Recorte y Marco cambian el modo de la herramienta.
+- El zoom y "Ver original" flotan sobre la foto. La página nunca hace scroll: todo vive en una pantalla.
+- En compu no cambia nada.
