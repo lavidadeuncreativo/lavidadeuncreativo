@@ -37,6 +37,11 @@ module.exports = async (req, res) => {
       return send(502, { ok: false, error: "kit" });
     }
     let j = null; try { j = JSON.parse(await r.text()); } catch (e) {}
+    // Kit a veces pone el correo en "cuarentena" (su filtro contra bots) y pide verificar en su página.
+    // Eso NO es un correo mal escrito: le pasamos la liga para que la persona termine ahí.
+    if (j && j.status === "quarantined" && typeof j.url === "string" && /^https:\/\/app\.kit\.com\//.test(j.url)) {
+      return send(200, { ok: false, error: "verificar", url: j.url });
+    }
     if (j && j.status && j.status !== "success") {
       console.error("Kit no aceptó el correo", JSON.stringify(j).slice(0, 300));
       return send(400, { ok: false, error: "correo" });

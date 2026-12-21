@@ -8,7 +8,8 @@
     enviando: "Un segundo…",
     ok: "¡Listo! Revisa tu correo y confirma para entrar ✦",
     correo: "Ese correo no se ve bien. Revísalo y vuelve a intentar.",
-    error: "No se pudo ahorita. Intenta otra vez en un momento."
+    error: "No se pudo ahorita. Intenta otra vez en un momento.",
+    verificar: "Falta un paso: Kit quiere confirmar que no eres un robot. "
   };
   Array.prototype.forEach.call(document.querySelectorAll("form[data-kit]"), function (f) {
     var email = f.querySelector('input[name="email"]'), trampa = f.querySelector('input[name="sitio"]');
@@ -26,6 +27,12 @@
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
         .then(function (x) {
           if (x.ok) { f.classList.add("hecho"); email.value = ""; decir(MSG.ok, "ok"); }
+          else if (x.j && x.j.error === "verificar" && /^https:\/\/app\.kit\.com\//.test(x.j.url || "")) {
+            decir(MSG.verificar, "ok");
+            var a = document.createElement("a"); a.href = x.j.url; a.target = "_blank"; a.rel = "noopener";
+            a.textContent = "Confirmar aquí ↗"; a.style.fontWeight = "700"; a.style.textDecoration = "underline";
+            if (msg) msg.appendChild(a);
+          }
           else decir(x.j && x.j.error === "correo" ? MSG.correo : MSG.error, "error");
         })
         .catch(function () { decir(MSG.error, "error"); })
