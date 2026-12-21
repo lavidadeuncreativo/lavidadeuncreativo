@@ -1,4 +1,4 @@
-/* Cursor tipo puntero redondeado. La punta va exactamente donde está el mouse (sin retraso);
+/* Cursor tipo puntero redondeado, con una chispa al dar clic (anillo rojo de la marca + rayitas que salen). La punta va exactamente donde está el mouse (sin retraso);
    solo la inclinación y la etiqueta usan suavizado. Se apaga en pantallas táctiles. */
 (function () {
   "use strict";
@@ -16,7 +16,10 @@
     "font:500 12.5px/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.18);" +
     "opacity:0;transform-origin:0 0;will-change:transform}" +
     ".cur-l b{display:inline-block;font-weight:500;transform:scale(.6);opacity:0;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .2s}" +
-    ".cur-l.on{opacity:1}.cur-l.on b{transform:none;opacity:1}";
+    ".cur-l.on{opacity:1}.cur-l.on b{transform:none;opacity:1}" +
+    ".cur-k{position:fixed;left:0;top:0;z-index:2147483645;pointer-events:none;width:0;height:0}" +
+    ".cur-k b{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #c8402a}" +
+    ".cur-k i{position:absolute;left:-1px;top:-5px;width:2px;height:10px;border-radius:2px;background:#111}";
   document.head.appendChild(st);
 
   var el = document.createElement("div");
@@ -48,7 +51,31 @@
   }, {passive: true});
   document.addEventListener("pointerleave", function () { el.style.opacity = 0; lab.classList.remove("on"); seen = false; });
   document.addEventListener("pointerenter", function () { if (seen) el.style.opacity = 1; });
-  window.addEventListener("pointerdown", function () { el.classList.add("down"); });
+  /* Chispa al dar clic: un anillo que se abre y 8 rayitas que salen disparadas */
+  function spark(x, y) {
+    if (reduce || !document.body.animate) return;
+    var k = document.createElement("div"); k.className = "cur-k"; k.setAttribute("aria-hidden", "true");
+    k.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    var ring = document.createElement("b"); k.appendChild(ring);
+    ring.animate([{ transform: "scale(.2)", opacity: 1 }, { transform: "scale(1.5)", opacity: 0 }],
+      { duration: 520, easing: "cubic-bezier(.2,.7,.3,1)", fill: "forwards" });
+    var n = 8, off = Math.random() * 45;
+    for (var j = 0; j < n; j++) {
+      var r = document.createElement("i"), a = off + j * 360 / n, d = 18 + Math.random() * 8;
+      k.appendChild(r);
+      r.animate([
+        { transform: "rotate(" + a + "deg) translateY(-6px) scaleY(.4)", opacity: 1 },
+        { transform: "rotate(" + a + "deg) translateY(-" + d + "px) scaleY(1)", opacity: 1, offset: .55 },
+        { transform: "rotate(" + a + "deg) translateY(-" + (d + 6) + "px) scaleY(.2)", opacity: 0 }
+      ], { duration: 480, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" });
+    }
+    document.body.appendChild(k);
+    setTimeout(function () { k.remove(); }, 600);
+  }
+  window.addEventListener("pointerdown", function (e) {
+    el.classList.add("down");
+    if (e.pointerType === "mouse" && e.button === 0 && !(e.target.closest && e.target.closest("input,textarea,select,[contenteditable]"))) spark(e.clientX, e.clientY);
+  });
   window.addEventListener("pointerup", function () { el.classList.remove("down"); });
   document.addEventListener("pointerover", function (e) {
     var t = e.target;
