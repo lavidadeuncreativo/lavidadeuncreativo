@@ -39,6 +39,17 @@
         .then(function () { btn.disabled = false; });
     });
   });
+  /* Prueba social: cuántos hay en la comunidad (api/comunidad.js lee el total real de Kit).
+     Desde 100 se muestra el número; antes, "Sé de los primeros 100"; si no hay dato, no se muestra nada. */
+  var proof = document.querySelectorAll("[data-kit-proof]");
+  if (proof.length) {
+    fetch("/api/comunidad").then(function (r) { return r.json(); }).then(function (j) {
+      var n = j && typeof j.total === "number" ? j.total : null;
+      if (n === null) return;
+      var txt = n >= 100 ? "Ya somos " + n.toLocaleString("es-MX") : "Sé de los primeros 100";
+      Array.prototype.forEach.call(proof, function (el) { el.textContent = txt; el.hidden = false; });
+    }).catch(function () {});
+  }
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-apoyo]"); if (!b || !window.Apoyo) return;
     e.preventDefault(); window.Apoyo.abrir();

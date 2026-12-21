@@ -85,3 +85,21 @@ html.fondo-dark body.hm .hm-chip,html.fondo-dark body.hm .hm-label{background:#1
 html.fondo-dark body.hm .hm-chip.dark{background:var(--ink);color:#0e0e0e}
 html.fondo-dark body.hm .hm-reads li a,html.fondo-dark body.hm .hm-reads .k,html.fondo-dark body.hm .hm-reads .t{color:var(--ink)}
 html.fondo-dark .hm-join-box{background:#171717}
+
+/* ---------- Tarjeta de la comunidad en el hero ---------- */
+.hm-club{margin:26px auto 0;width:min(580px,100%);padding:16px 16px 12px;border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:26px;background:color-mix(in srgb,var(--card,#fff) 60%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hm-club .hm-join{margin-top:12px}
+.hm-club-top{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0;font-size:12.5px;font-weight:600}
+.hm-club-tag{padding:4px 10px;border-radius:999px;border:1px solid var(--ink);color:var(--ink)}
+.hm-club-proof{color:var(--mut)}
+.hm-club-proof:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#2fb05f;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 3px color-mix(in srgb,#2fb05f 22%,transparent)}
+.hm-club-txt{margin:10px auto 0;max-width:470px;font-size:15px;line-height:1.45;color:var(--ink);text-wrap:balance}
+@media (max-width:560px){.hm-club{padding:14px 10px 10px;border-radius:22px}}
+
+/* ---------- "Lo último que hice": 8 máximo, avanza con el scroll de la página (assets/lista.js) ---------- */
+.hm-reads.lista-on .hm-reads-box{max-height:none;overflow:visible;overscroll-behavior:auto;-webkit-mask-image:none;mask-image:none}
+.hm-reads.pegada .hm-pin{position:sticky;top:96px}
+.hm-reads.pegada .hm-reads-box{max-height:calc(5 * 81px);overflow:clip;overscroll-behavior:auto;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.hm-reads.pegada .hm-reads-box.end{-webkit-mask-image:none;mask-image:none}
+.hm-reads.pegada ol{will-change:transform}
+.hm-reads-more a{color:var(--ink);font-weight:600}

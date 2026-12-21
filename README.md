@@ -65,9 +65,15 @@
 ## Inicio: tira del blog, apariencia al azar y cursor
 - **Apariencia al azar** (`assets/fondo.js`): botón 🎲 abajo a la izquierda con el motor de fondo de Bruma (solo la bruma de luz, sin halftone) y a veces grano. Cada clic alterna claro y oscuro; en oscuro el inicio cambia de colores con `html.fondo-dark` (estilos al final de `home-v3.css`). También cambia el footer (`shader-footer.js` expone `window.FooterShader.colores()` y `.original()`) con una paleta propia, a 120°–220° del tono del fondo para que nunca sean iguales. Se guarda en `localStorage` (`lvdc-apariencia`); ↺ regresa al fondo y footer originales.
 - **Cursor** (`assets/cursor.js`): la flecha crece 2.4 veces (con rebote) al pasar por links y botones.
-- **Lo último que hice:** la lista vertical de siempre (antes "Lo último que escribí").
+- **Lo último que hice** (`assets/lista.js`): máximo 8 artículos. En compu la sección se queda fija y la lista avanza con el scroll de la página (sin caja con scroll propio, así la rueda nunca se atora). En celular se ven los 8 completos.
+- **Negocios activos:** antes "Mis otros proyectos".
+- **Idioma:** se quitó el botón ES/EN (`i18n.js` ya no se carga en ninguna página; el archivo se conserva por si se regresa).
 
 ## Recursos del blog solo con correo (assets/recursos.js)
 - `post.js` lo carga en cualquier artículo con descargas (`a[download]` o links a `/media/` .pdf, .md, .zip, .csv, .xlsx, .docx).
 - Al dar clic pide el correo, lo suscribe a Kit por `/api/suscribir` y baja el archivo. El navegador lo recuerda (`lvdc-comunidad`) y las siguientes descargas bajan directo.
 - Es un candado amable: los archivos siguen en su dirección pública.
+
+## Prueba social de la comunidad
+- `api/comunidad.js` lee el total de suscriptores activos de Kit con la variable de entorno `KIT_API_KEY` (Kit → Settings → Developer → API Key v4) y lo guarda 1 hora en caché.
+- En el hero (`[data-kit-proof]`): desde 100 dice "Ya somos N"; con menos, "Sé de los primeros 100"; sin la variable o si Kit no responde, no se muestra nada. Nunca se inventa un número.
