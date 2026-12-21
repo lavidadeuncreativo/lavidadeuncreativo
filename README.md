@@ -42,7 +42,7 @@
 - Para poner el formulario en otra página: copia el `<form class="hm-join" data-kit>` del inicio y agrega `home-v3.css` y `comunidad.js`.
 
 ## Inicio v3
-- Orden: hero (una sola promesa + formulario + botones), Herramientas gratis, Lo último que escribí, Mis otros proyectos (Entre vivos y muertos, Antojo, Los Muertos Mezcal y la playlist). Estilos en `assets/home-v3.css`.
+- Orden: hero de pantalla completa (la marca grande "lavidadeuncreativo.", la promesa, el formulario, los botones y Sígueme en Threads, Instagram y LinkedIn; en el inicio se esconde el logo del menú para no repetirlo), Herramientas gratis, Lo último que escribí, Mis otros proyectos (Entre vivos y muertos, Antojo, Los Muertos Mezcal y la playlist). Estilos en `assets/home-v3.css`.
 - La regla de "tarjeta grande = artículo más reciente" ya no aplica: el inicio no tiene tarjeta grande. El color de las ondas sigue en el `<body>`.
 
 ## Barra de apoyo (assets/apoyo.js)
