@@ -26,8 +26,9 @@
         body: JSON.stringify({ email: v, sitio: trampa ? trampa.value : "" })
       }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
         .then(function (x) {
-          if (x.ok) { f.classList.add("hecho"); email.value = ""; decir(MSG.ok, "ok"); }
+          if (x.ok) { try { localStorage.setItem("lvdc-comunidad", JSON.stringify({ t: Date.now() })); } catch (er) {} f.classList.add("hecho"); email.value = ""; decir(MSG.ok, "ok"); }
           else if (x.j && x.j.error === "verificar" && /^https:\/\/app\.kit\.com\//.test(x.j.url || "")) {
+            try { localStorage.setItem("lvdc-comunidad", JSON.stringify({ t: Date.now() })); } catch (er) {}
             decir(MSG.verificar, "ok");
             var a = document.createElement("a"); a.href = x.j.url; a.target = "_blank"; a.rel = "noopener";
             a.textContent = "Confirmar aquí ↗"; a.style.fontWeight = "700"; a.style.textDecoration = "underline";

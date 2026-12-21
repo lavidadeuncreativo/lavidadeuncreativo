@@ -77,3 +77,9 @@
 ## Prueba social de la comunidad
 - `api/comunidad.js` lee el total de suscriptores activos de Kit con la variable de entorno `KIT_API_KEY` (Kit → Settings → Developer → API Key v4) y lo guarda 1 hora en caché.
 - En el hero (`[data-kit-proof]`): desde 100 dice "Ya somos N"; con menos, "Sé de los primeros 100"; sin la variable o si Kit no responde, no se muestra nada. Nunca se inventa un número.
+
+## Puerta de la comunidad en las herramientas (assets/puerta.js)
+- Bruma y Sintétiko Lab piden unirse a la comunidad (correo a Kit por `/api/suscribir`) antes de usarse. Se carga en el `<head>` sin `defer`, con `data-nombre`.
+- Quien ya dio su correo (inicio, descarga del blog o la puerta) tiene `lvdc-comunidad` en `localStorage` y entra directo. En otro navegador basta con volver a poner el correo.
+- Para una herramienta nueva: `<script src="/assets/puerta.js?v=20261221a" data-nombre="Nombre"></script>` antes de `</head>`.
+- Es un candado amable, no seguridad.
