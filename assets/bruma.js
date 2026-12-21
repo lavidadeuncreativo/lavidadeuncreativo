@@ -702,6 +702,15 @@
   // Toca un espacio vacío para crear un bloque. Arrástralo para moverlo, estira su borde de abajo
   // para cambiar la duración, doble clic para editar el texto. Todo se ajusta en pasos de 15 minutos.
   const PRIO = [["Alta", "#ef4444"], ["Media", "#f59e0b"], ["Baja", "#9ca3af"]];
+  // Cada bloque nuevo toma un color distinto en automático (el menos usado del día)
+  const BLOCK_COLORS = ["#ff6a2b", "#7b5cff", "#12a874", "#2b8cff", "#ff4f8b", "#e0a100", "#0ea5a5", "#b5552d"];
+  function nextColor() {
+    const used = BLOCK_COLORS.map((_, i) => (S.todos || []).filter(t => t.c === i).length);
+    const last = S.todos && S.todos.length ? S.todos[S.todos.length - 1].c : -1;
+    let best = 0;
+    used.forEach((n, i) => { if (i !== last && (n < used[best] || best === last)) best = i; });
+    return best;
+  }
   const H0 = 6, H1 = 24, PX = 46, STEP = 15;
   const toMin = s => { if (!s) return null; const [h, m] = s.split(":").map(Number); return h * 60 + m; };
   const fmtM = m => `${Math.floor(m / 60)}:${pad(m % 60)}`;
@@ -716,6 +725,7 @@
       let start = toMin(t.time); if (start == null) { start = next; next += 30; }
       return { t: t.t, start: Math.max(H0 * 60, Math.min(H1 * 60 - 30, start)), dur: 30, p: t.p == null ? 1 : t.p, done: !!t.done };
     });
+    S.todos.forEach((t, i) => { if (t.c == null) t.c = i % BLOCK_COLORS.length; });
     S.notes = (S.notes || []).filter(n => n.t !== "Toma agua 💧");
     save(); renderNotes();
   })();
@@ -739,6 +749,7 @@
       const b = document.createElement("div");
       b.className = "blk" + (t.done ? " done" : "") + (t.dur <= 30 ? " short" : "");
       b.style.setProperty("--pc", PRIO[t.p][1]);
+      b.style.setProperty("--bc", BLOCK_COLORS[t.c % BLOCK_COLORS.length]);
       b.style.top = (t.start - H0 * 60) / 60 * PX + "px";
       b.style.height = Math.max(STEP, t.dur) / 60 * PX - 2 + "px";
       b.style.left = `calc(${col / ncol * 100}% + 1px)`; b.style.width = `calc(${100 / ncol}% - 3px)`;
@@ -800,7 +811,7 @@
   }
   function createAt(start, title) {
     const st = Math.max(H0 * 60, Math.min(H1 * 60 - 30, start));
-    S.todos.push({ t: title || "", start: st, dur: 30, p: newPrio, done: false });
+    S.todos.push({ t: title || "", start: st, dur: 30, p: newPrio, done: false, c: nextColor() });
     if (!title) editIdx = S.todos.length - 1;
     save(); renderTodos();
   }
@@ -815,8 +826,11 @@
   $("todoPrio").onclick = () => setNewPrio((newPrio + 1) % 3);
   function addTodo() {
     const v = $("todoText").value.trim(); if (!v) return;
-    // va al siguiente espacio de 15 minutos a partir de ahora
-    createAt(Math.ceil((nowM() + 1) / STEP) * STEP, v); $("todoText").value = "";
+    // va al siguiente hueco libre de 30 minutos a partir de ahora
+    let st = Math.max(H0 * 60, Math.ceil((nowM() + 1) / STEP) * STEP);
+    const busy = m => S.todos.some(t => !t.done && m < t.start + t.dur && m + 30 > t.start);
+    while (busy(st) && st < H1 * 60 - 30) st += STEP;
+    createAt(st, v); $("todoText").value = "";
   }
   $("todoAdd").onclick = addTodo;
   $("todoText").onkeydown = e => { if (e.key === "Enter") addTodo(); };
