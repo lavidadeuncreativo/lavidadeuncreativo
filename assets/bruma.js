@@ -264,7 +264,7 @@
     if (!ids.length) { $("sub").textContent = "No se pudo leer la playlist"; return; }
     Q.items = ids.map(id => ({ id, title: null, artist: null }));
     buildOrder(false);
-    if (cueOnly) { cueOnly = false; const it = curItem(); if (it) yt.cueVideoById(it.id); renderNow(); renderQueue(); $("sub").textContent = "Lista para sonar · dale play"; }
+    if (cueOnly) { cueOnly = false; const it = curItem(); if (it && yt.cueVideoById) yt.cueVideoById(it.id); renderNow(); renderQueue(); $("sub").textContent = "Lista para sonar · dale play"; }
     else playCurrent();
     fetchTitles(pl, ids);
   }
