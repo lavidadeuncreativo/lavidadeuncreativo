@@ -233,7 +233,7 @@
   }
 
   // YouTube: el reproductor se queda visible (lo piden las reglas de YouTube), pero tú controlas la cola
-  let yt = null, ytState = -1, ytApi, ytReadyP, pendingPl = null, cueTimer;
+  let yt = null, ytState = -1, ytApi, ytReadyP, pendingPl = null, cueTimer, cueOnly = false;
   function loadYT() {
     return ytApi || (ytApi = new Promise((res, rej) => {
       if (window.YT && YT.Player) return res();
@@ -247,8 +247,10 @@
         events: { onReady: () => res(), onStateChange: onYT } });
     })));
   }
-  async function selectPlaylist(pl) {
-    audio.pause(); source = "yt"; curPl = pl; pendingPl = pl;
+  // play = false: deja la lista puesta y lista para sonar, sin arrancar (así entra Bruma)
+  async function selectPlaylist(pl, play = true) {
+    audio.pause(); source = "yt"; curPl = pl; pendingPl = pl; cueOnly = !play;
+    if (S.lastPl !== pl.id) { S.lastPl = pl.id; save(); }
     Q.items = []; Q.order = []; Q.pos = 0; renderSources(); renderQueue();
     $("title").textContent = pl.name; $("sub").textContent = "Cargando la lista…"; $("art").className = "art yt" + (S.video ? " big" : "");
     try { await ensurePlayer(); } catch (e) { $("sub").textContent = "No se pudo cargar YouTube"; return; }
@@ -261,7 +263,10 @@
     const ids = (yt.getPlaylist && yt.getPlaylist()) || [];
     if (!ids.length) { $("sub").textContent = "No se pudo leer la playlist"; return; }
     Q.items = ids.map(id => ({ id, title: null, artist: null }));
-    buildOrder(false); playCurrent(); fetchTitles(pl, ids);
+    buildOrder(false);
+    if (cueOnly) { cueOnly = false; const it = curItem(); if (it) yt.cueVideoById(it.id); renderNow(); renderQueue(); $("sub").textContent = "Lista para sonar · dale play"; }
+    else playCurrent();
+    fetchTitles(pl, ids);
   }
   async function fetchTitles(pl, ids) {
     for (let i = 0; i < ids.length; i += 50) {
@@ -1163,15 +1168,59 @@
     arranging = true; WIDGETS.forEach(k => showWidget(k, v.open.includes(k))); arranging = false;
     arrangeAll(); closeViews();
   }
+  // Compartir una vista: va en el link (#vista=...), sin servidor. Al abrirlo se agrega a "Tus vistas".
+  const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  function cleanView(v) {
+    if (!v || typeof v !== "object") return null;
+    const hex = x => typeof x === "string" && /^#[0-9a-f]{6}$/i.test(x) ? x : null;
+    const open = Array.isArray(v.open) ? v.open.filter(k => WIDGETS.includes(k)) : [];
+    const order = Array.isArray(v.order) ? v.order.filter(k => WIDGETS.includes(k)) : null;
+    const size = {};
+    if (v.size && typeof v.size === "object") WIDGETS.forEach(k => { const z = v.size[k];
+      if (z && typeof z === "object") size[k] = { span: Math.max(1, Math.min(4, z.span | 0)) || undefined, h: Math.max(0, Math.min(1400, z.h | 0)) || 0 }; });
+    return { name: String(v.name || "Vista compartida").slice(0, 24), open, order, size,
+      base: hex(v.base) || "#fbd5b5", acc: hex(v.acc) || "#ff6a2b", style: v.style === "halftone" ? "halftone" : "bruma", bare: !!v.bare };
+  }
+  function shareView(v, btn) {
+    const url = location.origin + "/bruma#vista=" + b64(cleanView(v));
+    const ok = () => { btn.textContent = "Link copiado ✓"; setTimeout(renderViews, 1400); };
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(ok, () => { window.prompt("Copia este link:", url); });
+  }
+  try {
+    const m = location.hash.match(/^#vista=([\w-]+)$/);
+    if (m) {
+      const raw = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      const v = cleanView(JSON.parse(decodeURIComponent(escape(atob(raw)))));
+      history.replaceState(null, "", location.pathname);
+      if (v) { S.views = (S.views || []).filter(x => x.name !== v.name); S.views.push(v); if (S.views.length > 8) S.views.shift(); save();
+        setTimeout(() => applyView(v), 900); }
+    }
+  } catch (e) {}
   function renderViews() {
     const el = $("viewList"); el.innerHTML = "";
     const row = (v, mine, k) => {
-      const b = document.createElement("button"); b.className = "vrow";
+      const b = document.createElement("div"); b.className = "vrow"; b.tabIndex = 0; b.setAttribute("role", "button");
       const sw = v.tone != null ? TONES[v.tone] : [null, v.base, v.acc];
-      b.innerHTML = `<i style="background:radial-gradient(circle at 70% 30%,${sw[2]},${sw[1]} 75%)"></i><span><b></b><small></small></span>${mine ? '<em class="vx" role="button" aria-label="Borrar vista">✕</em>' : ""}`;
+      b.innerHTML = `<i style="background:radial-gradient(circle at 70% 30%,${sw[2]},${sw[1]} 75%)"></i><span><b></b><small></small></span>` +
+        (mine ? `<span class="vact"><em data-a="ren" title="Cambiar nombre">✎</em><em data-a="upd" title="Guardar lo que tienes ahora en esta vista">⟳</em><em data-a="shr" title="Copiar link para compartir">⧉</em><em data-a="del" title="Borrar vista">✕</em></span>` : "");
       b.querySelector("b").textContent = v.name;
       b.querySelector("small").textContent = mine ? `${v.open.length} widgets` : v.hint;
-      b.onclick = e => { if (e.target.closest(".vx")) { S.views.splice(k, 1); save(); renderViews(); return; } applyView(v); };
+      b.onclick = e => {
+        const a = e.target.closest("[data-a]"); if (b.querySelector("input")) return;
+        if (!a) return applyView(v);
+        const act = a.dataset.a, small = b.querySelector("small");
+        if (act === "del") { S.views.splice(k, 1); save(); renderViews(); }
+        else if (act === "upd") { S.views[k] = snapshot(v.name); save(); small.textContent = "Actualizada con lo que tienes ahora ✓"; setTimeout(renderViews, 1400); }
+        else if (act === "shr") shareView(v, small);
+        else if (act === "ren") {
+          const inp = document.createElement("input"); inp.type = "text"; inp.maxLength = 24; inp.value = v.name; inp.className = "vren";
+          const nb = b.querySelector("b"); nb.replaceWith(inp); inp.focus(); inp.select();
+          const done = keep => { if (keep && inp.value.trim()) { S.views[k].name = inp.value.trim().slice(0, 24); save(); } renderViews(); };
+          inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter") done(true); if (ev.key === "Escape") done(false); };
+          inp.onblur = () => done(true);
+        }
+      };
+      b.onkeydown = e => { if (e.key === "Enter" && e.target === b) applyView(v); };
       el.appendChild(b);
     };
     const h1 = document.createElement("p"); h1.className = "vh"; h1.textContent = "Plantillas"; el.appendChild(h1);
@@ -1266,6 +1315,14 @@
   setLock(S.lock);
   ["mousemove", "pointerdown", "keydown", "touchstart", "wheel"].forEach(ev => addEventListener(ev, wake, { passive: true }));
   wake();
+
+  // ---------- Al entrar, tu última playlist (o wake and make) ya está puesta ----------
+  setTimeout(() => {
+    if (source || mobile()) return;
+    const all = PLAYLISTS.filter(p => !(S.hidePl || []).includes(p.id)).concat(S.myPls || []);
+    const pl = all.find(p => p.id === S.lastPl) || all[0];
+    if (pl) selectPlaylist(pl, false);
+  }, 1200);
 
   // ---------- Teclado ----------
   addEventListener("keydown", e => {

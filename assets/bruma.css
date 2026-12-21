@@ -463,3 +463,13 @@ body.hid{cursor:none}
 body.hid .stage{cursor:default}
 
 .tree-go{display:block;width:100%;margin-top:10px;height:36px}
+
+/* Editar vistas */
+.vrow{cursor:pointer}
+.vrow>span:not(.vact){flex:1;min-width:0}
+.vact{display:flex;gap:2px;opacity:0;transition:opacity .2s}
+.vrow:hover .vact,.vrow:focus-within .vact{opacity:1}
+@media (hover:none){.vact{opacity:1}}
+.vact em{font-style:normal;font-size:13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
+.vact em:hover{background:var(--glass2);color:var(--txt)}
+.vren{font:600 14px/1.2 inherit;font-family:inherit;width:100%;border:0;border-radius:8px;padding:3px 6px;background:var(--glass2);color:var(--txt);outline:none}

@@ -1,12 +1,11 @@
 /* Preloader de Bruma: el mismo de la página de inicio (palabra por palabra y una cortina que sube),
    pero en blanco y con su propia frase. Usa la clase .bpre para no chocar con otros estilos.
-   Sale una vez por visita, dura menos de 3 s, se salta con clic o tecla y no aparece con "reducir movimiento".
+   Sale cada vez que entras o recargas, dura menos de 3 s, se salta con clic o tecla y no aparece con "reducir movimiento".
    La primera vez dice "Bruma, un espacio para ti". Si el navegador ya te conoce, dice "Bienvenido de vuelta"
    sobre el fondo de colores (con tus tonos) y es más corto. */
 (function () {
   "use strict";
   var d = document, html = d.documentElement, KEY = "pl-seen-bruma";
-  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var back = false, base = "#fbd5b5", acc = "#ff6a2b";
   try {
