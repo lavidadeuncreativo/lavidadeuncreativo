@@ -597,6 +597,7 @@
     dockLive();
   }
   function timerMain() {
+    setTimeout(() => { try { renderTree(); } catch (e) {} });
     ctx(); // deja listo el audio para la campana
     if (T.state === "idle" || T.state === "done") { T.total = T.left = S.tMin * 60000; T.end = performance.now() + T.total; T.state = "run"; }
     else if (T.state === "run") { T.left = T.end - performance.now(); T.state = "pause"; }
@@ -938,7 +939,9 @@
     $("treeName").textContent = STAGES[k][1];
     const st = streak();
     $("treeMin").textContent = `${m} min de enfoque` + (st ? ` · 🔥 ${st} ${st === 1 ? "día" : "días"} seguidos` : "");
-    $("treeNext").textContent = next ? `Faltan ${next[0] - m} min para ${next[1].toLowerCase()}` : "Llegaste a la última etapa ✦";
+    $("treeNext").textContent = !m ? "Cada sesión que terminas en el Temporizador lo riega: 1 minuto de enfoque es 1 gota. Planta la semilla con tu primera sesión."
+      : next ? `Cada sesión que terminas lo hace crecer. Faltan ${next[0] - m} min para que sea ${next[1].toLowerCase()}.` : "Llegaste a la última etapa ✦ Sigue regándolo para mantener tu racha.";
+    $("treeGo").textContent = T.state === "run" ? "Lo estás regando ahorita 💧" : "Regarlo: empezar una sesión";
     $("treeBar").style.width = (next ? (m - STAGES[k][0]) / (next[0] - STAGES[k][0]) * 100 : 100) + "%";
 
     if (grew) { const w = $("w-arbol"); w.classList.remove("grew"); void w.offsetWidth; w.classList.add("grew"); }
@@ -950,6 +953,11 @@
     save(); renderTree(stageOf(S.focusMin) > before);
     if (stageOf(S.focusMin) > before) { $("treeName").textContent = STAGES[stageOf(S.focusMin)][1] + " ✦"; }
   }
+  $("treeGo").onclick = () => {
+    if (!S.open.timer) showWidget("timer", true);
+    if (T.state !== "run") timerMain();
+    renderTree();
+  };
   renderTree();
 
   // ---------- Widgets: grid de columnas (tipo iOS) ----------
@@ -975,11 +983,13 @@
     cols = Math.max(1, Math.floor((avail + GAP) / (COLMIN + GAP)));
     colW = (avail - (cols - 1) * GAP) / cols;
   }
-  const spanOf = id => Math.max(1, Math.min(cols, MAXSPAN[id] || 2, (S.size[id] && S.size[id].span) || SPAN[id] || 1));
+  // Widgets que, para que todo quepa, se muestran temporalmente a su tamaño normal (tu tamaño se queda guardado)
+  let squeeze = new Set();
+  const spanOf = id => Math.max(1, Math.min(cols, MAXSPAN[id] || 2, (!squeeze.has(id) && S.size[id] && S.size[id].span) || SPAN[id] || 1));
   let lastOver = 0;
   const widthOf = s => s * colW + (s - 1) * GAP;
   function applySize(id) {
-    const el = W(id), z = S.size[id] || {};
+    const el = W(id), z = squeeze.has(id) ? {} : (S.size[id] || {});
     if (mobile()) { el.style.width = ""; el.style.height = ""; el.classList.remove("sized"); return; }
     el.style.width = widthOf(spanOf(id)) + "px";
     if (z.h) { el.style.height = z.h + "px"; el.classList.add("sized"); } else { el.style.height = ""; el.classList.remove("sized"); }
@@ -994,9 +1004,11 @@
   // que queda (con scroll adentro). Regresa cuánto se sale de la pantalla (0 = todo cabe).
   function layoutWith(colmin, ids) {
     measureGridWith(colmin);
-    const limit = VH() - 92, maxH = Math.max(260, limit - TOP);
+    // el límite es el borde de arriba del dock, medido en pantalla (no se escala con el zoom)
+    const limit = (innerHeight - 92) / Z, maxH = Math.max(260, limit - TOP);
     ids.forEach(k => { applySize(k); const el = W(k); el.style.maxHeight = maxH + "px";
-      if (S.size[k] && S.size[k].h > maxH) { S.size[k].h = maxH; el.style.height = maxH + "px"; } });
+      const z = squeeze.has(k) ? null : S.size[k];
+      if (z && z.h > maxH) el.style.height = maxH + "px"; });
     const heights = new Array(cols).fill(TOP), place = {}; let over = 0;
     ids.forEach(k => {
       const s = spanOf(k); let best = 0, bestTop = Infinity;
@@ -1011,8 +1023,9 @@
   function arrangeAll(animate) {
     if (mobile()) { setZ(1); return; }
     const ids = S.order.filter(k => S.open[k]);
+    squeeze = new Set();
     // primero columnas cómodas; luego más angostas; y si aun así no cabe, escala un poco todo
-    const tries = [[1, 290], [1, 262], [.9, 262], [.82, 262], [.75, 262]];
+    const tries = [[1, 290], [1, 262], [.9, 262], [.82, 262], [.75, 262], [.68, 250], [.62, 240]];
     let best = null, last = null;
     for (const [z, cm] of tries) {
       setZ(z); const r = layoutWith(cm, ids); r.cm = cm; r.z = z; last = r;
@@ -1023,7 +1036,7 @@
     if (best.over > 0 && !document.querySelector(".wd.rsz")) {
       const big = ids.filter(k => S.size[k]).sort((a, b) => W(b).offsetWidth * W(b).offsetHeight - W(a).offsetWidth * W(a).offsetHeight);
       for (const k of big) {
-        delete S.size[k];
+        squeeze.add(k);
         for (const [z, cm] of tries) { setZ(z); const r = layoutWith(cm, ids); r.cm = cm; r.z = z; best = r; if (r.over === 0) break; }
         if (best.over === 0) break;
       }

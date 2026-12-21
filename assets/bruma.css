@@ -461,3 +461,5 @@ body.touring .ui{opacity:1!important;pointer-events:auto!important}
 /* Esconder todo a mano: el cursor también se va */
 body.hid{cursor:none}
 body.hid .stage{cursor:default}
+
+.tree-go{display:block;width:100%;margin-top:10px;height:36px}
