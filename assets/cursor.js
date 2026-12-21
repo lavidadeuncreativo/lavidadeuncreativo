@@ -1,4 +1,4 @@
-/* Cursor tipo puntero redondeado, con una chispa al dar clic (anillo rojo de la marca + rayitas que salen). La punta va exactamente donde está el mouse (sin retraso);
+/* Cursor tipo puntero redondeado que crece (x1.6, con un círculo del color del sitio) al pasar por links y botones, con una chispa al dar clic (anillo rojo de la marca + rayitas que salen). La punta va exactamente donde está el mouse (sin retraso);
    solo la inclinación y la etiqueta usan suavizado. Se apaga en pantallas táctiles. */
 (function () {
   "use strict";
@@ -8,10 +8,10 @@
   var st = document.createElement("style");
   st.textContent =
     "html.cur,html.cur *{cursor:none!important}html.cur :is(input,textarea,select,[contenteditable]){cursor:auto!important}" +
-    ".cur-a{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:48px;height:48px;margin:-7px 0 0 -7px;opacity:0;transition:opacity .18s;will-change:transform;contain:layout style}" +
-    ".cur-a i{display:block;width:100%;height:100%;transform-origin:7px 7px;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}" +
+    ".cur-a{position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;width:34px;height:34px;margin:-5px 0 0 -5px;opacity:0;transition:opacity .18s;will-change:transform;contain:layout style}" +
+    ".cur-a i{display:block;width:100%;height:100%;transform-origin:5px 5px;transition:transform .45s cubic-bezier(.34,1.56,.64,1)}" +
     ".cur-a svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.22)) drop-shadow(0 8px 18px rgba(0,0,0,.12))}" +
-    ".cur-a.hov i{transform:scale(1.14)}.cur-a.down i{transform:scale(.86);transition-duration:.12s}.cur-a.off{opacity:0!important}" +
+    ".cur-a.hov i{transform:scale(1.6)}.cur-a.down i{transform:scale(.86);transition-duration:.12s}.cur-a.hov.down i{transform:scale(1.35)}.cur-a:before{content:'';position:absolute;left:5px;top:5px;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:color-mix(in srgb,var(--g,#c8402a) 16%,transparent);border:1.5px solid color-mix(in srgb,var(--g,#c8402a) 45%,transparent);transform:scale(.2);opacity:0;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}.cur-a.hov:before{transform:scale(1);opacity:1}.cur-a.off{opacity:0!important}" +
     ".cur-l{position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;padding:7px 12px 7px 11px;border-radius:999px;background:#111;color:#fff;" +
     "font:500 12.5px/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.18);" +
     "opacity:0;transform-origin:0 0;will-change:transform}" +
@@ -97,7 +97,7 @@
       /* Etiqueta: sigue con suavizado */
       lx += (mx - lx) * 0.2; ly += (my - ly) * 0.2;
     } else { lx = mx; ly = my; }
-    if (label) lab.style.transform = "translate3d(" + (lx + 34).toFixed(1) + "px," + (ly + 40).toFixed(1) + "px,0)";
+    if (label) lab.style.transform = "translate3d(" + (lx + 30).toFixed(1) + "px," + (ly + 36).toFixed(1) + "px,0)";
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
