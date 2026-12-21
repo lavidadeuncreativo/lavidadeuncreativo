@@ -1,5 +1,6 @@
 /* Apariencia al azar del inicio: un botón 🎲 que pone un fondo de color al azar con el motor de Bruma
    (la bruma de luz en WebGL, sin halftone) y a veces grano de película. Cada clic alterna: claro, oscuro, claro, oscuro…
+   El footer también cambia (assets/shader-footer.js), con una paleta propia que nunca es igual a la del fondo.
    En oscuro el inicio cambia sus colores (clase "fondo-dark" en <html>, estilos en home-v3.css).
    La elección se guarda en el navegador (localStorage "lvdc-apariencia") y ↺ regresa al fondo original del sitio. */
 (function () {
@@ -85,6 +86,7 @@
     if (!S) {
       root.classList.remove("fondo-on", "fondo-dark"); grano.style.opacity = 0;
       root.style.removeProperty("--fondo-op"); document.body.style.removeProperty("--g");
+      if (window.FooterShader) window.FooterShader.original();
       reset.hidden = true; try { localStorage.removeItem(KEY); } catch (e) {} return;
     }
     root.style.setProperty("--fondo-op", "1");
@@ -92,15 +94,23 @@
     grano.style.mixBlendMode = S.dark ? "screen" : "multiply";
     document.body.style.setProperty("--g", S.ink);
     grano.style.opacity = S.grain;
+    if (!S.pie) S.pie = pie(S);
+    if (window.FooterShader) window.FooterShader.colores(S.pie);
     resize(); dibujar(performance.now());
     root.classList.add("fondo-on"); reset.hidden = false;
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
     if (animar) { caja.classList.remove("gira"); void caja.offsetWidth; caja.classList.add("gira"); }
   }
+  // El footer lleva su propia paleta: un tono lejano al del fondo (entre 120° y 220° de distancia), con el texto blanco legible.
+  function pie(sel) {
+    var h0 = sel && sel.hue != null ? sel.hue : Math.random() * 360, fh = (h0 + 120 + Math.random() * 100) % 360;
+    return [hsl2hex(fh, 70, 30), hsl2hex((fh + 25) % 360, 80, 47), hsl2hex((fh + 330) % 360, 65, 60)];
+  }
   function azar() {
     // Alterna: si lo último fue claro, ahora oscuro, y al revés. La primera vez es claro.
     var dark = !!(S && !S.dark), hue = Math.random() * 360, alt = Math.random() < .5 ? 0 : 25 + Math.random() * 20;
-    return {
+    var sel = {
+      hue: hue,
       dark: dark,
       base: dark ? hsl2hex(hue, 25 + Math.random() * 15, 6) : hsl2hex(hue, 30 + Math.random() * 15, 95),
       acc: hsl2hex((hue + alt) % 360, 80 + Math.random() * 20, dark ? 52 + Math.random() * 8 : 55 + Math.random() * 8),
@@ -109,6 +119,8 @@
       cell: 10,
       grain: [0, .08, .14][Math.floor(Math.random() * 3)]
     };
+    sel.pie = pie(sel);
+    return sel;
   }
   var last = 0;
   function dibujar(now) {
