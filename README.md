@@ -35,6 +35,20 @@
 - El nombre se escribe Sintétiko Lab (con acento); la URL y los nombres de archivo van sin acento.
 - Artículo: `/blog/sintetiko-lab-looks-de-rollo`.
 
+## Comunidad (newsletter en Kit)
+- El hero del inicio tiene el formulario (`form[data-kit]`). `assets/comunidad.js` manda el correo a `api/suscribir.js` con fetch (el CSP tiene `form-action 'none'`, así que no se envía como formulario normal).
+- `api/suscribir.js` lo pasa al formulario público de Kit "Comunidad web" (ID 10366136; se puede cambiar con la variable de entorno `KIT_FORM_ID` en Vercel). No usa API key. Tiene un campo trampa (`sitio`) contra bots.
+- Kit manda el correo de confirmación (double opt-in). Después de confirmar, Kit redirige a `/gracias` (se configura en Kit: el formulario → Settings).
+- Para poner el formulario en otra página: copia el `<form class="hm-join" data-kit>` del inicio y agrega `home-v3.css` y `comunidad.js`.
+
+## Inicio v3
+- Orden: hero de pantalla completa (la marca grande "lavidadeuncreativo.", la promesa, el formulario, los botones y Sígueme en Threads, Instagram y LinkedIn; en el inicio se esconde el logo del menú para no repetirlo), Herramientas gratis, Lo último que escribí, Mis otros proyectos (Entre vivos y muertos, Antojo, Los Muertos Mezcal y la playlist). Estilos en `assets/home-v3.css`.
+- La regla de "tarjeta grande = artículo más reciente" ya no aplica: el inicio no tiene tarjeta grande. El color de las ondas sigue en el `<body>`.
+
+## Barra de apoyo (assets/apoyo.js)
+- Está en: Bruma, Sintétiko Lab (60 s, desde la 2ª visita), todos los artículos de `/blog` (al leer el 60%, desde la 1ª visita) y el inicio y `/gracias` solo con el botón "Invítame algo" (`data-auto="no"`).
+- No está en Entre vivos y muertos: son casos reales con víctimas y pedir donativos ahí se siente fuera de lugar.
+- Cualquier botón con `data-apoyo` abre las opciones (`window.Apoyo.abrir()`, en `comunidad.js`).
 ## Barra de apoyo en artículos nuevos
 - `assets/post.js` agrega la barra de apoyo (`assets/apoyo.js`, modo guía, al leer el 60%) a cualquier página en `/blog/<slug>` que no la traiga ya. Así los artículos que se publiquen después la tienen sin hacer nada.
 - Si un artículo trae su propia línea de `apoyo.js`, se respeta esa y no se duplica.
