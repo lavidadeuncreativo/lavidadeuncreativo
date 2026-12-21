@@ -197,19 +197,19 @@ function compose(dst,wk,cw,ch,s){
     for(const y0 of[bh*.14,H-bh*.14-hh])for(let x=gap*.4;x<W-hw;x+=gap){o.beginPath();o.roundRect?o.roundRect(x,y0,hw,hh,hw*.25):o.rect(x,y0,hw,hh);o.fill()}
     o.drawImage(wk,px,py);
     o.fillStyle='rgba(232,134,58,.95)';o.font=`${bh*.17}px "Share Tech Mono", monospace`;o.textBaseline='middle';
-    o.textAlign='left';o.fillText('SINTETIKO LAB 400',p[0],bh*.78);o.fillText('▸ 13',p[0],H-bh*.78);
+    o.textAlign='left';o.fillText('SINTÉTIKO LAB 400',p[0],bh*.78);o.fillText('▸ 13',p[0],H-bh*.78);
     o.textAlign='right';o.fillText('12A',W-p[0],bh*.78);o.fillText('13A ▸',W-p[0],H-bh*.78);return;
   }
   if(fr==='medio'||fr==='rough'){
     o.fillStyle='#121212';o.fillRect(0,0,W,H);o.drawImage(wk,px,py);roughEdge(o,px,py,cw,ch,m,fr==='medio'?7:23);
-    if(fr==='medio'){o.fillStyle='rgba(240,196,90,.9)';o.font=`${p[2]*.26}px "Share Tech Mono", monospace`;o.textBaseline='middle';o.textAlign='left';o.fillText('120  ·  SINTETIKO LAB',px,H-p[2]*.5);o.textAlign='right';o.fillText('6',W-px,H-p[2]*.5)}
+    if(fr==='medio'){o.fillStyle='rgba(240,196,90,.9)';o.font=`${p[2]*.26}px "Share Tech Mono", monospace`;o.textBaseline='middle';o.textAlign='left';o.fillText('120  ·  SINTÉTIKO LAB',px,H-p[2]*.5);o.textAlign='right';o.fillText('6',W-px,H-p[2]*.5)}
     return;
   }
   if(fr==='slide'){
     const g=o.createLinearGradient(0,0,W,H);g.addColorStop(0,'#EEEBE4');g.addColorStop(1,'#DAD6CD');o.fillStyle=g;o.fillRect(0,0,W,H);
     o.save();o.beginPath();o.roundRect?o.roundRect(px,py,cw,ch,m*.035):o.rect(px,py,cw,ch);o.clip();o.drawImage(wk,px,py);o.restore();
     o.strokeStyle='rgba(0,0,0,.18)';o.lineWidth=Math.max(1,m*.004);o.beginPath();o.roundRect?o.roundRect(px,py,cw,ch,m*.035):o.rect(px,py,cw,ch);o.stroke();
-    o.fillStyle='rgba(60,58,54,.75)';o.font=`600 ${p[1]*.2}px Figtree, sans-serif`;o.textBaseline='middle';o.textAlign='center';o.fillText('SINTETIKO LAB',W/2,p[1]*.5);
+    o.fillStyle='rgba(60,58,54,.75)';o.font=`600 ${p[1]*.2}px Figtree, sans-serif`;o.textBaseline='middle';o.textAlign='center';o.fillText('SINTÉTIKO LAB',W/2,p[1]*.5);
     o.font=`${p[2]*.18}px "Share Tech Mono", monospace`;o.fillText(`${(FM[s.look]||F[0]).n.toUpperCase()}  ·  ${today().slice(1)}`,W/2,H-p[2]*.5);return;
   }
   o.fillStyle=fr==='polaroid'?'#F5F2EA':fr==='instax'?'#FAFAF7':'#FFFFFF';o.fillRect(0,0,W,H);

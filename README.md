@@ -4,7 +4,7 @@
 
 ## Inicio: tarjeta grande y color de las ondas
 - La tarjeta grande del inicio siempre es el artículo más reciente del blog (nunca un expediente de Entre vivos y muertos).
-- Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy durazno del artículo de Bruma: #FF6A2B, #FDA16A, #FBD5B5; `--g` #D9521A).
+- Las ondas de luz del fondo usan el color de ese artículo: cambia `--glow1`, `--glow2` y `--glow3` en el `<body>` de `index.html` (hoy rojo de cuarto oscuro del artículo de Sintétiko Lab: #E5482F, #F2876B, #F9CBBE; `--g` #C8361F).
 
 ## Bruma (/bruma)
 - Herramienta: fondo en movimiento (WebGL, estilos Bruma y Halftone) con widgets de Música, Sonidos, Temporizador, Ambiente, Hora, Calendario, Notas, Respira y Pendientes (agenda por horas de 6:00 a 24:00: tocar para crear, arrastrar para mover, estirar para cambiar duración, pasos de 15 min). Los widgets se mueven, cambian de tamaño (esquina inferior derecha, doble clic para regresar) y se pueden fijar con el candado del dock.
@@ -27,3 +27,10 @@
 - Si con todo abierto no cabe, la capa `#deck` se escala con `zoom` (0.9, 0.82 o 0.75); arrastrar y cambiar tamaño dividen entre `Z`.
 - Preloader propio en `assets/bruma-pre.js` ("Bruma, un espacio para ti", fondo blanco). Usa la clase `.bpre` porque `.pl` ya la usan los botones de playlist.
 - Agenda: 64 px por hora; el punto de cada bloque cambia su color y los signos (!! / !) su prioridad.
+
+## Sintétiko Lab (/sintetiko-lab)
+- Editor de fotos con 25 looks de rollo, 7 marcos, recorte y exportación (Completa o Instagram, o todas en .zip con JSZip desde cdnjs). Todo en el navegador (IndexedDB y localStorage con claves `cuarto-oscuro-`, el nombre anterior; no cambiarlas).
+- Archivos: `sintetiko-lab/index.html`, `app.js`, `font.css` (Figtree en base64) y `OFL.txt` (va junto a `font.css`). Rutas absolutas `/sintetiko-lab/...` porque el sitio usa `trailingSlash: false`.
+- Tiene su propio Content-Security-Policy en `vercel.json` (permite cdnjs, `data:` en fuentes y `blob:` en imágenes). La regla general excluye la página `/sintetiko-lab`.
+- El nombre se escribe Sintétiko Lab (con acento); la URL y los nombres de archivo van sin acento.
+- Artículo: `/blog/sintetiko-lab-looks-de-rollo`.
