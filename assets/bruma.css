@@ -425,3 +425,39 @@ body.zoomed .deck{scrollbar-width:none}
 #bViews.on{background:var(--glass2)}
 .pl .ple{position:absolute;right:25px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;opacity:.55}
 .pl .ple:hover{opacity:1;background:var(--soft)}
+
+/* Al estirar más de lo que cabe */
+.wd.limit{box-shadow:0 0 0 2px var(--acc),0 24px 70px rgba(0,0,0,.12)}
+
+/* Tu árbol */
+.tree-art{display:flex;justify-content:center;height:118px;margin:-4px 0 6px;overflow:hidden}
+.tree-art svg{display:block;height:118px;width:139px;flex:none}
+.tree-art .sway{animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+.tree-name{font-family:var(--serif);font-size:28px;line-height:1;text-align:center}
+.tree-min{text-align:center;font-size:13px;color:var(--sub);margin-top:4px}
+.tree-bar{height:6px;border-radius:9px;background:var(--soft);margin:10px 0 6px;overflow:hidden}
+.tree-bar i{display:block;height:100%;border-radius:9px;background:var(--acc);transition:width .8s var(--ease)}
+.tree-streak{font-weight:600;color:var(--txt)}
+.wd.grew .tree-art{animation:grew 1.2s var(--spring)}
+@keyframes grew{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:none}}
+.wd.sized .tree-art{flex:1;height:auto;min-height:118px}
+.wd.sized .tree-art svg{height:100%;width:auto}
+
+/* Recorrido */
+.tour{position:fixed;inset:0;z-index:40;pointer-events:none;opacity:0;transition:opacity .4s var(--ease)}
+.tour.on{opacity:1;pointer-events:auto}
+.tour-hole{position:fixed;border-radius:30px;box-shadow:0 0 0 9999px rgba(20,16,12,.42);transition:all .5s var(--spring);pointer-events:none}
+.tour-card{position:fixed;padding:16px 16px 12px;border-radius:22px;background:#fffdf9;color:#1c1712;box-shadow:0 24px 60px rgba(0,0,0,.25);transition:left .5s var(--spring),top .5s var(--spring)}
+.tour-card h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1;margin:2px 0 6px}
+.tour-card p{font-size:14px;line-height:1.45;color:#4a443c}
+.tour-n{font-size:11px!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9a938a!important}
+.tour-b{display:flex;align-items:center;gap:6px;margin-top:12px}
+.tour-b span{flex:1}
+.tour-b .mini{background:#f1ece4;color:#1c1712}
+.tour-b .mini.on{background:#1c1712;color:#fff}
+body.touring .ui{opacity:1!important;pointer-events:auto!important}
+
+/* Esconder todo a mano: el cursor también se va */
+body.hid{cursor:none}
+body.hid .stage{cursor:default}

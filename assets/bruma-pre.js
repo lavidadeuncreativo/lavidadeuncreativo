@@ -21,12 +21,18 @@
     ".bpre.go .w>span{transform:none;filter:none;opacity:1}" +
     ".bpre.out .w>span{transform:translateY(-40%);opacity:0;filter:blur(6px);transition-duration:.6s}" +
     ".bpre small{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:500 12px/1 Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .6s .9s;color:#8d8a83}" +
-    ".bpre.go small{opacity:1}";
+    ".bpre.go small{opacity:1}" +
+    /* "Bruma" con los tonos de los fondos pasando poco a poco y puntitos de halftone encima */
+    ".bpre .cw{background:radial-gradient(circle,rgba(28,23,18,.22) 30%,transparent 33%) 0 0/5px 5px," +
+    "linear-gradient(100deg,#ff6a2b,#ff4f8b,#7b5cff,#2b8cff,#12a874,#f0b400,#ff6a2b) 0 50%/400% 100%;" +
+    "-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:600;" +
+    "animation:bpreHue 7s linear infinite}" +
+    "@keyframes bpreHue{to{background-position:5px 5px,400% 50%}}";
   d.head.appendChild(st);
   var en = false;
   try { en = localStorage.getItem("lang") === "en"; } catch (e) {}
-  var words = en ? [["Bruma,", 0], ["a", 0], ["space", 1], ["for", 1], ["you", 1]]
-                 : [["Bruma,", 0], ["un", 0], ["espacio", 1], ["para", 1], ["ti", 1]];
+  var words = en ? [["Bruma", 2], [",", 3], ["a", 0], ["space", 1], ["for", 1], ["you", 1]]
+                 : [["Bruma", 2], [",", 3], ["un", 0], ["espacio", 1], ["para", 1], ["ti", 1]];
   var done = false, pl;
   function finish() {
     if (done) return; done = true;
@@ -37,9 +43,11 @@
   }
   function start() {
     pl = d.createElement("div"); pl.className = "bpre"; pl.setAttribute("role", "presentation");
-    pl.innerHTML = "<p>" + words.map(function (w) {
-      return '<span class="w"><span>' + (w[1] ? "<em>" + w[0] + "</em>" : w[0]) + "</span></span>";
-    }).join(" ") + "</p><small>" + (en ? "Tap to enter" : "Toca para entrar") + "</small>";
+    pl.innerHTML = "<p>" + words.map(function (w, i) {
+      var t = w[1] === 1 ? "<em>" + w[0] + "</em>" : w[0];
+      var cls = w[1] === 2 ? ' class="cw"' : "";
+      return (w[1] === 3 || i === 0 ? "" : " ") + '<span class="w"><span' + cls + ">" + t + "</span></span>";
+    }).join("") + "</p><small>" + (en ? "Tap to enter" : "Toca para entrar") + "</small>";
     d.body.appendChild(pl);
     var para = pl.querySelector("p");
     function fit() {

@@ -7,8 +7,7 @@
 
   // ---------- Contenido ----------
   const PLAYLISTS = [
-    { id: "PLC3wJYxTjOlQ", name: "wake and make", colors: ["#fbd5b5", "#ff6a2b"] },
-    { id: "PLHyaNBfmWgIA", name: "Passw*rd", colors: ["#140b1f", "#c04cff"] }
+    { id: "PLC3wJYxTjOlQ", name: "wake and make", colors: ["#fbd5b5", "#ff6a2b"] }
   ];
   const TONES = [
     ["Durazno", "#f6f1ea", "#ff6a2b"], ["Rosa", "#f9eff1", "#ff4f8b"], ["Lavanda", "#f2effa", "#7b5cff"],
@@ -33,7 +32,7 @@
     ["fuego", "Fogata"], ["cafeteria", "Cafetería"], ["noche", "Noche"]
   ];
   const TIMES = [5, 15, 25, 45, 60, 90];
-  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj", "calendario", "notas", "respira", "pendientes"];
+  const WIDGETS = ["musica", "sonidos", "timer", "ambiente", "reloj", "calendario", "notas", "respira", "pendientes", "arbol"];
   const mobile = () => matchMedia("(max-width:700px)").matches;
   const setT = (id, v) => { const el = $(id); el.classList.toggle("on", v); el.setAttribute("aria-pressed", v); };
 
@@ -45,7 +44,8 @@
   const DEF = { base: TONES[0][1], acc: TONES[0][2], tone: 0, cycle: false, speed: 1, grain: .05, react: true,
     ambVol: .6, fade: true, big: true, tMin: 25, pos: {}, size: {}, lock: false, phrase: "", style: "bruma", video: false,
     notes: [], bare: false,
-    open: { musica: true, sonidos: false, timer: true, ambiente: true, reloj: false, calendario: false, notas: false, respira: false, pendientes: true } };
+    open: { musica: true, sonidos: false, timer: true, ambiente: false, reloj: true, calendario: true, notas: true, respira: false, pendientes: true, arbol: false },
+    order: ["musica", "timer", "pendientes", "reloj", "calendario", "notas", "arbol", "sonidos", "ambiente", "respira"], focusMin: 0, focusDays: [] };
   const saved = store.get() || {};
   const S = Object.assign({}, DEF, saved, { open: Object.assign({}, DEF.open, saved.open || {}), pos: saved.pos || {}, size: saved.size || {} });
   const save = () => store.set(S);
@@ -328,10 +328,17 @@
   }
   function renderSources() {
     const el = $("pls"); el.innerHTML = "";
-    PLAYLISTS.forEach(pl => {
-      const b = document.createElement("button"); b.className = "pl" + (curPl === pl && source === "yt" ? " sel" : "");
-      b.innerHTML = `<i style="background:radial-gradient(circle at 30% 30%,${pl.colors[1]},${pl.colors[0]} 78%)"></i><span></span>`;
-      b.querySelector("span").textContent = pl.name; b.onclick = () => selectPlaylist(pl); el.appendChild(b);
+    // la incluida también se puede quitar (y regresa con "Restaurar" si la quitas)
+    PLAYLISTS.filter(pl => !(S.hidePl || []).includes(pl.id)).forEach(pl => {
+      const b = document.createElement("button"); b.className = "pl mine" + (curPl === pl && source === "yt" ? " sel" : "");
+      b.innerHTML = `<i style="background:radial-gradient(circle at 30% 30%,${pl.colors[1]},${pl.colors[0]} 78%)"></i><span></span><em class="plx" role="button" aria-label="Quitar playlist">✕</em>`;
+      b.querySelector("span").textContent = pl.name; b.style.paddingRight = "28px";
+      b.onclick = e => {
+        if (e.target.closest(".plx")) { S.hidePl = (S.hidePl || []).concat(pl.id); save(); renderSources(); return; }
+        if (curPl === pl && source === "yt") return;
+        selectPlaylist(pl);
+      };
+      el.appendChild(b);
     });
     (S.myPls || []).forEach((pl, k) => {
       const b = document.createElement("button"); b.className = "pl mine" + (curPl && curPl.id === pl.id && source === "yt" ? " sel" : "");
@@ -347,6 +354,7 @@
       b.dataset.k = k;
       el.appendChild(b);
     });
+    if ((S.hidePl || []).length) { const r = document.createElement("button"); r.className = "pl"; r.innerHTML = "<span>Restaurar wake and make</span>"; r.onclick = () => { S.hidePl = []; save(); renderSources(); }; el.appendChild(r); }
     const add = document.createElement("button"); add.className = "pl"; add.innerHTML = "<span>+ Tu playlist</span>";
     add.onclick = () => { $("plAdd").classList.toggle("on"); if ($("plAdd").classList.contains("on")) $("plUrl").focus(); };
     el.appendChild(add);
@@ -498,6 +506,7 @@
     document.documentElement.style.setProperty("--acc", S.acc);
     document.body.classList.toggle("light", lum(S.base) > .5);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.base;
+    if (typeof renderTree === "function" && $("treeArt")) try { renderTree(); } catch (e) {}
     save();
   }
   $("cBase").oninput = e => { S.base = e.target.value; syncColors(); };
@@ -620,6 +629,7 @@
   }
   function finish() {
     T.state = "done"; T.left = 0; drawTimer();
+    if (typeof addFocus === "function") addFocus(Math.round(T.total / 60000)); // tu árbol crece
     if (S.fade && (isPlaying() || anySound())) fadeAll(8000, chime); else chime();
     setTimeout(() => { if (T.state === "done") { T.state = "idle"; T.left = T.total = S.tMin * 60000; drawTimer(); } }, 15000);
   }
@@ -892,6 +902,56 @@
   let dayK = today();
   setInterval(() => { placeNow(); if (today() !== dayK) { dayK = today(); scrolled = false; renderTodos(); } }, 30000);
 
+  // ---------- Tu árbol: crece con cada sesión del temporizador que terminas ----------
+  const STAGES = [[0, "Semilla"], [25, "Brote"], [75, "Plantita"], [150, "Arbolito"], [300, "Árbol"], [600, "Árbol frondoso"], [1000, "Árbol con frutos"]];
+  function stageOf(m) { let k = 0; STAGES.forEach((s, i) => { if (m >= s[0]) k = i; }); return k; }
+  function streak() {
+    const days = new Set(S.focusDays || []); let n = 0; const d = new Date();
+    const key = x => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+    if (!days.has(key(d))) d.setDate(d.getDate() - 1); // la racha sigue viva si ayer sí enfocaste
+    while (days.has(key(d))) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function treeSVG(m) {
+    const k = stageOf(m), next = STAGES[k + 1], from = STAGES[k][0];
+    const g = next ? Math.min(1, (m - from) / (next[0] - from)) : 1, t = Math.min(1, (k + g) / 6); // 0 a 1, crecimiento total
+    const acc = S.acc, leaf2 = "color-mix(in srgb," + acc + " 55%, #9be37a)", leaf3 = "color-mix(in srgb," + acc + " 30%, #2f8f4e)";
+    const H = 18 + t * 88, trunkW = 3 + t * 9, top = 150 - H;
+    let svg = `<svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="100" cy="152" rx="${40 + t * 30}" ry="7" fill="var(--soft)"/>`;
+    if (k === 0) {
+      svg += `<ellipse cx="100" cy="146" rx="9" ry="6" fill="#8a5a36"/><path d="M100 141c0-6 3-9 7-10" style="stroke:${leaf3}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    } else {
+      svg += `<path d="M${100 - trunkW / 2} 150 Q${100 - trunkW / 3} ${150 - H / 2} ${100 - trunkW / 5} ${top + 6} L${100 + trunkW / 5} ${top + 6} Q${100 + trunkW / 3} ${150 - H / 2} ${100 + trunkW / 2} 150Z" fill="#8a5a36"/>`;
+      if (k >= 3) svg += `<path d="M100 ${150 - H * .5} q-18 -10 -26 -24M100 ${150 - H * .62} q16 -8 24 -22" stroke="#8a5a36" stroke-width="${2 + t * 3}" fill="none" stroke-linecap="round"/>`;
+      const r = 8 + t * 34, cy = top + 4;
+      const blobs = k === 1 ? [[0, 0, .55]] : k === 2 ? [[-6, 2, .6], [7, -2, .62]] : [[-r * .7, r * .25, .72], [r * .7, r * .25, .72], [0, -r * .35, .85], [-r * .35, -r * .15, .7], [r * .4, -r * .1, .7], [0, r * .35, .65]];
+      svg += `<g class="sway" style="transform-origin:100px ${cy + r}px">`;
+      blobs.forEach(([dx, dy, s], i) => { svg += `<circle cx="${100 + dx}" cy="${cy + dy}" r="${r * s}" style="fill:${[acc, leaf2, leaf3][i % 3]}" opacity=".92"/>`; });
+      if (k === 6) [[-r * .5, r * .1], [r * .45, 0], [0, -r * .4], [r * .1, r * .35], [-r * .2, -r * .1]].forEach(([dx, dy]) => { svg += `<circle cx="${100 + dx}" cy="${cy + dy}" r="4" fill="#e23b3b"/>`; });
+      svg += `</g>`;
+    }
+    return svg + `</svg>`;
+  }
+  function renderTree(grew) {
+    const m = Math.round(S.focusMin || 0), k = stageOf(m), next = STAGES[k + 1];
+    $("treeArt").innerHTML = treeSVG(m);
+    $("treeName").textContent = STAGES[k][1];
+    const st = streak();
+    $("treeMin").textContent = `${m} min de enfoque` + (st ? ` · 🔥 ${st} ${st === 1 ? "día" : "días"} seguidos` : "");
+    $("treeNext").textContent = next ? `Faltan ${next[0] - m} min para ${next[1].toLowerCase()}` : "Llegaste a la última etapa ✦";
+    $("treeBar").style.width = (next ? (m - STAGES[k][0]) / (next[0] - STAGES[k][0]) * 100 : 100) + "%";
+
+    if (grew) { const w = $("w-arbol"); w.classList.remove("grew"); void w.offsetWidth; w.classList.add("grew"); }
+  }
+  function addFocus(min) {
+    const before = stageOf(S.focusMin || 0);
+    S.focusMin = (S.focusMin || 0) + min;
+    const d = today(); S.focusDays = (S.focusDays || []).filter(x => x !== d).concat(d).slice(-120);
+    save(); renderTree(stageOf(S.focusMin) > before);
+    if (stageOf(S.focusMin) > before) { $("treeName").textContent = STAGES[stageOf(S.focusMin)][1] + " ✦"; }
+  }
+  renderTree();
+
   // ---------- Widgets: grid de columnas (tipo iOS) ----------
   // La pantalla se divide en columnas iguales. Cada widget ocupa 1 o más columnas de ancho
   // y se acomodan en orden, cada uno en la columna más alta disponible (masonry).
@@ -902,7 +962,9 @@
   let Z = 1;
   const VW = () => innerWidth / Z, VH = () => innerHeight / Z;
   function setZ(z) { Z = z; $("deck").style.zoom = z === 1 ? "" : String(z); }
-  const SPAN = { musica: 1, sonidos: 1, timer: 1, ambiente: 1, reloj: 1, calendario: 1, notas: 2, respira: 1, pendientes: 1 };
+  const SPAN = { musica: 1, sonidos: 1, timer: 1, ambiente: 1, reloj: 1, calendario: 1, notas: 1, respira: 1, pendientes: 2, arbol: 1 };
+  // lo más ancho que puede ser cada widget (en columnas), para que no se coma la pantalla
+  const MAXSPAN = { musica: 2, sonidos: 2, timer: 2, ambiente: 2, reloj: 2, calendario: 2, notas: 3, respira: 2, pendientes: 3, arbol: 2 };
   Object.keys(S.size).forEach(k => { if (!S.size[k] || S.size[k].span === undefined) delete S.size[k]; }); // tamaños de la versión anterior
   if (!Array.isArray(S.order)) S.order = WIDGETS.slice();
   WIDGETS.forEach(id => { if (!S.order.includes(id)) S.order.push(id); });
@@ -913,7 +975,8 @@
     cols = Math.max(1, Math.floor((avail + GAP) / (COLMIN + GAP)));
     colW = (avail - (cols - 1) * GAP) / cols;
   }
-  const spanOf = id => Math.max(1, Math.min(cols, (S.size[id] && S.size[id].span) || SPAN[id] || 1));
+  const spanOf = id => Math.max(1, Math.min(cols, MAXSPAN[id] || 2, (S.size[id] && S.size[id].span) || SPAN[id] || 1));
+  let lastOver = 0;
   const widthOf = s => s * colW + (s - 1) * GAP;
   function applySize(id) {
     const el = W(id), z = S.size[id] || {};
@@ -939,7 +1002,7 @@
       const s = spanOf(k); let best = 0, bestTop = Infinity;
       for (let c = 0; c + s <= cols; c++) { const top = Math.max(...heights.slice(c, c + s)); if (top < bestTop - .5) { bestTop = top; best = c; } }
       const el = W(k), room = limit - bestTop; let h = el.offsetHeight;
-      if (bestTop + h > limit) { if (room >= 170) { el.style.maxHeight = room + "px"; h = room; } else over += bestTop + h - limit; }
+      if (bestTop + h > limit) { if (room >= Math.max(170, h * .72)) { el.style.maxHeight = room + "px"; h = room; } else over += bestTop + h - limit; }
       place[k] = { c: best, y: bestTop, s };
       for (let c = best; c < best + s; c++) heights[c] = bestTop + h + GAP;
     });
@@ -957,6 +1020,15 @@
       if (r.over === 0) break;
     }
     if (best !== last) { setZ(best.z); best = Object.assign(layoutWith(best.cm, ids), { cm: best.cm, z: best.z }); }
+    if (best.over > 0 && !document.querySelector(".wd.rsz")) {
+      const big = ids.filter(k => S.size[k]).sort((a, b) => W(b).offsetWidth * W(b).offsetHeight - W(a).offsetWidth * W(a).offsetHeight);
+      for (const k of big) {
+        delete S.size[k];
+        for (const [z, cm] of tries) { setZ(z); const r = layoutWith(cm, ids); r.cm = cm; r.z = z; best = r; if (r.over === 0) break; }
+        if (best.over === 0) break;
+      }
+    }
+    lastOver = best.over;
     const { place, heights } = best;
     document.body.classList.toggle("narrow", colW < 290);
     const used = ids.length ? Math.max(...ids.map(k => place[k].c + place[k].s)) : 0;
@@ -983,7 +1055,7 @@
     save();
   }
   function dockLive() {
-    const live = { musica: isPlaying(), sonidos: anySound(), timer: T.state === "run" || T.state === "pause", notas: S.notes.some(n => n.t.trim()), pendientes: (S.todos || []).some(t => !t.done) };
+    const live = { arbol: false, musica: isPlaying(), sonidos: anySound(), timer: T.state === "run" || T.state === "pause", notas: S.notes.some(n => n.t.trim()), pendientes: (S.todos || []).some(t => !t.done) };
     document.querySelectorAll(".dock [data-w]").forEach(b => b.classList.toggle("live", !!live[b.dataset.w]));
   }
   document.querySelectorAll(".dock [data-w]").forEach(b => b.onclick = () => showWidget(b.dataset.w, !S.open[b.dataset.w]));
@@ -1028,10 +1100,16 @@
       let z = Object.assign({}, S.size[id] || {});
       const move = ev => {
         const span = Math.max(1, Math.min(cols, Math.round((w0 + (ev.clientX - x0) / Z + GAP) / (colW + GAP))));
+        const prev = S.size[id] ? Object.assign({}, S.size[id]) : null, prevZ = Z;
         z.span = span; S.size[id] = Object.assign({}, z, { h: 0 }); applySize(id);
         const nat = el.offsetHeight, want = h0 + (ev.clientY - y0) / Z;
         z.h = want > nat + 8 ? Math.round(want) : 0; // solo crece; si lo achicas, regresa a su alto natural
         S.size[id] = Object.assign({}, z); applySize(id); arrangeAll(false);
+        // si con este tamaño algo se saldría de la pantalla (o habría que achicar todo), no lo deja crecer más
+        if (lastOver > 0 || Z < prevZ) {
+          if (prev) S.size[id] = prev; else delete S.size[id];
+          z = Object.assign({}, S.size[id] || {}); applySize(id); arrangeAll(false); el.classList.add("limit"); setTimeout(() => el.classList.remove("limit"), 400);
+        }
       };
       const up = () => { el.classList.remove("rsz"); hd.removeEventListener("pointermove", move); hd.removeEventListener("pointerup", up); arrangeAll(); };
       hd.addEventListener("pointermove", move); hd.addEventListener("pointerup", up);
@@ -1099,6 +1177,49 @@
   };
   $("viewName").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") $("viewSave").click(); };
   document.addEventListener("pointerdown", e => { if (!e.target.closest("#views,#bViews")) closeViews(); });
+
+  // ---------- Recorrido: te explica Bruma la primera vez (y cuando tocas "?") ----------
+  const TOUR = [
+    { sel: ".dock", t: "Tu dock", d: "Aquí abres y cierras los widgets. El punto de color te avisa cuáles están activos." },
+    { sel: "#w-musica", t: "Música", d: "Pon wake and make, pega el link de tu playlist de YouTube o carga tus canciones." },
+    { sel: "#w-pendientes", t: "Tu día", d: "Doble clic en una hora para agendar algo. Arrastra el bloque para moverlo y estíralo desde abajo." },
+    { sel: "#w-timer", t: "Temporizador", d: "Cada sesión que terminas suma minutos de enfoque y hace crecer tu árbol." },
+    { sel: "#w-timer .wd-h", t: "Acomoda a tu gusto", d: "Arrastra un widget desde su título para cambiarlo de lugar. La esquina de abajo a la derecha cambia su tamaño." },
+    { sel: "#bViews", t: "Vistas", d: "Plantillas listas como Enfoque o Calma, y las vistas que tú guardes." },
+    { sel: "#bHide", t: "Esconder todo", d: "Deja solo el fondo y la hora. Para regresar, da clic en cualquier lado o presiona H." },
+    { sel: "#bLock", t: "Modo screensaver", d: "Si dejas de mover el mouse, todo se esconde solo. Con el candado los widgets se quedan fijos." },
+    { sel: '[data-w="arbol"]', t: "Tu árbol", d: "Ábrelo para ver cómo va creciendo con tu enfoque. Si un día no enfocas, no se muere: solo se pausa." }
+  ];
+  let tourI = -1;
+  const visible = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el.closest(".wd") || el).opacity !== "0"; };
+  function tourShow(i, dir) {
+    while (i >= 0 && i < TOUR.length && !visible(document.querySelector(TOUR[i].sel))) i += dir || 1;
+    if (i < 0 || i >= TOUR.length) return tourEnd();
+    tourI = i; const st = TOUR[i], el = document.querySelector(st.sel), r = el.getBoundingClientRect(), pad = 8;
+    const hole = $("tourHole"), card = $("tourCard");
+    $("tour").classList.add("on"); document.body.classList.add("touring"); document.body.classList.remove("idle");
+    Object.assign(hole.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    $("tourT").textContent = st.t; $("tourD").textContent = st.d; $("tourN").textContent = `${i + 1} de ${TOUR.length}`;
+    $("tourNext").textContent = i === TOUR.length - 1 ? "Listo" : "Siguiente"; $("tourBack").style.visibility = i ? "visible" : "hidden";
+    const cw = Math.min(320, innerWidth - 24), below = r.bottom + 14 + 170 < innerHeight;
+    const right = r.right + 14 + cw < innerWidth && r.height > innerHeight * .45;
+    let x, y;
+    if (right) { x = r.right + 14; y = Math.max(12, Math.min(innerHeight - 190, r.top)); }
+    else { x = Math.max(12, Math.min(innerWidth - cw - 12, r.left + r.width / 2 - cw / 2)); y = below ? r.bottom + 14 : Math.max(12, r.top - 14 - 170); }
+    Object.assign(card.style, { left: x + "px", top: y + "px", width: cw + "px" });
+  }
+  function tourStart() { closeViews(); tourShow(0, 1); }
+  function tourEnd() { tourI = -1; $("tour").classList.remove("on"); document.body.classList.remove("touring"); S.toured = true; save(); wake(); }
+  $("tourNext").onclick = () => tourShow(tourI + 1, 1);
+  $("tourBack").onclick = () => tourShow(tourI - 1, -1);
+  $("tourSkip").onclick = tourEnd;
+  $("bHelp").onclick = tourStart;
+  addEventListener("resize", () => { if (tourI >= 0) tourShow(tourI, 1); });
+  addEventListener("keydown", e => { if (tourI < 0) return; if (e.key === "Escape") tourEnd(); if (e.key === "ArrowRight") tourShow(tourI + 1, 1); }, true);
+  if (!S.toured && !mobile()) {
+    let seen = false; try { seen = !!sessionStorage.getItem("pl-seen-bruma"); } catch (e) {}
+    setTimeout(() => { if (!S.toured) tourStart(); }, document.querySelector(".bpre") || !seen ? 3600 : 900);
+  }
   $("bFull").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()); };
 
   // ---------- Arrastrar canciones ----------
@@ -1109,10 +1230,19 @@
   addEventListener("drop", e => { e.preventDefault(); dc = 0; document.body.classList.remove("dragging"); if (e.dataTransfer) addFiles(e.dataTransfer.files); });
 
   // ---------- Modo screensaver ----------
-  let idleT;
-  function wake() { document.body.classList.remove("idle"); clearTimeout(idleT);
+  let idleT, hidden = false, hiddenAt = 0;
+  // Esconder todo a mano: solo queda el fondo, la hora y la frase. Mover el mouse no lo regresa; un clic o una tecla sí.
+  function hideAll(v) {
+    hidden = v; hiddenAt = performance.now(); clearTimeout(idleT);
+    document.body.classList.toggle("idle", v); document.body.classList.toggle("hid", v);
+    if (!v) wake();
+  }
+  $("bHide").onclick = e => { e.stopPropagation(); hideAll(true); };
+  function wake(e) {
+    if (hidden) { if (!e || e.type === "mousemove" || e.type === "wheel" || (e.type === "keydown" && e.key && e.key.toLowerCase() === "h") || performance.now() - hiddenAt < 400) return; hideAll(false); return; }
+    document.body.classList.remove("idle"); clearTimeout(idleT);
     if (S.lock) return;
-    idleT = setTimeout(() => { if (!document.querySelector(".wd.drag, .wd.rsz") && !document.activeElement.matches("textarea,input[type=text]")) document.body.classList.add("idle"); }, 4000); }
+    idleT = setTimeout(() => { if (!document.querySelector(".wd.drag, .wd.rsz") && !document.body.classList.contains("touring") && !document.activeElement.matches("textarea,input[type=text]")) document.body.classList.add("idle"); }, 4000); }
   function setLock(v) {
     S.lock = v; save(); const b = $("bLock"); b.classList.toggle("on", v); b.setAttribute("aria-pressed", v);
     b.querySelector("em").textContent = v ? "Widgets fijos: no se esconden" : "Los widgets se esconden solos";
@@ -1128,7 +1258,8 @@
   addEventListener("keydown", e => {
     if (e.target.closest("input,textarea,select,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); ctl.toggle(); }
+    if (k === "h") { e.preventDefault(); hideAll(!hidden); }
+    else if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); ctl.toggle(); }
     else if (e.key === "ArrowRight") ctl.next();
     else if (e.key === "ArrowLeft") ctl.prev();
     else if (k === "t") timerMain();

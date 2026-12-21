@@ -129,6 +129,16 @@
   <p class="note" id="todoFoot"></p>
 </section>
 
+<!-- Widget: Tu árbol -->
+<section class="wd" id="w-arbol" style="--w:300px" aria-label="Tu árbol">
+  <div class="wd-h"><span>Tu árbol</span><button class="x" data-close="arbol" aria-label="Cerrar">✕</button></div>
+  <div class="tree-art" id="treeArt"></div>
+  <p class="tree-name" id="treeName">Semilla</p>
+  <p class="tree-min" id="treeMin">0 min de enfoque</p>
+  <div class="tree-bar"><i id="treeBar"></i></div>
+  <p class="note" id="treeNext"></p>
+</section>
+
 <i class="deck-pad" id="deckPad"></i>
 </div>
 
@@ -142,11 +152,14 @@
   <button data-w="calendario" aria-label="Calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><em>Calendario</em></button>
   <button data-w="notas" aria-label="Notas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/></svg><em>Notas</em></button>
   <button data-w="pendientes" aria-label="Pendientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.3 1.3L7 5M3.5 12l1.3 1.3L7 11"/><circle cx="5" cy="18" r="1.2"/></svg><em>Pendientes</em></button>
+  <button data-w="arbol" aria-label="Tu árbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-7M12 14l-3-3M12 16l3-3"/><path d="M7 14a5 5 0 1 1 1.3-9.8A5 5 0 0 1 17 6a4 4 0 0 1 0 8z"/></svg><em>Tu árbol</em></button>
   <button data-w="respira" aria-label="Respira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><em>Respira</em></button>
   <i class="sep"></i>
   <button id="bViews" aria-label="Vistas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5" stroke-linecap="round"/></svg><em>Vistas</em></button>
   <button id="bArrange" aria-label="Acomodar widgets"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="2"/><rect x="13.5" y="3.5" width="7" height="5" rx="2"/><rect x="3.5" y="15.5" width="7" height="5" rx="2"/><rect x="13.5" y="11.5" width="7" height="9" rx="2"/></svg><em>Acomodar widgets</em></button>
+  <button id="bHide" aria-label="Esconder todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 9 5 10 7-.5 1-1.6 2.6-3.2 4M6.1 6.2C4.1 7.6 2.6 9.8 2 12c1 2 5 7 10 7 1.7 0 3.2-.5 4.6-1.3M9.9 10a3 3 0 0 0 4.2 4.2"/></svg><em>Esconder todo (H)</em></button>
   <button id="bLock" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></svg><em></em></button>
+  <button id="bHelp" aria-label="Recorrido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg><em>Recorrido</em></button>
   <button id="bFull" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><em>Pantalla completa</em></button>
 </nav>
 
@@ -155,6 +168,14 @@
 <div class="views" id="views" role="dialog" aria-label="Vistas">
   <div id="viewList"></div>
   <div class="vsave"><input type="text" id="viewName" maxlength="24" placeholder="Nombre de esta vista" autocomplete="off" aria-label="Nombre de la vista"><button class="mini" id="viewSave">Guardar</button></div>
+</div>
+
+<div class="tour" id="tour" aria-live="polite">
+  <div class="tour-hole" id="tourHole"></div>
+  <div class="tour-card" id="tourCard" role="dialog" aria-label="Recorrido de Bruma">
+    <p class="tour-n" id="tourN"></p><h3 id="tourT"></h3><p id="tourD"></p>
+    <div class="tour-b"><button class="mini" id="tourSkip">Saltar</button><span></span><button class="mini" id="tourBack">Atrás</button><button class="mini on" id="tourNext">Siguiente</button></div>
+  </div>
 </div>
 
 <div class="drop" id="drop">Suelta tus canciones aquí</div>
