@@ -34,3 +34,10 @@
 - Tiene su propio Content-Security-Policy en `vercel.json` (permite cdnjs, `data:` en fuentes y `blob:` en imágenes). La regla general excluye la página `/sintetiko-lab`.
 - El nombre se escribe Sintétiko Lab (con acento); la URL y los nombres de archivo van sin acento.
 - Artículo: `/blog/sintetiko-lab-looks-de-rollo`.
+
+## Barra de apoyo en artículos nuevos
+- `assets/post.js` agrega la barra de apoyo (`assets/apoyo.js`, modo guía, al leer el 60%) a cualquier página en `/blog/<slug>` que no la traiga ya. Así los artículos que se publiquen después la tienen sin hacer nada.
+- Si un artículo trae su propia línea de `apoyo.js`, se respeta esa y no se duplica.
+
+## Cursor
+- `assets/cursor.js` (cursor tipo Figma con etiquetas) ahora hace una chispa al dar clic: anillo rojo de la marca y 8 rayitas. Se apaga con "reducir movimiento" y en pantallas táctiles.

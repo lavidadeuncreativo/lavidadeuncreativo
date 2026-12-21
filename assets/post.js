@@ -153,4 +153,13 @@
     if (e.target.closest(".pg-sheet-bg") || e.target.closest(".pg-sheet-h button") || e.target.closest("a")) open(false);
   });
   d.addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) open(false); });
+
+  /* Barra de apoyo en todos los artículos del blog, también en los que se publiquen después.
+     Si la página ya trae su propia línea de apoyo.js, se respeta esa y no se agrega otra. */
+  if (/^\/blog\/[^/]+/.test(location.pathname) && !document.querySelector('script[src*="/assets/apoyo.js"]')) {
+    var ap = document.createElement("script");
+    ap.src = "/assets/apoyo.js?v=20261221e"; ap.defer = true;
+    ap.dataset.nombre = "Esta guía"; ap.dataset.tipo = "guia"; ap.dataset.visitas = "1"; ap.dataset.scroll = "60";
+    document.body.appendChild(ap);
+  }
 })();
