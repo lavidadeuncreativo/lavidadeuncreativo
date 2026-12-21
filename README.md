@@ -61,3 +61,13 @@
 - Cada pestaña abre solo su panel; tocar la pestaña abierta lo cierra para ver la foto completa. Recorte y Marco cambian el modo de la herramienta.
 - El zoom y "Ver original" flotan sobre la foto. La página nunca hace scroll: todo vive en una pantalla.
 - En compu no cambia nada.
+
+## Inicio: tira del blog, apariencia al azar y cursor
+- **Apariencia al azar** (`assets/fondo.js`): botón 🎲 abajo a la izquierda con el motor de fondo de Bruma (solo la bruma de luz, sin halftone) y a veces grano. Cada clic alterna claro y oscuro; en oscuro el inicio cambia de colores con `html.fondo-dark` (estilos al final de `home-v3.css`). Se guarda en `localStorage` (`lvdc-apariencia`); ↺ regresa al fondo original.
+- **Cursor** (`assets/cursor.js`): puntero normal; al pasar por links y botones aparece un círculo grande de 120 px que invierte los colores (mix-blend-mode: difference) y sigue al mouse con un poco de suavizado.
+- **Lo último que hice:** la lista vertical de siempre (antes "Lo último que escribí").
+
+## Recursos del blog solo con correo (assets/recursos.js)
+- `post.js` lo carga en cualquier artículo con descargas (`a[download]` o links a `/media/` .pdf, .md, .zip, .csv, .xlsx, .docx).
+- Al dar clic pide el correo, lo suscribe a Kit por `/api/suscribir` y baja el archivo. El navegador lo recuerda (`lvdc-comunidad`) y las siguientes descargas bajan directo.
+- Es un candado amable: los archivos siguen en su dirección pública.

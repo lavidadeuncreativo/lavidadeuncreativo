@@ -76,3 +76,12 @@ body.hm .hm-more .hm-bento{margin-top:0}
   .hm-join input[type=email]{padding:12px 10px;text-align:center}
   .hm-join-btn{width:100%}
 }
+
+
+/* ---------- Modo oscuro de "Apariencia" (assets/fondo.js alterna claro y oscuro en cada clic) ---------- */
+html.fondo-dark body.hm{--bg:#0e0e0e;--card:#171717;--ink:#f1f0ec;--mut:#a6a49e;--ln:#f1f0ec;--chip:#171717;background:#0e0e0e;color:var(--ink)}
+html.fondo-dark body.hm .hm-nav{background:#0e0e0e}
+html.fondo-dark body.hm .hm-chip,html.fondo-dark body.hm .hm-label{background:#171717;color:var(--ink)}
+html.fondo-dark body.hm .hm-chip.dark{background:var(--ink);color:#0e0e0e}
+html.fondo-dark body.hm .hm-reads li a,html.fondo-dark body.hm .hm-reads .k,html.fondo-dark body.hm .hm-reads .t{color:var(--ink)}
+html.fondo-dark .hm-join-box{background:#171717}

@@ -162,4 +162,11 @@
     ap.dataset.nombre = "Esta guía"; ap.dataset.tipo = "guia"; ap.dataset.visitas = "1"; ap.dataset.scroll = "60";
     document.body.appendChild(ap);
   }
+
+  /* Recursos solo para la comunidad: si el artículo tiene descargas, se piden con correo (assets/recursos.js). */
+  if (/^\/blog\/[^/]+/.test(location.pathname) && document.querySelector('.prose a[download], .prose a[href^="/media/"][href$=".pdf"], .prose a[href^="/media/"][href$=".md"], .prose a[href^="/media/"][href$=".zip"], a.dl-btn, a.dl-alt, a.dl-thumb, a.btn-r')) {
+    var rc = document.createElement("script");
+    rc.src = "/assets/recursos.js?v=20261221a"; rc.defer = true;
+    document.body.appendChild(rc);
+  }
 })();
