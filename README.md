@@ -93,3 +93,5 @@
 - **Quitar el marco:** tocar el marco que está puesto lo quita, o el botón "Quitar marco".
 - **Nitidez** (Efectos, `sharp`): máscara de enfoque de 3x3 que se aplica antes del grano y la viñeta, para no afilar el grano. Realza el detalle que hay; no lo inventa.
 - **Exportar en 4K:** el lado largo queda en 3840 px (máximo 16 MP, el límite de los iPhone). Si la foto se agrandó, se le suma nitidez y se guarda en JPG al 95%.
+- **Grano nítido:** el grano se genera con un mosaico de ruido de 768 px que se repite al tamaño real de la foto (granos de ~1 px, un poco más en fotos de más de 2600 px). Antes se generaba a 1400 px y se estiraba, y en fotos de celular quedaba en manchas.
+- **Guardar en Fotos (celular):** al exportar se abre la hoja de compartir del teléfono con la foto; ahí "Guardar imagen" la deja en Fotos. Una página no puede escribir directo en la galería. Si el teléfono pide otro toque (tarda en revelar), el botón se queda listo con la foto ya revelada.

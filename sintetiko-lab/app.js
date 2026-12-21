@@ -123,13 +123,19 @@ function pixels(d,f,s){
   }
 }
 let nz=null;
-function noise(w,h){
-  const q=Math.min(1,1400/Math.max(w,h)),nw=Math.max(1,Math.round(w*q)),nh=Math.max(1,Math.round(h*q));
-  if(nz&&nz.width==nw&&nz.height==nh)return nz;
-  nz=document.createElement('canvas');nz.width=nw;nz.height=nh;
-  const c=nz.getContext('2d'),id=c.createImageData(nw,nh),d=id.data;
-  for(let i=0;i<d.length;i+=4){const v=128+(Math.random()+Math.random()-1)*170;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+// Grano: un mosaico de ruido fino que se repite al tamaño REAL de la foto (antes se estiraba y quedaba en manchas).
+// Cada grano mide ~1 px en fotos chicas y crece apenas en fotos grandes, como en la película.
+function noise(){
+  if(nz)return nz;
+  const N=768;nz=document.createElement('canvas');nz.width=nz.height=N;
+  const c=nz.getContext('2d'),id=c.createImageData(N,N),d=id.data;
+  for(let i=0;i<d.length;i+=4){const v=128+(Math.random()+Math.random()+Math.random()-1.5)*118;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
   c.putImageData(id,0,0);return nz;
+}
+function grainOn(c,w,h,a){
+  const pat=c.createPattern(noise(),'repeat'),gs=Math.max(1,Math.max(w,h)/2600);
+  if(pat.setTransform)pat.setTransform(new DOMMatrix().scale(gs));
+  c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,a*.85);c.imageSmoothingEnabled=gs>1.2;c.fillStyle=pat;c.fillRect(0,0,w,h);c.restore();
 }
 const hc1=document.createElement('canvas'),hc2=document.createElement('canvas');
 function halation(c,w,h,a){
@@ -143,7 +149,7 @@ function halation(c,w,h,a){
 function effects(c,w,h,f,s){
   const k=s.k/100,gr=s.grain/100+(f.gr||0)*k,vg=s.vig/100+(f.vg||0)*k,lk=s.leak/100,ha=s.hal/100+(f.ha||0)*k;
   if(ha>.005)halation(c,w,h,ha);
-  if(gr>.005){c.save();c.globalCompositeOperation='overlay';c.globalAlpha=Math.min(1,gr);c.imageSmoothingEnabled=true;c.drawImage(noise(w,h),0,0,w,h);c.restore()}
+  if(gr>.005)grainOn(c,w,h,gr);
   if(vg>.005){const r=Math.hypot(w,h)/2,g=c.createRadialGradient(w/2,h/2,r*.35,w/2,h/2,r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${Math.min(.95,vg*.8)})`);c.fillStyle=g;c.fillRect(0,0,w,h)}
   if(lk>.005){
     c.save();c.globalCompositeOperation='screen';
@@ -638,15 +644,32 @@ const safeName=n=>(String(n).replace(/[^\p{L}\p{N} ._-]/gu,'')||'foto');
 async function render1(rec,s){const im=rec===cur?src:await imgFrom(rec.blob),d=dimsFor(s,im.naturalWidth,im.naturalHeight),o=document.createElement('canvas'),up=d.w/im.naturalWidth;
   // En 4K, si la foto se agrandó, le sumamos nitidez para compensar el suavizado del agrandado
   develop(im,d.w,d.h,o,document.createElement('canvas'),s,{up:s.size==='k4'&&up>1.05?Math.min(.45,.18*up):0});return new Promise(r=>o.toBlob(r,'image/jpeg',s.size==='k4'?.95:.92))}
+// En celular, la foto se manda a la hoja de compartir del teléfono, donde "Guardar imagen" la deja en tus Fotos.
+// (Una página web no puede escribir directo en la galería.) Si el teléfono pide otro toque, el botón queda listo.
+const touchy=matchMedia('(hover:none) and (pointer:coarse)').matches,DLT=()=>touchy&&!inClaude?'Guardar en Fotos':'Descargar';
+if(touchy)setTimeout(()=>{try{$('dl').textContent=DLT()}catch(e){}},0);
+let ready=null;
+async function shareToPhotos(blob,fn){
+  const file=new File([blob],fn,{type:'image/jpeg'});
+  if(!(navigator.canShare&&navigator.canShare({files:[file]})))return false;
+  try{await navigator.share({files:[file]});ready=null;say('Listo ✦');closeExport();return true}
+  catch(e){
+    if(e&&e.name==='AbortError'){ready=null;return true}
+    ready={blob,fn};const btn=$('dl');btn.textContent='Guardar en Fotos';say('Tu foto está lista: toca Guardar en Fotos otra vez');return true;
+  }
+}
 async function download(){
-  if(!src)return;const btn=$('dl');btn.disabled=true;btn.textContent='Revelando…';
+  if(!src)return;const btn=$('dl');
+  if(ready){const r=ready;ready=null;btn.textContent=DLT();if(await shareToPhotos(r.blob,r.fn))return}
+  btn.disabled=true;btn.textContent='Revelando…';
   try{
     await new Promise(r=>setTimeout(r,30));
     const blob=await render1(cur||{},S);if(!blob)throw 0;
     const fn=safeName(cur?.name||'foto')+'-sintetiko-lab.jpg';
+    if(touchy&&!inClaude){btn.disabled=false;btn.textContent=DLT();if(await shareToPhotos(blob,fn))return}
     try{if(await saveFile(fn,blob)){say('Foto descargada');closeExport()}else fallback(blob)}catch(e){if(e?.code==='rate_limited')say('Espera un momento y vuelve a intentar');else if(e?.code!=='declined')fallback(blob)}
   }catch(e){say('No se pudo revelar en este tamaño. Prueba con Instagram')}
-  btn.disabled=false;btn.textContent='Descargar';
+  btn.disabled=false;if(!ready)btn.textContent=DLT();
 }
 let zipLib=null;
 const loadZip=()=>zipLib||(zipLib=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipLib=null;rej()};document.head.appendChild(s)}));
