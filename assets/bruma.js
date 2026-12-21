@@ -335,9 +335,16 @@
     });
     (S.myPls || []).forEach((pl, k) => {
       const b = document.createElement("button"); b.className = "pl mine" + (curPl && curPl.id === pl.id && source === "yt" ? " sel" : "");
-      b.innerHTML = `<i style="background:radial-gradient(circle at 30% 30%,${BLOCK_COLORS[k % BLOCK_COLORS.length]},#1c1712 78%)"></i><span></span><em class="plx" role="button" aria-label="Quitar playlist">✕</em>`;
-      b.querySelector("span").textContent = pl.name;
-      b.onclick = e => { if (e.target.closest(".plx")) { S.myPls.splice(k, 1); save(); renderSources(); return; } selectPlaylist(pl); };
+      b.innerHTML = `<i style="background:radial-gradient(circle at 30% 30%,${BLOCK_COLORS[k % BLOCK_COLORS.length]},#1c1712 78%)"></i><span></span><em class="ple" role="button" aria-label="Cambiar nombre">✎</em><em class="plx" role="button" aria-label="Quitar playlist">✕</em>`;
+      b.querySelector("span").textContent = pl.name; b.title = "Doble clic para cambiarle el nombre";
+      b.onclick = e => {
+        if (e.target.closest(".plx")) { S.myPls.splice(k, 1); save(); renderSources(); return; }
+        if (e.target.closest(".ple")) { renamePl(b); return; }
+        if (e.target.closest("input")) return;
+        if (curPl && curPl.id === pl.id && source === "yt") return; // ya está sonando
+        selectPlaylist(pl);
+      };
+      b.dataset.k = k;
       el.appendChild(b);
     });
     const add = document.createElement("button"); add.className = "pl"; add.innerHTML = "<span>+ Tu playlist</span>";
@@ -346,6 +353,19 @@
     const f = document.createElement("button"); f.className = "pl" + (source === "file" ? " sel" : "");
     f.innerHTML = `<span>${files.length ? "Tus canciones" : "+ Tus canciones"}</span>`;
     f.onclick = () => files.length && source !== "file" ? useFiles(true) : fileIn.click(); el.appendChild(f);
+  }
+  // Cambiar el nombre de tu playlist: doble clic sobre ella
+  $("pls").addEventListener("dblclick", e => {
+    const b = e.target.closest(".pl.mine"); if (!b || e.target.closest(".plx,.ple,input")) return;
+    e.preventDefault(); renamePl(b);
+  });
+  function renamePl(b) {
+    const pl = S.myPls[+b.dataset.k]; if (!pl || b.querySelector("input")) return;
+    const sp = b.querySelector("span"), inp = document.createElement("input");
+    inp.className = "plren"; inp.value = pl.name; inp.maxLength = 28; sp.replaceWith(inp); inp.focus(); inp.select();
+    let fin = false; const done = () => { if (fin) return; fin = true; pl.name = inp.value.trim() || pl.name; save(); renderSources(); if (curPl === pl) renderNow(); };
+    inp.onblur = done; inp.onkeydown = ev => { ev.stopPropagation(); if (ev.key === "Enter") done(); if (ev.key === "Escape") { inp.value = pl.name; done(); } };
+    inp.onclick = ev => ev.stopPropagation();
   }
   // Pegar el link de una playlist de YouTube o YouTube Music (se guarda solo en este navegador)
   function addMyPlaylist() {
@@ -736,7 +756,7 @@
     used.forEach((n, i) => { if (i !== last && (n < used[best] || best === last)) best = i; });
     return best;
   }
-  const H0 = 6, H1 = 24, PX = 46, STEP = 15;
+  const H0 = 6, H1 = 24, PX = 64, STEP = 15;
   const toMin = s => { if (!s) return null; const [h, m] = s.split(":").map(Number); return h * 60 + m; };
   const fmtM = m => `${Math.floor(m / 60)}:${pad(m % 60)}`;
   const snap = m => Math.round(m / STEP) * STEP;
@@ -759,7 +779,7 @@
     S.notes = (S.notes || []).filter(n => n.t !== "Toma agua 💧");
     save(); renderNotes();
   })();
-  let newPrio = 1, editIdx = -1, scrolled = false;
+  let nextC = null, editIdx = -1, scrolled = false;
   function layoutCols(items) {
     // bloques que se cruzan en el tiempo se reparten el ancho
     const sorted = items.slice().sort((a, b) => a.t.start - b.t.start || b.t.dur - a.t.dur);
@@ -783,12 +803,14 @@
       b.style.top = (t.start - H0 * 60) / 60 * PX + "px";
       b.style.height = Math.max(STEP, t.dur) / 60 * PX - 2 + "px";
       b.style.left = `calc(${col / ncol * 100}% + 1px)`; b.style.width = `calc(${100 / ncol}% - 3px)`;
-      b.innerHTML = `<button class="bpd" aria-label="Prioridad"></button><div class="bm"><b class="bt"></b><span class="br">${fmtM(t.start)} – ${fmtM(t.start + t.dur)}</span></div>
+      b.innerHTML = `<button class="bpd" aria-label="Cambiar color"></button><button class="bpr p${t.p}" aria-label="Prioridad">${["!!", "!", "!"][t.p]}</button><div class="bm"><b class="bt"></b><span class="br">${fmtM(t.start)} – ${fmtM(t.start + t.dur)}</span></div>
         <button class="bck" aria-label="Marcar como hecho"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
         <button class="bx" aria-label="Borrar">✕</button><i class="bh" title="Estira para cambiar la duración"></i>`;
       b.querySelector(".bt").textContent = t.t || "Sin título";
-      b.querySelector(".bpd").title = "Prioridad " + PRIO[t.p][0].toLowerCase();
-      b.querySelector(".bpd").onclick = e => { e.stopPropagation(); t.p = (t.p + 1) % 3; save(); renderTodos(); };
+      b.querySelector(".bpd").title = "Toca para cambiar el color";
+      b.querySelector(".bpd").onclick = e => { e.stopPropagation(); t.c = (t.c + 1) % BLOCK_COLORS.length; save(); renderTodos(); };
+      b.querySelector(".bpr").title = "Prioridad " + PRIO[t.p][0].toLowerCase() + " · toca para cambiar";
+      b.querySelector(".bpr").onclick = e => { e.stopPropagation(); t.p = (t.p + 2) % 3; save(); renderTodos(); }; // baja → media → alta
       b.querySelector(".bck").onclick = e => { e.stopPropagation(); t.done = !t.done; save(); renderTodos(); };
       b.querySelector(".bx").onclick = e => { e.stopPropagation(); S.todos.splice(i, 1); save(); renderTodos(); };
       b.ondblclick = e => { if (!e.target.closest("button")) editBlock(i); };
@@ -798,7 +820,7 @@
         e.stopPropagation(); const y0 = e.clientY, s0 = t.start; let moved = false;
         b.setPointerCapture(e.pointerId);
         const mv = ev => { const dy = ev.clientY - y0; if (Math.abs(dy) > 4) moved = true; if (!moved) return;
-          t.start = Math.max(H0 * 60, Math.min(H1 * 60 - t.dur, snap(s0 + dy / PX * 60)));
+          t.start = Math.max(H0 * 60, Math.min(H1 * 60 - t.dur, snap(s0 + dy / Z / PX * 60)));
           b.style.top = (t.start - H0 * 60) / 60 * PX + "px"; b.querySelector(".br").textContent = `${fmtM(t.start)} – ${fmtM(t.start + t.dur)}`; b.classList.add("moving"); };
         const up = () => { b.removeEventListener("pointermove", mv); b.removeEventListener("pointerup", up); if (moved) { save(); renderTodos(); } };
         b.addEventListener("pointermove", mv); b.addEventListener("pointerup", up);
@@ -806,7 +828,7 @@
       // estirar o acortar
       b.querySelector(".bh").addEventListener("pointerdown", e => {
         e.stopPropagation(); e.preventDefault(); const y0 = e.clientY, d0 = t.dur, hd = e.currentTarget; hd.setPointerCapture(e.pointerId);
-        const mv = ev => { t.dur = Math.max(STEP, Math.min(H1 * 60 - t.start, snap(d0 + (ev.clientY - y0) / PX * 60)));
+        const mv = ev => { t.dur = Math.max(STEP, Math.min(H1 * 60 - t.start, snap(d0 + (ev.clientY - y0) / Z / PX * 60)));
           b.style.height = t.dur / 60 * PX - 2 + "px"; b.querySelector(".br").textContent = `${fmtM(t.start)} – ${fmtM(t.start + t.dur)}`; b.classList.toggle("short", t.dur <= 30); };
         const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); save(); renderTodos(); };
         hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
@@ -819,6 +841,7 @@
     $("todoFoot").textContent = todays().length ? `${pend} ${pend === 1 ? "pendiente" : "pendientes"} · doble clic para editar` : "Doble clic en una hora para crear un bloque";
     $("todoClear").style.display = todays().some(t => t.done) ? "" : "none";
     if (editIdx >= 0) { const k = editIdx; editIdx = -1; editBlock(k); }
+    if (typeof showNextColor === "function") showNextColor();
     try { dockLive(); } catch (e) {}
   }
   function placeNow() {
@@ -841,7 +864,8 @@
   }
   function createAt(start, title) {
     const st = Math.max(H0 * 60, Math.min(H1 * 60 - 30, start));
-    S.todos.push({ t: title || "", start: st, dur: 30, p: newPrio, done: false, c: nextColor(), d: today() });
+    S.todos.push({ t: title || "", start: st, dur: 30, p: 2, done: false, c: nextC == null ? nextColor() : nextC, d: today() });
+    nextC = null;
     if (!title) editIdx = S.todos.length - 1;
     save(); renderTodos();
   }
@@ -849,11 +873,11 @@
     if (e.target.closest(".blk")) return;
     e.preventDefault(); getSelection && getSelection().removeAllRanges();
     const r = $("dayGrid").getBoundingClientRect();
-    createAt(H0 * 60 + Math.floor((e.clientY - r.top) / PX * 60 / STEP) * STEP);
+    createAt(H0 * 60 + Math.floor((e.clientY - r.top) / Z / PX * 60 / STEP) * STEP);
   });
-  function setNewPrio(p) { newPrio = p; $("todoPrio").style.setProperty("--pc", PRIO[p][1]); $("todoPrio").title = "Prioridad " + PRIO[p][0].toLowerCase(); }
-  setNewPrio(1);
-  $("todoPrio").onclick = () => setNewPrio((newPrio + 1) % 3);
+  // el punto de arriba muestra el color que tendrá el siguiente bloque; tócalo para elegir otro
+  function showNextColor() { const c = nextC == null ? nextColor() : nextC; $("todoPrio").style.setProperty("--pc", BLOCK_COLORS[c]); $("todoPrio").title = "Color del siguiente pendiente · toca para cambiarlo"; }
+  $("todoPrio").onclick = () => { nextC = ((nextC == null ? nextColor() : nextC) + 1) % BLOCK_COLORS.length; showNextColor(); };
   function addTodo() {
     const v = $("todoText").value.trim(); if (!v) return;
     // va al siguiente hueco libre de 30 minutos a partir de ahora
@@ -874,6 +898,10 @@
   // Separación fija de 16 px entre widgets y con las orillas.
   const W = id => $("w-" + id);
   const GAP = 16, TOP = 72, SIDE = 24, COLMIN = 290;
+  // Si con todo abierto no cabe, la capa de widgets se escala un poco (hasta 75%) para que entre completa
+  let Z = 1;
+  const VW = () => innerWidth / Z, VH = () => innerHeight / Z;
+  function setZ(z) { Z = z; $("deck").style.zoom = z === 1 ? "" : String(z); }
   const SPAN = { musica: 1, sonidos: 1, timer: 1, ambiente: 1, reloj: 1, calendario: 1, notas: 2, respira: 1, pendientes: 1 };
   Object.keys(S.size).forEach(k => { if (!S.size[k] || S.size[k].span === undefined) delete S.size[k]; }); // tamaños de la versión anterior
   if (!Array.isArray(S.order)) S.order = WIDGETS.slice();
@@ -895,7 +923,7 @@
   }
   let arranging = false;
   function measureGridWith(colmin) {
-    const avail = innerWidth - SIDE * 2;
+    const avail = VW() - SIDE * 2;
     cols = Math.max(1, Math.floor((avail + GAP) / (colmin + GAP)));
     colW = (avail - (cols - 1) * GAP) / cols;
   }
@@ -903,7 +931,7 @@
   // que queda (con scroll adentro). Regresa cuánto se sale de la pantalla (0 = todo cabe).
   function layoutWith(colmin, ids) {
     measureGridWith(colmin);
-    const limit = innerHeight - 92, maxH = Math.max(260, limit - TOP);
+    const limit = VH() - 92, maxH = Math.max(260, limit - TOP);
     ids.forEach(k => { applySize(k); const el = W(k); el.style.maxHeight = maxH + "px";
       if (S.size[k] && S.size[k].h > maxH) { S.size[k].h = maxH; el.style.height = maxH + "px"; } });
     const heights = new Array(cols).fill(TOP), place = {}; let over = 0;
@@ -918,16 +946,22 @@
     return { place, heights, over };
   }
   function arrangeAll(animate) {
-    if (mobile()) return;
+    if (mobile()) { setZ(1); return; }
     const ids = S.order.filter(k => S.open[k]);
-    // primero con columnas cómodas; si no cabe todo, prueba columnas un poco más angostas
-    let best = null;
-    for (const cm of [290, 262]) { const r = layoutWith(cm, ids); r.cm = cm; if (!best || r.over < best.over) best = r; if (r.over === 0) break; }
-    const res = best.cm === 262 && best.over === 0 ? best : (best.cm === 262 ? best : layoutWith(best.cm, ids));
-    const { place, heights } = res;
+    // primero columnas cómodas; luego más angostas; y si aun así no cabe, escala un poco todo
+    const tries = [[1, 290], [1, 262], [.9, 262], [.82, 262], [.75, 262]];
+    let best = null, last = null;
+    for (const [z, cm] of tries) {
+      setZ(z); const r = layoutWith(cm, ids); r.cm = cm; r.z = z; last = r;
+      if (!best || r.over < best.over - 1) best = r;
+      if (r.over === 0) break;
+    }
+    if (best !== last) { setZ(best.z); best = Object.assign(layoutWith(best.cm, ids), { cm: best.cm, z: best.z }); }
+    const { place, heights } = best;
     document.body.classList.toggle("narrow", colW < 290);
     const used = ids.length ? Math.max(...ids.map(k => place[k].c + place[k].s)) : 0;
     const shift = (cols - used) * (colW + GAP) / 2;
+    document.body.classList.toggle("zoomed", Z < 1);
     ids.forEach(k => {
       const p = place[k], el = W(k);
       S.pos[k] = { x: SIDE + shift + p.c * (colW + GAP), y: p.y };
@@ -961,15 +995,15 @@
     el.addEventListener("pointerdown", () => { el.style.zIndex = ++zTop; });
     head.addEventListener("pointerdown", e => {
       if (e.target.closest("button,input") || mobile()) return;
-      const p = S.pos[id], sx = e.clientX - p.x, sy = e.clientY - p.y, deck = $("deck");
+      const p = S.pos[id], x0 = e.clientX, y0 = e.clientY, px0 = p.x, py0 = p.y;
       el.classList.add("drag"); head.setPointerCapture(e.pointerId);
-      const move = ev => { el.style.left = (ev.clientX - sx) + "px"; el.style.top = (ev.clientY - sy) + "px"; };
+      const move = ev => { el.style.left = (px0 + (ev.clientX - x0) / Z) + "px"; el.style.top = (py0 + (ev.clientY - y0) / Z) + "px"; };
       const up = ev => {
         head.removeEventListener("pointermove", move); head.removeEventListener("pointerup", up); head.removeEventListener("pointercancel", up);
-        const px = ev.clientX, py = ev.clientY + deck.scrollTop;
+        const px = ev.clientX, py = ev.clientY;
         let target = null, bd = Infinity;
         S.order.filter(k => k !== id && S.open[k]).forEach(k => {
-          const q = S.pos[k], w = W(k).offsetWidth, h = W(k).offsetHeight, cx = q.x + w / 2, cy = q.y + h / 2;
+          const r = W(k).getBoundingClientRect(), h = r.height, cx = r.left + r.width / 2, cy = r.top + h / 2;
           const d = Math.hypot(px - cx, py - cy); if (d < bd) { bd = d; target = { k, cx, cy, h }; }
         });
         if (target) {
@@ -993,9 +1027,9 @@
       el.classList.add("rsz"); hd.setPointerCapture(e.pointerId);
       let z = Object.assign({}, S.size[id] || {});
       const move = ev => {
-        const span = Math.max(1, Math.min(cols, Math.round((w0 + ev.clientX - x0 + GAP) / (colW + GAP))));
+        const span = Math.max(1, Math.min(cols, Math.round((w0 + (ev.clientX - x0) / Z + GAP) / (colW + GAP))));
         z.span = span; S.size[id] = Object.assign({}, z, { h: 0 }); applySize(id);
-        const nat = el.offsetHeight, want = h0 + ev.clientY - y0;
+        const nat = el.offsetHeight, want = h0 + (ev.clientY - y0) / Z;
         z.h = want > nat + 8 ? Math.round(want) : 0; // solo crece; si lo achicas, regresa a su alto natural
         S.size[id] = Object.assign({}, z); applySize(id); arrangeAll(false);
       };
@@ -1014,6 +1048,57 @@
   let rzT; addEventListener("resize", () => { resizeGL(); clearTimeout(rzT); rzT = setTimeout(() => arrangeAll(), 200); });
 
   $("bArrange").onclick = () => { S.order = WIDGETS.slice(); S.size = {}; arrangeAll(); };
+
+  // ---------- Vistas: plantillas listas y las tuyas ----------
+  // Una vista guarda qué widgets están abiertos, su orden y tamaño, el tono, el estilo y si llevan marco.
+  const TPL = [
+    { name: "Enfoque", hint: "Temporizador, pendientes y sonidos", open: ["timer", "pendientes", "sonidos"], tone: 0, style: "bruma" },
+    { name: "Estudio", hint: "Temporizador, notas, música y calendario", open: ["timer", "notas", "musica", "calendario"], tone: 3, style: "bruma" },
+    { name: "Mi día", hint: "Pendientes, calendario, hora y notas", open: ["pendientes", "calendario", "reloj", "notas"], tone: 4, style: "bruma" },
+    { name: "Calma", hint: "Respira, sonidos y hora", open: ["respira", "sonidos", "reloj"], tone: 2, style: "bruma" },
+    { name: "Solo fondo", hint: "Nada abierto, puro ambiente", open: [], tone: 8, style: "halftone" }
+  ];
+  function snapshot(name) {
+    return { name, open: WIDGETS.filter(k => S.open[k]), order: S.order.slice(), size: JSON.parse(JSON.stringify(S.size)),
+      base: S.base, acc: S.acc, style: S.style, bare: !!S.bare };
+  }
+  function applyView(v) {
+    if (v.tone != null) { S.tone = v.tone; S.base = TONES[v.tone][1]; S.acc = TONES[v.tone][2]; }
+    if (v.base) { S.base = v.base; S.acc = v.acc; }
+    syncColors(900); setStyle(v.style || "bruma"); setBare(!!v.bare);
+    if (v.order) S.order = v.order.filter(k => WIDGETS.includes(k)).concat(WIDGETS.filter(k => !v.order.includes(k)));
+    else S.order = v.open.concat(WIDGETS.filter(k => !v.open.includes(k)));
+    S.size = v.size ? JSON.parse(JSON.stringify(v.size)) : {};
+    arranging = true; WIDGETS.forEach(k => showWidget(k, v.open.includes(k))); arranging = false;
+    arrangeAll(); closeViews();
+  }
+  function renderViews() {
+    const el = $("viewList"); el.innerHTML = "";
+    const row = (v, mine, k) => {
+      const b = document.createElement("button"); b.className = "vrow";
+      const sw = v.tone != null ? TONES[v.tone] : [null, v.base, v.acc];
+      b.innerHTML = `<i style="background:radial-gradient(circle at 70% 30%,${sw[2]},${sw[1]} 75%)"></i><span><b></b><small></small></span>${mine ? '<em class="vx" role="button" aria-label="Borrar vista">✕</em>' : ""}`;
+      b.querySelector("b").textContent = v.name;
+      b.querySelector("small").textContent = mine ? `${v.open.length} widgets` : v.hint;
+      b.onclick = e => { if (e.target.closest(".vx")) { S.views.splice(k, 1); save(); renderViews(); return; } applyView(v); };
+      el.appendChild(b);
+    };
+    const h1 = document.createElement("p"); h1.className = "vh"; h1.textContent = "Plantillas"; el.appendChild(h1);
+    TPL.forEach(v => row(v, false));
+    const h2 = document.createElement("p"); h2.className = "vh"; h2.textContent = "Tus vistas"; el.appendChild(h2);
+    if (!(S.views || []).length) { const e = document.createElement("p"); e.className = "note"; e.textContent = "Acomoda Bruma como te guste y guárdala aquí."; el.appendChild(e); }
+    (S.views || []).forEach((v, k) => row(v, true, k));
+  }
+  function openViews() { renderViews(); $("views").classList.add("open"); $("bViews").classList.add("on"); $("viewName").value = ""; }
+  function closeViews() { $("views").classList.remove("open"); $("bViews").classList.remove("on"); }
+  $("bViews").onclick = e => { e.stopPropagation(); $("views").classList.contains("open") ? closeViews() : openViews(); };
+  $("viewSave").onclick = () => {
+    S.views = S.views || [];
+    const name = ($("viewName").value.trim() || "Mi vista " + (S.views.length + 1)).slice(0, 24);
+    S.views.push(snapshot(name)); if (S.views.length > 8) S.views.shift(); save(); renderViews(); $("viewName").value = "";
+  };
+  $("viewName").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter") $("viewSave").click(); };
+  document.addEventListener("pointerdown", e => { if (!e.target.closest("#views,#bViews")) closeViews(); });
   $("bFull").onclick = () => { document.fullscreenElement ? document.exitFullscreen() : (document.documentElement.requestFullscreen && document.documentElement.requestFullscreen()); };
 
   // ---------- Arrastrar canciones ----------

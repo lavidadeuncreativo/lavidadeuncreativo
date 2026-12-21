@@ -1,0 +1,60 @@
+/* Preloader de Bruma: el mismo de la página de inicio (palabra por palabra y una cortina que sube),
+   pero en blanco y con su propia frase. Usa la clase .bpre para no chocar con otros estilos.
+   Sale una vez por visita, dura menos de 3 s, se salta con clic o tecla y no aparece con "reducir movimiento". */
+(function () {
+  "use strict";
+  var d = document, html = d.documentElement, KEY = "pl-seen-bruma";
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  html.classList.add("bpre-on");
+  var st = d.createElement("style");
+  st.textContent =
+    "html.bpre-on body{overflow:hidden}" +
+    ".bpre{position:fixed;inset:0;z-index:2147483645;background:#fbf8f3;color:#1c1712;display:grid;place-items:center;padding:6vw;" +
+    "transition:transform 1s cubic-bezier(.76,0,.24,1);will-change:transform}" +
+    ".bpre.up{transform:translateY(-100%)}" +
+    ".bpre p{margin:0;white-space:nowrap;text-align:center;font:400 min(7.4vw,76px)/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em}" +
+    ".bpre p em{font-family:\"Instrument Serif\",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em}" +
+    ".bpre .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .02em .1em;margin:-.04em -.02em -.1em}" +
+    ".bpre .w>span{display:inline-block;transform:translateY(110%) rotate(4deg);filter:blur(8px);opacity:0;" +
+    "transition:transform 1s cubic-bezier(.16,1,.3,1),filter .8s ease,opacity .5s ease}" +
+    ".bpre.go .w>span{transform:none;filter:none;opacity:1}" +
+    ".bpre.out .w>span{transform:translateY(-40%);opacity:0;filter:blur(6px);transition-duration:.6s}" +
+    ".bpre small{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:500 12px/1 Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .6s .9s;color:#8d8a83}" +
+    ".bpre.go small{opacity:1}";
+  d.head.appendChild(st);
+  var en = false;
+  try { en = localStorage.getItem("lang") === "en"; } catch (e) {}
+  var words = en ? [["Bruma,", 0], ["a", 0], ["space", 1], ["for", 1], ["you", 1]]
+                 : [["Bruma,", 0], ["un", 0], ["espacio", 1], ["para", 1], ["ti", 1]];
+  var done = false, pl;
+  function finish() {
+    if (done) return; done = true;
+    try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+    if (!pl) { html.classList.remove("bpre-on"); return; }
+    pl.classList.add("out");
+    setTimeout(function () { html.classList.remove("bpre-on"); pl.classList.add("up"); setTimeout(function () { pl.remove(); }, 1100); }, 260);
+  }
+  function start() {
+    pl = d.createElement("div"); pl.className = "bpre"; pl.setAttribute("role", "presentation");
+    pl.innerHTML = "<p>" + words.map(function (w) {
+      return '<span class="w"><span>' + (w[1] ? "<em>" + w[0] + "</em>" : w[0]) + "</span></span>";
+    }).join(" ") + "</p><small>" + (en ? "Tap to enter" : "Toca para entrar") + "</small>";
+    d.body.appendChild(pl);
+    var para = pl.querySelector("p");
+    function fit() {
+      para.style.fontSize = "";
+      var max = Math.min(window.innerWidth * 0.84, 1100), w = para.scrollWidth;
+      if (w > max) para.style.fontSize = (parseFloat(getComputedStyle(para).fontSize) * max / w).toFixed(1) + "px";
+    }
+    fit(); if (d.fonts && d.fonts.ready) d.fonts.ready.then(fit);
+    var spans = pl.querySelectorAll(".w>span");
+    for (var i = 0; i < spans.length; i++) spans[i].style.transitionDelay = (i * 0.11) + "s";
+    requestAnimationFrame(function () { requestAnimationFrame(function () { pl.classList.add("go"); }); });
+    pl.addEventListener("click", finish);
+    d.addEventListener("keydown", finish, { once: true });
+    setTimeout(finish, 2400);
+  }
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", start); else start();
+  setTimeout(finish, 5000);
+})();

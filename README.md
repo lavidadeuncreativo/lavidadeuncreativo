@@ -23,3 +23,7 @@
 
 - Que todo quepa: ningún widget pasa del alto de la pantalla; si no caben, el grid prueba columnas de 262 px y los widgets de abajo se ajustan al espacio que queda (scroll adentro). Si aun así no caben, la vista hace scroll.
 - Interruptor "Marco y fondo de los widgets" en Ambiente (clase `body.bare`).
+- Vistas (botón del dock): 5 plantillas (`TPL` en `bruma.js`) y hasta 8 vistas guardadas por el visitante (`S.views`).
+- Si con todo abierto no cabe, la capa `#deck` se escala con `zoom` (0.9, 0.82 o 0.75); arrastrar y cambiar tamaño dividen entre `Z`.
+- Preloader propio en `assets/bruma-pre.js` ("Bruma, un espacio para ti", fondo blanco). Usa la clase `.bpre` porque `.pl` ya la usan los botones de playlist.
+- Agenda: 64 px por hora; el punto de cada bloque cambia su color y los signos (!! / !) su prioridad.

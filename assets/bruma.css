@@ -334,7 +334,8 @@ body:not(.light){--pickf:invert(1)}
 .blk .br{display:block;font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums;margin-top:1px}
 .blk.short .bm{display:flex;gap:6px;align-items:baseline}
 .blk.short .br{margin:0;flex:none}
-.blk .bpd{position:absolute;left:7px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--pc)}
+.blk .bpd{position:absolute;left:7px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--bc,var(--pc));box-shadow:0 0 0 2px color-mix(in srgb,var(--bc) 25%,transparent)}
+.blk .bpd:hover{transform:scale(1.25)}
 .blk .bck{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--sub);color:transparent;display:grid;place-items:center}
 .blk .bck svg{width:11px;height:11px}
 .blk.done{opacity:.55}
@@ -372,7 +373,7 @@ body.narrow .mine{gap:10px}
 body.narrow .dot span{display:none}
 
 /* Playlists propias */
-.pl.mine{position:relative;padding-right:28px}
+.pl.mine{position:relative;padding-right:46px}
 .pl .plx{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-style:normal;font-size:10px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;opacity:.55}
 .pl .plx:hover{opacity:1;background:var(--soft)}
 .pladd{display:none;margin-top:10px;padding:10px;border-radius:16px;background:var(--glass2)}
@@ -383,3 +384,44 @@ body.narrow .dot span{display:none}
 .pladd .note{margin:6px 4px 0}
 .dayg{cursor:cell}
 .lists{align-items:center}
+
+/* Agenda: prioridad con signos */
+.blk{padding-left:24px;padding-right:48px}
+.blk .bpr{position:absolute;right:28px;top:5px;min-width:16px;height:18px;padding:0 3px;border-radius:6px;font-size:11px;font-weight:800;line-height:18px;color:var(--sub);opacity:.35}
+.blk .bpr.p0{color:#ef4444;opacity:1}
+.blk .bpr.p1{color:#e08a00;opacity:1}
+.blk:hover .bpr.p2{opacity:.6}
+.blk.short .bx{right:46px}
+.blk .bt{font-size:13.5px}
+
+/* Playlist: cambiar nombre */
+.pl .plren{width:110px;border:0;background:transparent;color:inherit;font:inherit;outline:none;padding:0}
+
+/* Escalado para que quepa todo */
+body.zoomed .deck{scrollbar-width:none}
+
+/* Detalles que se desbordaban */
+.qh{gap:10px;white-space:nowrap}
+.qh span:first-child{overflow:hidden;text-overflow:ellipsis}
+.br{height:min(52cqw,190px)}
+.br-orb{width:min(52cqw,190px)}
+
+/* Vistas */
+.views{position:fixed;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 74px);transform:translateX(-50%) translateY(14px) scale(.97);width:min(360px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;border-radius:24px;padding:12px;z-index:25;opacity:0;pointer-events:none;transition:all .45s var(--spring);
+  background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(34px) saturate(160%);-webkit-backdrop-filter:blur(34px) saturate(160%);box-shadow:0 24px 70px rgba(0,0,0,.18);scrollbar-width:none}
+.views.open{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+.views .vh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--sub);margin:8px 8px 6px}
+.views .note{margin:0 8px 6px}
+.vrow{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:14px;text-align:left}
+.vrow:hover{background:var(--glass2)}
+.vrow i{width:34px;height:34px;border-radius:11px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.vrow b{display:block;font-size:14px}
+.vrow small{display:block;font-size:12px;color:var(--sub)}
+.vrow .vx{position:absolute;right:10px;font-style:normal;font-size:11px;color:var(--sub);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;opacity:0}
+.vrow:hover .vx{opacity:1}
+.vsave{display:flex;gap:6px;margin-top:8px;padding:6px;border-radius:14px;background:var(--glass2)}
+.vsave input{flex:1;min-width:0;border:0;background:transparent;color:var(--txt);font-size:13px;font-weight:500;outline:none;padding:4px 6px}
+.vsave input::placeholder{color:var(--sub)}
+#bViews.on{background:var(--glass2)}
+.pl .ple{position:absolute;right:25px;top:50%;transform:translateY(-50%);font-style:normal;font-size:11px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;opacity:.55}
+.pl .ple:hover{opacity:1;background:var(--soft)}
