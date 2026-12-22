@@ -19,7 +19,7 @@
     ".hm-dado button{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:#111;border-radius:999px;padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .2s}" +
     ".hm-dado button:hover{background:#f2f0ea}.hm-dado .reset{padding:9px 11px}.hm-dado .reset[hidden]{display:none}" +
     ".hm-dado .d{display:inline-block;transition:transform .6s cubic-bezier(.2,1.3,.4,1)}.hm-dado.gira .d{transform:rotate(360deg) scale(1.15)}" +
-    "@media (max-width:900px){.hm-dado{left:12px;bottom:84px}html.apoyo-on .hm-dado{bottom:calc(84px + var(--apoyo-h,0px))}.hm-dado .t{display:none}}";
+    "@media (max-width:900px){.hm-dado{position:absolute;left:clamp(16px,4vw,40px);top:calc(11px + env(safe-area-inset-top,0px));bottom:auto;padding:3px;box-shadow:3px 3px 0 #111}html.apoyo-on .hm-dado{bottom:auto}.hm-dado button{padding:6px 10px;font-size:13px}.hm-dado .reset{padding:6px 9px}.hm-dado .t{display:none}}";
   document.head.appendChild(st);
 
   var cv = document.createElement("canvas"); cv.id = "hm-fondo"; cv.setAttribute("aria-hidden", "true");
