@@ -69,7 +69,7 @@ body.ready .stg{animation:bin .8s var(--ease) both;animation-delay:calc(var(--i,
 <style>
 .app{display:grid;grid-template-columns:minmax(0,1fr) 448px;grid-template-rows:60px minmax(0,1fr);height:100vh;height:100dvh}
 .hd{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
-.hd h1{margin:0;font-size:17px;font-weight:560;white-space:nowrap;display:flex;align-items:center;gap:9px}.hd-m{width:24px;height:24px;border-radius:6px;flex:none}
+.hd h1{margin:0;font-size:17px;font-weight:560;white-space:nowrap;display:flex;align-items:center;gap:9px}.hd-m{width:22px;height:22px;flex:none}
 .lib{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:6px 4px;scrollbar-width:none}
 .lib::-webkit-scrollbar{display:none}
 .ph{position:relative;flex:none}
@@ -105,7 +105,7 @@ body{transition:background-color .4s}
 </style>
 <div class="app" id="app">
   <header class="hd stg" style="--i:0">
-    <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" class="hd-m"><defs><radialGradient id="hdm" cx=".4" cy=".38" r=".7"><stop offset="0" stop-color="#FFC46B"/><stop offset=".55" stop-color="#F08A2C"/><stop offset="1" stop-color="#D9561A"/></radialGradient></defs><rect fill="#161616" width="64" height="64" rx="15"/><g fill="#F4F0E8"><rect x="8" y="6" width="8" height="6" rx="1.6"/><rect x="21.3" y="6" width="8" height="6" rx="1.6"/><rect x="34.7" y="6" width="8" height="6" rx="1.6"/><rect x="48" y="6" width="8" height="6" rx="1.6"/><rect x="8" y="52" width="8" height="6" rx="1.6"/><rect x="21.3" y="52" width="8" height="6" rx="1.6"/><rect x="34.7" y="52" width="8" height="6" rx="1.6"/><rect x="48" y="52" width="8" height="6" rx="1.6"/></g><circle cx="32" cy="32" r="12.5" fill="url(#hdm)"/></svg>
+    <h1><svg viewBox="0 0 64 64" aria-hidden="true" class="hd-m"><defs><linearGradient id="hdm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3EE08F"/><stop offset=".5" stop-color="#1FD1B4"/><stop offset="1" stop-color="#16B8E8"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#hdm)"/></svg>
 Sintétiko Lab</h1>
     <div class="lib" id="lib" aria-label="Tus fotos"></div>
     <div class="acts">

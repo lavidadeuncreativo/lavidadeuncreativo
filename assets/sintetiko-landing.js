@@ -210,31 +210,3 @@
   })();
 })();
 
-/* Tira de negativo: los números cuentan al aparecer. El 0 baja desde 36, como el contador de un rollo. */
-(function () {
-  "use strict";
-  var bs = Array.prototype.slice.call(document.querySelectorAll(".cuadro b[data-n]"));
-  if (!bs.length) return;
-  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function correr(b) {
-    var fin = +b.getAttribute("data-n"), ini = +(b.getAttribute("data-desde") || 0), suf = b.getAttribute("data-suf") || "";
-    var t0 = null, dur = 1400;
-    function paso(t) {
-      if (t0 === null) t0 = t;
-      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      b.textContent = Math.round(ini + (fin - ini) * e) + suf;
-      if (k < 1) requestAnimationFrame(paso);
-    }
-    requestAnimationFrame(paso);
-  }
-  if (reduce || !("IntersectionObserver" in window)) return;
-  bs.forEach(function (b) { b.textContent = (b.getAttribute("data-desde") || 0) + (b.getAttribute("data-suf") || ""); });
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      bs.forEach(function (b, i) { setTimeout(function () { correr(b); }, 250 + i * 160); });
-    });
-  }, { threshold: 0.35 });
-  io.observe(document.querySelector(".sk-tira"));
-})();
