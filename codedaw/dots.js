@@ -41,7 +41,7 @@ function frame() {
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   readAudio();
-  const t = D.still ? 0 : (performance.now() - D.t0) / 1000, gap = W < 600 ? 9 : 11, cols = Math.ceil(W / gap), rows = Math.ceil(H / gap), rmax = gap * .4;
+  const t = D.still ? 0 : (performance.now() - D.t0) / 1000, gap = W < 600 ? 14 : 22, cols = Math.ceil(W / gap), rows = Math.ceil(H / gap), rmax = gap * .44;
   const cx = W / 2, cy = H * .46, live = D.energy > .02;
   c.fillStyle = D.ink;
   for (let j = 0; j < rows; j++) {
@@ -49,7 +49,7 @@ function frame() {
     for (let i = 0; i < cols; i++) {
       const x = i * gap + gap / 2, nx = x / W;
       // ola de terreno que fluye hacia la derecha
-      let f = fbm(nx * 1.25 - t * .03, ny * .95 + t * .01); /* manchas más grandes (antes 3.2 y 2.4) */
+      let f = fbm(nx * .8 - t * .025, ny * .6 + t * .008); /* manchas mucho más grandes (antes 3.2 y 2.4) */
       const wave = Math.sin(nx * 2.2 + t * .25) * .1;
       f = (f - .46 + wave) * 2 + (1 - ny) * -.12;
       // el audio levanta las columnas según su frecuencia
