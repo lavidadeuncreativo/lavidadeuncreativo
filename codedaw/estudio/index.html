@@ -300,6 +300,33 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 .rdot{width:10px;height:10px;border-radius:50%;background:var(--bad);animation:pd 1s ease-in-out infinite}
 .wave{position:relative;height:72px;border-radius:10px;background:var(--fill);overflow:hidden}
 .wave canvas{position:absolute;inset:0;width:100%;height:100%}
+.clipe{display:grid;gap:8px}
+.clbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.clbar .sp{flex:1}
+.clbar .zm{min-width:30px;border-radius:50%;background:var(--fill);color:var(--ink);font-size:16px;padding:0}
+.clbar [disabled]{opacity:.35}
+.cltl{overflow-x:auto;overflow-y:hidden;border-radius:12px;background:var(--fill);-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.cltl:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.clin{position:relative;padding:0 20px 8px 0}
+.clsecs{position:relative;height:22px}
+.clsecs span{position:absolute;top:0;height:100%;padding:4px 6px 0;font-size:11px;color:var(--sub);border-left:1px solid var(--hair);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cllane{position:relative;height:84px;margin-top:2px;cursor:text;touch-action:pan-x;background-image:linear-gradient(90deg,var(--hair) 1px,transparent 1px)}
+.clip{position:absolute;top:8px;bottom:8px;border-radius:9px;background:var(--bg);box-shadow:0 0 0 1px var(--hair),0 2px 8px -4px rgba(0,0,0,.25);cursor:grab;touch-action:none;color:var(--ink);overflow:visible}
+.clip:active{cursor:grabbing}
+.clip.on{box-shadow:0 0 0 2px var(--ink),0 4px 14px -6px rgba(0,0,0,.35)}
+.clip canvas{position:absolute;inset:4px 2px;width:calc(100% - 4px);height:calc(100% - 8px);color:var(--ink);opacity:.75;pointer-events:none}
+.clip svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;border-radius:9px}
+.clip svg polygon{fill:var(--page);opacity:.72}
+.clip .ce{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;z-index:2}
+.clip .ce.l{left:-3px}.clip .ce.r{right:-3px}
+.clip .ce::after{content:"";position:absolute;top:30%;bottom:30%;left:4px;width:2px;border-radius:2px;background:var(--ink);opacity:0;transition:opacity .15s}
+.clip:hover .ce::after,.clip.on .ce::after{opacity:.5}
+.clip .cf{position:absolute;top:-7px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:0 0 0 2px var(--ink);cursor:ew-resize;z-index:3;opacity:0;transition:opacity .15s}
+.clip:hover .cf,.clip.on .cf{opacity:1}
+.clph{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--ink);pointer-events:none;z-index:4}
+.clrow{position:relative;display:block!important;height:100%;min-height:30px}
+.clrow span{position:absolute;top:6px;bottom:6px;border-radius:6px;background:var(--ink);opacity:.85}
+@media (pointer:coarse){.clip .cf{opacity:1;width:20px;height:20px;margin-left:-10px;top:-10px}.clip .ce{width:18px}.clip .ce.l{left:-8px}.clip .ce.r{right:-8px}}
 .wl{position:absolute;left:10px;top:6px;font-size:11px;color:var(--sub);background:var(--fill);padding:0 4px;border-radius:4px}
 #err{color:var(--bad);font-size:13px;margin-top:8px}
 #err:empty{display:none}
@@ -580,12 +607,12 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 <div id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tT"><div id="tHole"></div><div id="tCard"><h3 id="tT"></h3><p id="tP"></p><div class="tf"><span id="tN"></span><button class="lnk" id="tSkip" type="button">Saltar</button><button class="pill ghost" id="tBack" type="button">Atrás</button><button class="pill" id="tNext" type="button">Siguiente</button></div></div></div>
 
 <script src="engine.js"></script>
-<script src="audio.js?v=2"></script>
+<script src="audio.js?v=3"></script>
 <script src="elements.js"></script>
 <script src="instruments.js"></script>
 <script src="analysis.js"></script>
 <script src="dots.js"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 <script src="/assets/aviso.js?v=20261222a" data-modo="pastilla" defer></script>
 </body>
 </html>

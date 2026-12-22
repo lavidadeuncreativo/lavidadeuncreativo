@@ -63,7 +63,8 @@ function fixTrack(t) {
     const d = EL[e.type];
     e.on = Array.isArray(e.on) ? e.on : []; e.fx = e.fx || {}; e.oct = e.oct || 0; e.vol = e.vol == null ? 1 : e.vol;
     if ((d.kind === 'drum' || d.kind === 'sample') && !Array.isArray(e.steps)) e.steps = parseSteps(d.steps[0]);
-    if (d.kind === 'sample') { e.sname = e.sname || 'audio' + Math.random().toString(36).slice(2, 7); e.smode = e.smode || 'steps'; e.every = e.every || 2; e.pitch = e.pitch || 0; e.begin = e.begin || 0; e.end = e.end == null ? 1 : e.end; e.voice = e.voice || 'normal'; e.harm = e.harm || 0; e.chop = e.chop || 0; e.stut = e.stut || 0; e.cseed = e.cseed || 1; e.tune = !!e.tune; }
+    if (d.kind === 'sample') { e.clips = Array.isArray(e.clips) ? e.clips.filter(c => c && isFinite(c.at) && isFinite(c.off) && isFinite(c.len) && c.len > 0).map(c => ({ id: String(c.id || uid('c')), at: Math.max(0, +c.at), off: Math.max(0, +c.off), len: +c.len, fi: Math.max(0, +c.fi || 0), fo: Math.max(0, +c.fo || 0), g: c.g == null ? 1 : clamp(+c.g, 0, 2) })) : []; if (e.smode === 'clips' && !e.clips.length) e.smode = 'steps';
+      e.sname = e.sname || 'audio' + Math.random().toString(36).slice(2, 7); e.smode = e.smode || 'steps'; e.every = e.every || 2; e.pitch = e.pitch || 0; e.begin = e.begin || 0; e.end = e.end == null ? 1 : e.end; e.voice = e.voice || 'normal'; e.harm = e.harm || 0; e.chop = e.chop || 0; e.stut = e.stut || 0; e.cseed = e.cseed || 1; e.tune = !!e.tune; }
     if (e.notes && !Array.isArray(e.notes)) e.notes = null;
   }
   t.mix = Object.assign(defMix(), t.mix || {}); t.master = Object.assign(defMaster(), t.master || {});
@@ -163,6 +164,7 @@ function exprOf(el, t) {
   if (d.kind === 'gen') { const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return `n("${el.notes ? notesStr(el) : motif(el.seed, v[1], d.long)}").slow(2)${sc()}.s("${el.inst}")${d.vowel ? `.vowel("${el.vowel || 'a'}")` : ''}${v[2]}.gain(${d.gain})${fxStr(el)}`; }
   if (d.kind === 'sample') {
     if (!A.SAMPLES.get(el.sname)) return 'silence';
+    if (el.smode === 'clips') return `s("${el.sname}").struct("~")`; // los clips se tocan aparte, en songEvents
     const nm = el.reverse ? el.sname + 'r' : el.sname, vc = VOICES.find(v => v[0] === (el.voice || 'normal')) || VOICES[0];
     const sp0 = sampleSpeed(el, t) * Math.pow(2, vc[2] / 12), shifts = voiceShifts(el);
     const b0 = el.reverse ? 1 - el.end : el.begin, b1 = el.reverse ? 1 - el.begin : el.end;
@@ -214,8 +216,9 @@ const secStart = id => { let a = 0; for (const s of T.sections) { if (s.id === i
 function sweepAt(p) { if (!T.trans) return 0; const sc = secAt(Math.floor(p)); if (!sc || sc.s.type !== 'subida') return 0; const f = (p - sc.start) / sc.s.bars; return 72 * f * f; }
 const strumOf = el => { const d = EL[el.type]; if (d.kind !== 'mel') return 0; const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return v[3] || 0; };
 const elOn = (el, bar) => { const sc = secAt(bar); return !!sc && el.on.includes(sc.s.id); };
-function songEvents(from, to) {
+function songEvents(from, to, edge) {
   const out = [];
+  clipEvents(from, to, edge, out);
   for (const b of R.blocks) {
     const el = b.el;
     if (!b.play || !el || el.mute || b.muted || (solo.size && !solo.has(el.id))) continue;
@@ -281,7 +284,8 @@ function tick() {
   for (let k = Math.floor(from); k < to; k++) {
     const a = Math.max(from, k), b = Math.min(to, k + 1), sb = songBar(k);
     if (!L.loop && sb >= total()) { L.end = Math.min(L.end, k); break; }
-    for (const x of songEvents(sb + (a - k), sb + (b - k))) {
+    const edge = L.fresh; L.fresh = false;
+    for (const x of songEvents(sb + (a - k), sb + (b - k), edge)) {
       let t = L.t0 + ((x.ev.b - sb + k) - L.c0) / L.cps; if (t < now) t = now;
       const dur = (x.ev.e - x.ev.b) / L.cps;
       try { eng.play(x.ev, t, dur, x.key); } catch (e) { console.warn(e); }
@@ -304,7 +308,7 @@ function start() {
     L.start = sk ? seekBar : s ? secStart(s.id) : 0;
     L.loop = $('loopSec').checked ? (s ? [secStart(s.id), s.bars] : [0, total()]) : null;
     if (L.loop && sk) L.start = seekBar;
-    L.end = Infinity; L.on = true; L.cps = T.bpm / 240; L.c0 = 0; L.t0 = ctx.currentTime + .08; L.last = 0; L.vis = []; L.filt = null; eng.loud = null;
+    L.end = Infinity; L.on = true; L.cps = T.bpm / 240; L.c0 = 0; L.t0 = ctx.currentTime + .08; L.last = 0; L.fresh = true; L.vis = []; L.filt = null; eng.loud = null;
     tick(); L.timer = setInterval(tick, 25);
     $('play').setAttribute('aria-pressed', 'true'); $('playL').textContent = 'Detener';
     loop();
@@ -331,7 +335,7 @@ function loop() {
       const p = songPos(c), bar = Math.floor(p), st = Math.floor(frac(p) * 16), st2 = Math.floor(frac(p / 2) * 16);
       if (st !== lastStep || st2 !== lastStep2) { setNow(st, st2); lastStep = st; lastStep2 = st2; }
       if (bar !== lastBar) { lastBar = bar; renderPos(bar); drawPads(bar); markSec(bar); }
-      renderPH(p);
+      renderPH(p); clipPH(p);
       if (mode === 'code') { const on = new Set(); L.vis = L.vis.filter(v => v.e > now - .05); for (const v of L.vis) if (v.t <= now && v.e > now) for (const o of v.l) on.add(o); hlActive(on); }
       if (now - L.at > .1) { L.at = now; eng.autoTick(); meterText(); }
     }
@@ -378,7 +382,7 @@ function densities() {
   for (const b of R.blocks) { if (!b.el || !b.play) continue; let n = 0; try { n = b.play.q(0, 4).filter(e => e.b >= 0).length / 4; } catch (e) {} dens.set(b.el.id, n); }
   return dens;
 }
-const waveSig = () => CODE + JSON.stringify(T.sections) + T.els.map(e => e.on.join(',') + e.mute + volOf(e)).join('|') + JSON.stringify(T.mix) + T.vinyl;
+const waveSig = () => CODE + JSON.stringify(T.sections) + JSON.stringify(T.els.map(e => e.clips || 0)) + T.els.map(e => e.on.join(',') + e.mute + volOf(e)).join('|') + JSON.stringify(T.mix) + T.vinyl;
 function energyBars() {
   const tb = total(), out = new Float32Array(tb), dn = densities();
   for (const el of T.els) {
@@ -397,7 +401,7 @@ function renderArr() {
   $('tlLen').textContent = `· ${mmss(tb * 240 / T.bpm)}`;
   let h = `<div class="ar ovr"><div class="th lbl"><b>Forma</b><small>${real ? 'Audio real' : T.els.length ? 'Estimada' : ''}</small></div><div class="cw"><canvas id="ovw" role="img" aria-label="Forma de tu canción. Toca para escuchar desde ese punto"></canvas></div></div>`;
   h += `<div class="ar sr"><div class="th lbl"><b>Partes</b><small>${tb} compases<span class="sechint"> · toca una para editarla</span></small><button class="lnk secadd" type="button" data-se="end" title="Agregar una parte al final de la canción">+ Parte</button></div><div class="secs">${secs.map(s => `<button type="button" data-sec="${s.id}" draggable="true" style="--b:${s.bars}" aria-pressed="${sel === s.id}" title="Editar ${esc(secName(s))}. Arrástrala para moverla"><b>${esc(secName(s))}</b><span>${s.bars}</span></button>`).join('')}</div></div>`;
-  h += T.els.map(el => `<div class="ar tr${el.id === cur ? ' cur' : ''}${el.mute ? ' off' : ''}" data-el="${el.id}"><div class="th"><button class="tn" type="button" data-a="pick" aria-pressed="${el.id === cur}"><b>${esc(el.name)}</b><small>${esc(sndName(el))}</small></button><canvas class="mt" data-k="${esc(el._k || '')}" aria-hidden="true"></canvas><button class="tg ms" type="button" data-a="mute" aria-pressed="${el.mute}" title="Silenciar" aria-label="Silenciar ${esc(el.name)}">M</button><button class="tg so" type="button" data-a="solo" aria-pressed="${solo.has(el.id)}" title="Solo" aria-label="Solo ${esc(el.name)}">S</button></div><div class="cells">${secs.map(s => `<button type="button" data-sec="${s.id}" style="--b:${s.bars}" aria-pressed="${el.on.includes(s.id)}" aria-label="${esc(el.name)} en ${esc(secLabel(s.type))}"></button>`).join('')}</div></div>`).join('');
+  h += T.els.map(el => `<div class="ar tr${el.id === cur ? ' cur' : ''}${el.mute ? ' off' : ''}" data-el="${el.id}"><div class="th"><button class="tn" type="button" data-a="pick" aria-pressed="${el.id === cur}"><b>${esc(el.name)}</b><small>${esc(sndName(el))}</small></button><canvas class="mt" data-k="${esc(el._k || '')}" aria-hidden="true"></canvas><button class="tg ms" type="button" data-a="mute" aria-pressed="${el.mute}" title="Silenciar" aria-label="Silenciar ${esc(el.name)}">M</button><button class="tg so" type="button" data-a="solo" aria-pressed="${solo.has(el.id)}" title="Solo" aria-label="Solo ${esc(el.name)}">S</button></div>${el.smode === 'clips' && EL[el.type].kind === 'sample' ? clipsRow(el, tb) : `<div class="cells">${secs.map(s => `<button type="button" data-sec="${s.id}" style="--b:${s.bars}" aria-pressed="${el.on.includes(s.id)}" aria-label="${esc(el.name)} en ${esc(secLabel(s.type))}"></button>`).join('')}</div>`}</div>`).join('');
   h += `<div class="ar addr"><div class="th"><button class="pill ${T.els.length ? 'ghost' : ''} sm" id="addBtn" type="button">+ Agregar sonido</button></div><div class="cells"><span class="hint">${T.els.length ? 'Bloque negro = suena en esa parte. Tócalo para prenderlo o apagarlo.' : 'Todavía no hay sonidos'}</span></div></div>`;
   const s = sel && secs.find(x => x.id === sel);
   if (s) {
@@ -554,6 +558,165 @@ function preloadInst(t, only) {
   return Promise.all([...names].map(n => A.loadInst(n).catch(e => { console.warn(e); say('No se pudo cargar un instrumento. Revisa tu conexión.'); })));
 }
 
+// ---------- clips de audio: cortar, mover, recortar y fades, como en un DAW ----------
+// Cada clip vive en la línea de la canción: at = compás donde empieza; off = segundo del audio donde arranca;
+// len = cuánto dura en segundos; fi / fo = fade de entrada y de salida en segundos. El audio no se estira con el tempo.
+const CPS = () => T.bpm / 240;
+const clipEnd = c => c.at + c.len * CPS();
+const clipSnap = (el, bars) => el._free ? bars : Math.round(bars * 4) / 4;
+function clipsInit(el) {
+  const buf = A.SAMPLES.get(el.sname); if (!buf || (el.clips && el.clips.length)) return;
+  const first = T.sections.find(s => el.on.includes(s.id)), off = el.begin * buf.duration;
+  el.clips = [{ id: uid('c'), at: first ? secStart(first.id) : 0, off, len: Math.max(.05, (el.end - el.begin) * buf.duration), fi: 0, fo: 0, g: 1 }];
+  el._csel = el.clips[0].id;
+}
+function clipPos() { return L.on && ctx ? songPos(Math.max(0, cycAt(ctx.currentTime))) : seekBar != null ? seekBar : (sel ? secStart(sel) : 0); }
+function clipEvents(from, to, edge, out) {
+  const cps = CPS();
+  for (const el of T.els) {
+    if (EL[el.type].kind !== 'sample' || el.smode !== 'clips' || !el.clips || !el._k || el.mute || (solo.size && !solo.has(el.id))) continue;
+    const buf = A.SAMPLES.get(el.sname); if (!buf) continue;
+    const base = {}; for (const m of fxStr(el).matchAll(/\.(\w+)\(([-\d.]+)\)/g)) base[m[1]] = +m[2];
+    for (const c of el.clips) {
+      const s = c.at, e = clipEnd(c); let b0 = null, skip = 0;
+      if (s >= from - 1e-9 && s < to - 1e-9) b0 = s;
+      else if (edge && s < from && e > from + 1e-4) { b0 = from; skip = (from - s) / cps; }
+      if (b0 == null) continue;
+      const off = c.off + skip, len = c.len - skip; if (len < .01) continue;
+      out.push({ key: el._k, ev: { b: b0, e: b0 + len * cps, l: [], v: Object.assign({}, base, { s: el.sname, begin: off / buf.duration, end: Math.min(1, (off + len) / buf.duration), speed: 1, gain: EL.audio.gain * (c.g == null ? 1 : c.g), fi: Math.max(0, c.fi - skip), fo: Math.min(c.fo, len) }) } });
+    }
+  }
+}
+function clipsHTML(el, buf) {
+  if (!el.clips || !el.clips.length) clipsInit(el);
+  const tb = total(), z = el._zoom || clamp(Math.round(640 / Math.max(8, Math.min(tb, 32))), 12, 160), sc = el.clips.find(c => c.id === el._csel);
+  el._zoom = z;
+  let a = 0; const marks = T.sections.map(s => { const x = a; a += s.bars; return `<span style="left:${x * z}px;width:${s.bars * z}px">${esc(secName(s))}</span>`; }).join('');
+  const beats = `background-size:${z}px 100%`;
+  return `<div class="clipe" data-clipe>
+    <div class="clbar"><button class="pill sm" type="button" data-a="csplit">Cortar en el cabezal</button><button class="lnk" type="button" data-a="cdup" ${sc ? '' : 'disabled'}>Duplicar</button><button class="lnk" type="button" data-a="cdel" ${sc ? '' : 'disabled'}>Borrar</button><button class="lnk" type="button" data-a="cadd">+ Clip en el cabezal</button><span class="sp"></span><button class="lnk" type="button" data-a="cfree" aria-pressed="${!el._free}" title="Pega los clips a los tiempos">Imán ${el._free ? 'apagado' : 'prendido'}</button><button class="lnk zm" type="button" data-a="czoom" data-v="-1" aria-label="Alejar">−</button><button class="lnk zm" type="button" data-a="czoom" data-v="1" aria-label="Acercar">+</button></div>
+    <div class="cltl" tabindex="0" aria-label="Línea de tiempo de ${esc(el.name)}"><div class="clin" style="width:${tb * z + 40}px"><div class="clsecs">${marks}</div><div class="cllane" style="${beats}">${el.clips.map(c => clipDiv(el, c, z, buf)).join('')}<i class="clph" aria-hidden="true"></i></div></div></div>
+    <span class="hint">Arrastra un clip para moverlo y sus orillas para recortarlo. Los puntos de arriba son los fades. Doble clic corta el clip ahí. Toca la línea para poner el cabezal.</span>
+  </div>`;
+}
+function clipDiv(el, c, z, buf) {
+  const cps = CPS(), w = c.len * cps * z, fi = c.len ? c.fi / c.len * 100 : 0, fo = c.len ? c.fo / c.len * 100 : 0;
+  return `<div class="clip${c.id === el._csel ? ' on' : ''}" data-c="${c.id}" style="left:${c.at * z}px;width:${Math.max(6, w)}px" role="button" aria-label="Clip de ${c.len.toFixed(2)} s en el compás ${Math.floor(c.at) + 1}"><canvas></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="fdi" points="0,0 ${fi},0 0,100"/><polygon class="fdo" points="100,0 ${100 - fo},0 100,100"/></svg><i class="ce l"></i><i class="ce r"></i><i class="cf l" style="left:${fi}%"></i><i class="cf r" style="left:${100 - fo}%"></i></div>`;
+}
+function clipWave(cv, el, c) {
+  const buf = A.SAMPLES.get(el.sname); if (!buf) return;
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const d = buf.getChannelData(0), sr = buf.sampleRate, i0 = Math.floor(c.off * sr), n = Math.floor(c.len * sr), cols = Math.max(1, Math.floor(w / 3)), per = Math.max(1, Math.floor(n / cols));
+  x.fillStyle = getComputedStyle(cv).color;
+  for (let i = 0; i < cols; i++) {
+    let m = 0; const a = i0 + i * per; for (let k = a; k < a + per && k < d.length; k += 8) m = Math.max(m, Math.abs(d[k]));
+    const hh = Math.max(1, m * (h - 6)); x.fillRect(i * 3, (h - hh) / 2, 2, hh);
+  }
+}
+function clipsAfter(el, card) {
+  card.querySelectorAll('.clip').forEach(dv => { const c = el.clips.find(x => x.id === dv.dataset.c); if (c) clipWave(dv.querySelector('canvas'), el, c); });
+  const tl = card.querySelector('.cltl'), sc = el.clips.find(c => c.id === el._csel) || el.clips[0];
+  if (tl && sc && el._scrolled !== sc.id) { el._scrolled = sc.id; tl.scrollLeft = Math.max(0, sc.at * el._zoom - 60); }
+  clipPH(clipPos());
+}
+function clipPH(p) {
+  const el = curEl(); if (!el || el.smode !== 'clips') return;
+  const ph = document.querySelector('#ed .clph'); if (ph) ph.style.transform = `translateX(${p * (el._zoom || 20)}px)`;
+}
+function clipsRow(el, tb) {
+  const cps = CPS();
+  return `<div class="cells clrow">${(el.clips || []).map(c => `<span style="left:${c.at / tb * 100}%;width:${Math.max(.4, c.len * cps / tb * 100)}%"></span>`).join('')}</div>`;
+}
+function splitClip(el, c, at) {
+  const cps = CPS(), cut = (at - c.at) / cps;
+  if (cut < .03 || cut > c.len - .03) return null;
+  const b = { id: uid('c'), at, off: c.off + cut, len: c.len - cut, fi: 0, fo: Math.min(c.fo, c.len - cut), g: c.g };
+  c.len = cut; c.fi = Math.min(c.fi, cut); c.fo = 0;
+  el.clips.splice(el.clips.indexOf(c) + 1, 0, b);
+  return b;
+}
+const reClips = () => { renderEd(); renderArr(); };
+const CLIPOPS = {
+  csplit(el) {
+    const p = clipPos(), cands = el.clips.filter(c => c.at < p && clipEnd(c) > p), c = cands.find(x => x.id === el._csel) || cands[0];
+    if (!c) { say('Pon el cabezal encima de un clip para cortarlo: toca la línea donde quieras cortar'); return; }
+    let nb; change(() => { nb = splitClip(el, c, p); if (nb) el._csel = nb.id; }, null, reClips);
+    say(nb ? 'Cortaste el clip en dos' : 'Ahí está muy cerca de la orilla del clip');
+  },
+  cdup(el) {
+    const c = el.clips.find(x => x.id === el._csel); if (!c) return;
+    change(() => { const n = Object.assign({}, c, { id: uid('c'), at: clipSnap(el, clipEnd(c)) }); el.clips.push(n); el._csel = n.id; }, null, reClips);
+    say('Duplicaste el clip justo después');
+  },
+  cdel(el) {
+    const c = el.clips.find(x => x.id === el._csel); if (!c) return;
+    if (el.clips.length < 2) { say('Es el único clip: para quitar el audio usa otro modo o borra el sonido'); return; }
+    change(() => { el.clips = el.clips.filter(x => x !== c); el._csel = null; }, null, reClips);
+    say('Borraste el clip');
+  },
+  cadd(el) {
+    const buf = A.SAMPLES.get(el.sname); if (!buf) return;
+    change(() => { const n = { id: uid('c'), at: clipSnap(el, clipPos()), off: el.begin * buf.duration, len: Math.max(.05, (el.end - el.begin) * buf.duration), fi: 0, fo: 0, g: 1 }; el.clips.push(n); el._csel = n.id; }, null, reClips);
+  },
+  cfree(el) { el._free = !el._free; renderEd(); say(el._free ? 'Imán apagado: mueves los clips libres' : 'Imán prendido: los clips se pegan a los tiempos'); },
+  czoom(el, b) { el._zoom = clamp(Math.round((el._zoom || 20) * (+b.dataset.v > 0 ? 1.6 : 1 / 1.6)), 6, 320); el._scrolled = null; renderEd(); }
+};
+function bindClips() {
+  const box = $('ed');
+  let dr = null;
+  box.addEventListener('pointerdown', e => {
+    const lane = e.target.closest('.cllane'); if (!lane || e.button > 0) return;
+    const card = lane.closest('.ed'), el = card && T.els.find(x => x.id === card.dataset.el); if (!el) return;
+    const dv = e.target.closest('.clip'), z = el._zoom || 20;
+    if (!dv) return;
+    const c = el.clips.find(x => x.id === dv.dataset.c); if (!c) return;
+    e.preventDefault();
+    const tg = e.target.classList, kind = tg.contains('ce') ? (tg.contains('l') ? 'tl' : 'tr') : tg.contains('cf') ? (tg.contains('l') ? 'fl' : 'fr') : 'mv';
+    lane.querySelectorAll('.clip.on').forEach(x => x.classList.remove('on')); dv.classList.add('on');
+    const prev = el._csel; el._csel = c.id;
+    if (prev !== c.id) card.querySelectorAll('[data-a="cdup"],[data-a="cdel"]').forEach(x => x.disabled = false);
+    dr = { el, c, dv, kind, x0: e.clientX, o: Object.assign({}, c), z, buf: A.SAMPLES.get(el.sname), moved: false, id: e.pointerId };
+    try { dv.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  box.addEventListener('pointermove', e => {
+    if (!dr || e.pointerId !== dr.id) return;
+    const dx = e.clientX - dr.x0; if (!dr.moved && Math.abs(dx) < 3) return; dr.moved = true;
+    const { el, c, o, z, buf, kind } = dr, cps = CPS(), db = dx / z, dur = buf ? buf.duration : o.off + o.len;
+    if (kind === 'mv') c.at = clamp(clipSnap(el, o.at + db), 0, total() - .25);
+    if (kind === 'tl') { let at = clipSnap(el, o.at + db), d = (at - o.at) / cps; d = clamp(d, -o.off, o.len - .05); c.at = o.at + d * cps; c.off = o.off + d; c.len = o.len - d; c.fi = Math.min(o.fi, c.len); c.fo = Math.min(o.fo, c.len - c.fi); }
+    if (kind === 'tr') { const end = clipSnap(el, o.at + o.len * cps + db); c.len = clamp((end - o.at) / cps, .05, dur - o.off); c.fo = Math.min(o.fo, c.len); c.fi = Math.min(o.fi, c.len - c.fo); }
+    if (kind === 'fl') c.fi = clamp(o.fi + db / cps, 0, c.len - c.fo);
+    if (kind === 'fr') c.fo = clamp(o.fo - db / cps, 0, c.len - c.fi);
+    const w = c.len * cps * z, fi = c.fi / c.len * 100, fo = c.fo / c.len * 100, dv = dr.dv;
+    dv.style.left = c.at * z + 'px'; dv.style.width = Math.max(6, w) + 'px';
+    dv.querySelector('.fdi').setAttribute('points', `0,0 ${fi},0 0,100`); dv.querySelector('.fdo').setAttribute('points', `100,0 ${100 - fo},0 100,100`);
+    dv.querySelector('.cf.l').style.left = fi + '%'; dv.querySelector('.cf.r').style.left = (100 - fo) + '%';
+  });
+  const fin = e => {
+    if (!dr || (e && e.pointerId !== dr.id)) return;
+    const { el, c, o, moved } = dr; dr = null;
+    if (!moved) return;
+    const now = Object.assign({}, c); Object.assign(c, o); // vuelve al original para que deshacer guarde el antes
+    change(() => Object.assign(c, now), null, reClips);
+  };
+  box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
+  box.addEventListener('click', e => {
+    const lane = e.target.closest('.cllane'); if (!lane || e.target.closest('.clip')) return;
+    const card = lane.closest('.ed'), el = card && T.els.find(x => x.id === card.dataset.el); if (!el) return;
+    const r = lane.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / (el._zoom || 20), 0, total() - .01)); clipPH(seekBar);
+    if (el._csel) { el._csel = null; lane.querySelectorAll('.clip.on').forEach(x => x.classList.remove('on')); card.querySelectorAll('[data-a="cdup"],[data-a="cdel"]').forEach(x => x.disabled = true); }
+  });
+  box.addEventListener('dblclick', e => {
+    const dv = e.target.closest('.clip'); if (!dv) return;
+    const card = dv.closest('.ed'), el = card && T.els.find(x => x.id === card.dataset.el), c = el && el.clips.find(x => x.id === dv.dataset.c); if (!c) return;
+    const r = dv.closest('.cllane').getBoundingClientRect(), at = clipSnap(el, (e.clientX - r.left) / (el._zoom || 20));
+    let nb; change(() => { nb = splitClip(el, c, at); if (nb) el._csel = nb.id; }, null, reClips);
+    say(nb ? 'Cortaste el clip ahí' : 'Muy cerca de la orilla: acércate un poco más');
+  });
+}
+
 // ---------- editor del elemento seleccionado ----------
 let stepEls = [], stepEls2 = [], pads = [];
 const vr = (label, extra) => `<div class="vr"><button type="button" data-a="var" data-v="-1" aria-label="Anterior">‹</button><b>${esc(label)}</b><button type="button" data-a="var" data-v="1" aria-label="Siguiente">›</button>${extra || ''}</div>`;
@@ -593,10 +756,10 @@ function sampleHTML(el) {
   return `<div class="wave"><canvas></canvas><span class="wl">${esc(el.audio.name || 'audio')} · ${buf.duration.toFixed(1)} s</span></div>
     <div class="mini"><label>Inicio</label><input type="range" min="0" max=".98" step=".002" value="${el.begin}" data-a="begin" style="--p:${el.begin / .98}" aria-label="Inicio del audio"><output>${(el.begin * buf.duration).toFixed(2)} s</output></div>
     <div class="mini"><label>Final</label><input type="range" min=".02" max="1" step=".002" value="${el.end}" data-a="end" style="--p:${(el.end - .02) / .98}" aria-label="Final del audio"><output>${(el.end * buf.duration).toFixed(2)} s</output></div>
-    <div class="erow"><span class="lab">Modo</span><div class="seg"><button type="button" data-a="smode" data-v="steps" aria-pressed="${el.smode === 'steps'}">Golpes</button><button type="button" data-a="smode" data-v="loop" aria-pressed="${el.smode === 'loop'}">Loop</button></div></div>
-    ${el.smode === 'steps' ? stepsHTML(el, 'Golpes de ' + el.name) : `<div class="erow"><span class="lab">Cada</span><div class="seg">${[1, 2, 4, 8].map(n => `<button type="button" data-a="every" data-v="${n}" aria-pressed="${el.every === n}">${n} comp.</button>`).join('')}</div></div><div class="erow"><label class="lp"><input class="sw" type="checkbox" data-a="fit" ${el.fit ? 'checked' : ''}>Ajustar al tempo</label></div>`}
-    <div class="mini"><label>Tono</label><input type="range" min="-12" max="12" step="1" value="${el.pitch}" data-a="pitch" style="--p:${(el.pitch + 12) / 24}" aria-label="Tono"><output>${el.pitch > 0 ? '+' : ''}${el.pitch} st</output></div>
-    <div class="erow"><label class="lp"><input class="sw" type="checkbox" data-a="reverse" ${el.reverse ? 'checked' : ''}>Al revés</label><span class="sp"></span><button class="lnk" type="button" data-a="audition">Escuchar</button><button class="lnk" type="button" data-a="rec">Grabar otro</button><label class="lnk">Cambiar<input type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.aac" data-a="file" hidden></label></div>
+    <div class="erow"><span class="lab">Modo</span><div class="seg"><button type="button" data-a="smode" data-v="steps" aria-pressed="${el.smode === 'steps'}">Golpes</button><button type="button" data-a="smode" data-v="loop" aria-pressed="${el.smode === 'loop'}">Loop</button><button type="button" data-a="smode" data-v="clips" aria-pressed="${el.smode === 'clips'}">Clips</button></div></div>
+    ${el.smode === 'clips' ? clipsHTML(el, buf) : el.smode === 'steps' ? stepsHTML(el, 'Golpes de ' + el.name) : `<div class="erow"><span class="lab">Cada</span><div class="seg">${[1, 2, 4, 8].map(n => `<button type="button" data-a="every" data-v="${n}" aria-pressed="${el.every === n}">${n} comp.</button>`).join('')}</div></div><div class="erow"><label class="lp"><input class="sw" type="checkbox" data-a="fit" ${el.fit ? 'checked' : ''}>Ajustar al tempo</label></div>`}
+    ${el.smode === 'clips' ? '' : `<div class="mini"><label>Tono</label><input type="range" min="-12" max="12" step="1" value="${el.pitch}" data-a="pitch" style="--p:${(el.pitch + 12) / 24}" aria-label="Tono"><output>${el.pitch > 0 ? '+' : ''}${el.pitch} st</output></div>`}
+    <div class="erow">${el.smode === 'clips' ? '' : `<label class="lp"><input class="sw" type="checkbox" data-a="reverse" ${el.reverse ? 'checked' : ''}>Al revés</label>`}<span class="sp"></span><button class="lnk" type="button" data-a="audition">Escuchar</button><button class="lnk" type="button" data-a="rec">Grabar otro</button><label class="lnk">Cambiar<input type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.aac" data-a="file" hidden></label></div>
     <span class="hint">${el.audio.asset ? 'Guardado en tu cuenta' : 'Guardado en este navegador'}</span>`;
 }
 function edHTML(el) {
@@ -610,7 +773,7 @@ function edHTML(el) {
     if (d.vowel) main += `<div class="erow"><span class="lab">Vocal</span><div class="seg">${['a', 'e', 'i', 'o', 'u'].map(x => `<button type="button" data-a="vowel" data-v="${x}" aria-pressed="${el.vowel === x}">${x}</button>`).join('')}</div></div>`;
     main += isRoll(el) ? rollHTML(el) : `<div class="roll"><canvas></canvas></div>${octHTML(el)}`;
   }
-  if (d.kind === 'sample') { main += sampleHTML(el); if (el.audio && A.SAMPLES.get(el.sname)) side += voiceHTML(el); }
+  if (d.kind === 'sample') { main += sampleHTML(el); if (el.audio && A.SAMPLES.get(el.sname) && el.smode !== 'clips') side += voiceHTML(el); }
   if (d.kind === 'code') main += `<textarea class="ecode" data-a="expr" spellcheck="false" aria-label="Código de ${esc(el.name)}">${esc(el.expr || '')}</textarea>${el._err ? `<span class="eerr">${esc(el._err)}</span>` : '<span class="eerr" hidden></span>'}`;
   if (d.kind !== 'code') side += fxHTML(el);
   side += `<div class="erow"><span class="lab">Volumen</span><input class="vol" type="range" min="0" max="1.5" step=".01" value="${volOf(el)}" style="--p:${volOf(el) / 1.5}" data-a="vol" aria-label="Volumen de ${esc(el.name)}"><output class="vo">${Math.round(volOf(el) * 100)}</output></div>`;
@@ -628,6 +791,7 @@ function renderEd(anim) {
   if (r2) { const tgt = r2.dataset.span === '2' ? stepEls2 : stepEls; r2.querySelectorAll('.rr').forEach(row => row.querySelectorAll('button').forEach((b, j) => tgt[j].push(b))); }
   const cv = c.querySelector('.roll canvas'); if (cv) pads.push({ cv, id: el.id });
   const wv = c.querySelector('.wave canvas'); if (wv) drawWave(wv, el);
+  if (c.querySelector('.cllane')) clipsAfter(el, c);
   lastStep = lastStep2 = -1; drawPads(L.on && ctx ? Math.floor(songPos(Math.max(0, cycAt(ctx.currentTime)))) : (sel ? secStart(sel) : 0));
 }
 function renderEls(anim) { renderArr(); renderAdd(); renderEd(anim); }
@@ -704,7 +868,8 @@ function bindEd() {
     if (a === 'fxreset') { openFx.delete(el.id); change(() => { el.fx = el.fx.pan != null ? { pan: el.fx.pan } : {}; }, null, re); }
     if (a === 'fxp') { const v = FXP.find(x => x[0] === b.dataset.v)[2]; change(() => { el.fx = Object.assign({}, v, el.fx.pan != null ? { pan: el.fx.pan } : {}); }, null, re); }
     if (a === 'fxhand') { if (openFx.has(el.id)) openFx.delete(el.id); else openFx.add(el.id); renderEd(); }
-    if (a === 'smode') change(() => { el.smode = b.dataset.v; }, null, re);
+    if (a === 'smode') change(() => { el.smode = b.dataset.v; if (el.smode === 'clips') clipsInit(el); }, null, re);
+    if (a && a[0] === 'c' && CLIPOPS[a]) { CLIPOPS[a](el, b); return; }
     if (a === 'every') change(() => { el.every = +b.dataset.v; }, null, re);
     if (a === 'voice') { change(() => { el.voice = b.dataset.v; }, null, re); if (!L.on) audition(el); }
     if (a === 'harm') { change(() => { el.harm = +b.dataset.v; }, null, re); if (!L.on) audition(el); }
@@ -1045,7 +1210,7 @@ async function renderEx() {
   $('exMeta').textContent = `${T.name} · ${mmss(len)} · ${T.root} ${scaleLabel(T.scale).toLowerCase()} · ${T.bpm} bpm`;
   if (!exDry || exDry.sig !== sig) {
     exDry = null;
-    const events = songEvents(a, b).map(x => ({ key: x.key, v: x.ev.v, t: (x.ev.b - a) / cps, dur: (x.ev.e - x.ev.b) / cps }));
+    const events = songEvents(a, b, true).map(x => ({ key: x.key, v: x.ev.v, t: (x.ev.b - a) / cps, dur: (x.ev.e - x.ev.b) / cps }));
     const gains = {}; for (const el of T.els) if (el._k) gains[el._k] = volOf(el);
     let hp = null;
     if (T.trans && T.mix.filt === 0) { hp = []; for (let p = a; p <= b; p += .25) { const f = sweepAt(p); hp.push([(p - a) / cps, f > 0 ? 20 * Math.pow(2, f / 100 * 9) : 10]); } }
@@ -1377,7 +1542,7 @@ function bindKeys() {
 function start0(data) {
   data = data || {};
   const th = lsGet(TMK, null); applyTheme(th || undefined);
-  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour(); bindHola();
+  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour(); bindHola(); bindClips();
   $('play').addEventListener('click', toggle);
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo);
   $('more').addEventListener('click', e => { if (e.target.closest('.menu button') && e.target.id !== 'del') $('more').open = false; });

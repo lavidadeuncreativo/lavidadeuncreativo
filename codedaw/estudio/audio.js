@@ -380,8 +380,10 @@ function playSample(e, t, c, o, dur, buf) {
   let len = (b1 - b0) / rate;
   if (c.cut) len = Math.min(len, dur * (c.legato || 1));
   len = Math.max(.02, len);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .004);
-  g.gain.setValueAtTime(1, Math.max(t + .005, t + len - .015)); g.gain.linearRampToValueAtTime(0, t + len);
+  // fades: los clips traen fi / fo en segundos; si no, una rampa mínima para que no truene
+  const fi = clamp(c.fi > 0 ? c.fi : .004, .004, len), fo = clamp(c.fo > 0 ? c.fo : .015, .01, Math.max(.01, len - fi));
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + fi);
+  g.gain.setValueAtTime(1, Math.max(t + fi, t + len - fo)); g.gain.linearRampToValueAtTime(0, t + len);
   src.connect(g); g.connect(o); src.start(t, b0, len * rate + .01); src.stop(t + len + .02);
   return t + len + .02;
 }
