@@ -70,29 +70,7 @@
     window.addEventListener("resize", function () { if (t0) pintar(performance.now()); });
   });
 
-  /* ---------- 2. Números que cuentan ---------- */
-  var stat = d.querySelector(".stat");
-  if (stat) {
-    var hecho = false;
-    function contar() {
-      if (hecho) return; hecho = true; stat.classList.add("vivo");
-      $$("b[data-n]", stat).forEach(function (b, i) {
-        var n = +b.getAttribute("data-n");
-        if (still) { b.textContent = n; return; }
-        var t0 = 0, dur = 1300 + i * 150;
-        b.textContent = "0";
-        (function paso(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(n * e); if (k < 1) requestAnimationFrame(paso); })(0);
-      });
-      $$("b[data-txt]", stat).forEach(function (b) {
-        var fin = b.getAttribute("data-txt"); if (still) return;
-        var i = 0, iv = setInterval(function () {
-          i++; var out = ""; for (var j = 0; j < fin.length; j++) out += i > 8 + j * 4 ? fin[j] : azar();
-          b.textContent = out; if (i > 8 + fin.length * 4) { clearInterval(iv); b.textContent = fin; }
-        }, 55);
-      });
-    }
-    if (still) contar(); else ve(stat, function (v) { if (v) setTimeout(contar, 500); }, 0.4);
-  }
+
 
   /* ---------- 3. El estudio sonando + funciones señaladas ---------- */
   var frame = d.querySelector("[data-scr]");
