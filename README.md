@@ -114,6 +114,6 @@
 - **Sin scripts de terceros en Sintétiko Lab:** JSZip 3.10.1 vive en `sintetiko-lab/vendor/` (con su licencia), ya no se carga de cdnjs.
 - **`api/suscribir.js`:** solo acepta POST con JSON desde lavidadeuncreativo.com o sus vistas previas de Vercel, cuerpo de máximo 2 KB, campo trampa contra bots y 5 intentos cada 10 minutos por IP (en memoria). La API key de Kit solo vive en Vercel (`KIT_API_KEY`, tipo Sensitive).
 - **`api/yt.js`:** solo GET, IDs validados con regex (máximo 50) y caché de un día.
-- **Firewall de Vercel:** regla de límite para `/api/suscribir`.
+- **Pendiente (necesita tu sí):** regla de límite en el Firewall de Vercel para `/api/suscribir` y proteger `main` en GitHub contra force push y borrado.
 - **`.vercelignore`:** el README no se publica. **`/.well-known/security.txt`:** contacto para reportar fallas.
-- **GitHub:** secret scanning y push protection activos. `main` no permite force push ni borrarse.
+- **GitHub:** secret scanning y push protection activos.
