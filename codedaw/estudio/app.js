@@ -13,6 +13,8 @@ const LS = 'sintetiko-beats-v1', TMK = 'sintetiko-beats-tema', TOURK = 'codedaw-
 const { evaluate, splitBlocks, frac, mini, scaleNote } = window.SBE;
 const A = window.SBA, EL = window.SB_EL, GROUPS = window.SB_GROUPS, ROOTS = window.SB_ROOTS, SCALES = window.SB_SCALES, PROGS = window.SB_PROGS, SECS = window.SB_SECS, DEFSECS = window.SB_DEFSECS;
 const secLabel = t => (SECS.find(s => s[0] === t) || [t, t])[1];
+const secName = s => (typeof s.name === 'string' && s.name.trim()) || secLabel(s.type);
+const cleanName = v => String(v || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 24);
 const scaleLabel = s => (SCALES.find(x => x[0] === s) || [s, s])[1];
 const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -55,6 +57,7 @@ function migrate(o) {
 function fixTrack(t) {
   if (!t.v) return migrate(t);
   t.sections = Array.isArray(t.sections) && t.sections.length ? t.sections : defSections();
+  for (const sc of t.sections) { sc.bars = clamp(Math.round(+sc.bars || 8), 1, 64); if (sc.name != null) { sc.name = cleanName(sc.name); if (!sc.name) delete sc.name; } }
   t.els = Array.isArray(t.els) ? t.els.filter(e => EL[e.type]) : [];
   for (const e of t.els) {
     const d = EL[e.type];
@@ -361,7 +364,7 @@ function drawSpec() {
 }
 function renderPos(bar) {
   const sc = secAt(bar) || secAt(0), tb = total(), spb = 240 / T.bpm;
-  $('pos').textContent = `Compás ${Math.min(tb, bar + 1)} de ${tb} · ${sc ? secLabel(sc.s.type) : ''} · ${mmss(bar * spb)} de ${mmss(tb * spb)}`;
+  $('pos').textContent = `Compás ${Math.min(tb, bar + 1)} de ${tb} · ${sc ? secName(sc.s) : ''} · ${mmss(bar * spb)} de ${mmss(tb * spb)}`;
 }
 
 // ---------- tu canción: forma, partes y pistas en una sola vista ----------
@@ -393,14 +396,15 @@ function renderArr() {
   const tb = total(), secs = T.sections, real = WAVE && WAVE.sig === waveSig();
   $('tlLen').textContent = `· ${mmss(tb * 240 / T.bpm)}`;
   let h = `<div class="ar ovr"><div class="th lbl"><b>Forma</b><small>${real ? 'Audio real' : T.els.length ? 'Estimada' : ''}</small></div><div class="cw"><canvas id="ovw" role="img" aria-label="Forma de tu canción. Toca para escuchar desde ese punto"></canvas></div></div>`;
-  h += `<div class="ar sr"><div class="th lbl"><b>Partes</b><small>${tb} compases</small></div><div class="secs">${secs.map(s => `<button type="button" data-sec="${s.id}" style="--b:${s.bars}" aria-pressed="${sel === s.id}" title="Editar ${esc(secLabel(s.type))}"><b>${esc(secLabel(s.type))}</b><span>${s.bars}</span></button>`).join('')}</div></div>`;
+  h += `<div class="ar sr"><div class="th lbl"><b>Partes</b><small>${tb} compases<span class="sechint"> · toca una para editarla</span></small><button class="lnk secadd" type="button" data-se="end" title="Agregar una parte al final de la canción">+ Parte</button></div><div class="secs">${secs.map(s => `<button type="button" data-sec="${s.id}" draggable="true" style="--b:${s.bars}" aria-pressed="${sel === s.id}" title="Editar ${esc(secName(s))}. Arrástrala para moverla"><b>${esc(secName(s))}</b><span>${s.bars}</span></button>`).join('')}</div></div>`;
   h += T.els.map(el => `<div class="ar tr${el.id === cur ? ' cur' : ''}${el.mute ? ' off' : ''}" data-el="${el.id}"><div class="th"><button class="tn" type="button" data-a="pick" aria-pressed="${el.id === cur}"><b>${esc(el.name)}</b><small>${esc(sndName(el))}</small></button><canvas class="mt" data-k="${esc(el._k || '')}" aria-hidden="true"></canvas><button class="tg ms" type="button" data-a="mute" aria-pressed="${el.mute}" title="Silenciar" aria-label="Silenciar ${esc(el.name)}">M</button><button class="tg so" type="button" data-a="solo" aria-pressed="${solo.has(el.id)}" title="Solo" aria-label="Solo ${esc(el.name)}">S</button></div><div class="cells">${secs.map(s => `<button type="button" data-sec="${s.id}" style="--b:${s.bars}" aria-pressed="${el.on.includes(s.id)}" aria-label="${esc(el.name)} en ${esc(secLabel(s.type))}"></button>`).join('')}</div></div>`).join('');
   h += `<div class="ar addr"><div class="th"><button class="pill ${T.els.length ? 'ghost' : ''} sm" id="addBtn" type="button">+ Agregar sonido</button></div><div class="cells"><span class="hint">${T.els.length ? 'Bloque negro = suena en esa parte. Tócalo para prenderlo o apagarlo.' : 'Todavía no hay sonidos'}</span></div></div>`;
   const s = sel && secs.find(x => x.id === sel);
   if (s) {
     const i = secs.indexOf(s);
-    h += `<div class="sed"><span class="lab">Parte</span><div class="seg" data-se="type">${SECS.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${s.type === k}">${n}</button>`).join('')}</div>
-      <span class="lab">Compases</span><div class="seg" data-se="bars">${[4, 8, 16, 24, 32].map(b => `<button type="button" data-v="${b}" aria-pressed="${s.bars === b}">${b}</button>`).join('')}</div>
+    h += `<div class="sed"><span class="lab">Nombre</span><input class="secnm" type="text" data-se="name" maxlength="24" value="${esc(s.name || '')}" placeholder="${esc(secLabel(s.type))}" aria-label="Nombre de la parte" autocomplete="off" spellcheck="false">
+      <span class="lab">Tipo</span><div class="seg" data-se="type">${SECS.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${s.type === k}">${n}</button>`).join('')}</div>
+      <span class="lab">Compases</span><div class="seg" data-se="bars">${[4, 8, 16, 24, 32].map(b => `<button type="button" data-v="${b}" aria-pressed="${s.bars === b}">${b}</button>`).join('')}</div><span class="stp"><button class="lnk" type="button" data-se="menos" aria-label="Un compás menos" ${s.bars <= 1 ? 'disabled' : ''}>−</button><b>${s.bars}</b><button class="lnk" type="button" data-se="mas" aria-label="Un compás más" ${s.bars >= 64 ? 'disabled' : ''}>+</button></span>
       <button class="lnk" type="button" data-se="left" ${i === 0 ? 'disabled' : ''}>‹ Mover</button><button class="lnk" type="button" data-se="right" ${i === secs.length - 1 ? 'disabled' : ''}>Mover ›</button>
       <button class="lnk" type="button" data-se="dup">Duplicar</button><button class="lnk" type="button" data-se="add">+ Parte después</button><button class="lnk" type="button" data-se="del" ${secs.length < 2 ? 'disabled' : ''}>Quitar</button></div>`;
   }
@@ -410,7 +414,7 @@ function renderArr() {
 }
 function layoutArr() {
   const cv = $('ovw'); if (!cv) return;
-  const r0 = cv.getBoundingClientRect(), ra = $('arr').getBoundingClientRect(), bs = [...$('arr').querySelectorAll('.secs button')];
+  const r0 = cv.getBoundingClientRect(), ra = $('arr').getBoundingClientRect(), bs = [...$('arr').querySelectorAll('.secs button[data-sec]')];
   let a = 0;
   GEO = { off: r0.left - ra.left, top: cv.closest('.ovr').offsetTop, w: r0.width, secs: bs.map((b, i) => { const r = b.getBoundingClientRect(), s = T.sections[i], g = { x0: r.left - r0.left, x1: r.right - r0.left, start: a, bars: s ? s.bars : 1 }; a += g.bars; return g; }) };
   const ph = $('ph'); if (ph) ph.style.top = GEO.top + 'px';
@@ -444,7 +448,7 @@ function renderPH(p) {
   const g = GEO.secs[sc.i]; if (!g) return;
   ph.style.transform = `translateX(${GEO.off + g.x0 + clamp((p - g.start) / g.bars, 0, 1) * (g.x1 - g.x0)}px)`;
 }
-function markSec(bar) { const sc = secAt(bar); document.querySelectorAll('.secs button').forEach(b => b.classList.toggle('now', !!sc && b.dataset.sec === sc.s.id)); }
+function markSec(bar) { const sc = secAt(bar); document.querySelectorAll('.secs button[data-sec]').forEach(b => b.classList.toggle('now', !!sc && b.dataset.sec === sc.s.id)); }
 function seek(bar) {
   seekBar = clamp(bar, 0, total() - 1);
   if (L.on) { stop(); start(); } else { renderPos(seekBar); renderPH(seekBar); say(`Desde el compás ${seekBar + 1}: dale play`); }
@@ -466,14 +470,50 @@ function bindArr() {
     }
     if (b.dataset.sec && b.closest('.secs')) { sel = sel === b.dataset.sec ? null : b.dataset.sec; seekBar = null; renderArr(); if (!L.on) renderPos(sel ? secStart(sel) : 0); return; }
     const se = b.closest('[data-se]'); if (!se) return;
+    if (se.dataset.se === 'end') { addSec(); return; }
     const s = T.sections.find(x => x.id === sel); if (!s) return;
     const i = T.sections.indexOf(s), op = se.dataset.se;
     if (op === 'type') change(() => { s.type = b.dataset.v; });
     if (op === 'bars') change(() => { s.bars = +b.dataset.v; });
+    if (op === 'menos' || op === 'mas') change(() => { s.bars = clamp(s.bars + (op === 'mas' ? 1 : -1), 1, 64); });
     if (op === 'left' || op === 'right') change(() => { const j = i + (op === 'left' ? -1 : 1); T.sections.splice(i, 1); T.sections.splice(j, 0, s); });
-    if (op === 'dup' || op === 'add') change(() => { const n = { id: uid('s'), type: op === 'dup' ? s.type : 'groove', bars: op === 'dup' ? s.bars : 16 }; T.sections.splice(i + 1, 0, n); for (const el of T.els) if (op === 'dup' ? el.on.includes(s.id) : EL[el.type].on.includes(n.type)) el.on.push(n.id); sel = n.id; });
+    if (op === 'dup' || op === 'add') change(() => { const n = { id: uid('s'), type: op === 'dup' ? s.type : 'groove', bars: op === 'dup' ? s.bars : 16 }; if (op === 'dup' && s.name) n.name = s.name; T.sections.splice(i + 1, 0, n); for (const el of T.els) if (op === 'dup' ? el.on.includes(s.id) : EL[el.type].on.includes(n.type)) el.on.push(n.id); sel = n.id; });
     if (op === 'del') change(() => { T.sections.splice(i, 1); for (const el of T.els) el.on = el.on.filter(x => x !== s.id); sel = null; });
   });
+  // Nombre propio para cada parte ("Coro", "Verso 2"...). Solo cambia lo que ves; el tipo decide cómo suena.
+  box.addEventListener('change', e => {
+    const inp = e.target.closest('input[data-se="name"]'); if (!inp) return;
+    const s = T.sections.find(x => x.id === sel); if (!s) return;
+    const v = cleanName(inp.value);
+    if (v === (s.name || '')) return;
+    change(() => { if (v && v !== secLabel(s.type)) s.name = v; else delete s.name; }, null, () => {
+      const lb = box.querySelector(`.secs button[data-sec="${s.id}"]`); if (lb) { lb.querySelector('b').textContent = secName(s); lb.title = `Editar ${secName(s)}. Arrástrala para moverla`; }
+      inp.value = s.name || ''; say(s.name ? `La parte ahora se llama ${s.name}` : 'La parte volvió a su nombre de tipo');
+    });
+  });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[data-se="name"]')) e.target.blur(); });
+  // Arrastrar una parte para cambiarla de lugar; sus sonidos se van con ella.
+  let drag = null;
+  box.addEventListener('dragstart', e => { const b = e.target.closest && e.target.closest('.secs button[data-sec]'); if (!b) return; drag = b.dataset.sec; b.classList.add('arrastra'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', drag); } catch (_) {} });
+  box.addEventListener('dragover', e => {
+    if (!drag) return; const b = e.target.closest && e.target.closest('.secs button[data-sec]'); if (!b) return;
+    e.preventDefault(); const r = b.getBoundingClientRect(), izq = e.clientX < r.left + r.width / 2;
+    box.querySelectorAll('.secs button').forEach(x => x.classList.remove('dl', 'dr')); if (b.dataset.sec !== drag) b.classList.add(izq ? 'dl' : 'dr');
+  });
+  box.addEventListener('drop', e => {
+    if (!drag) return; const b = e.target.closest && e.target.closest('.secs button[data-sec]'); e.preventDefault();
+    const from = drag; drag = null; if (!b || b.dataset.sec === from) { renderArr(); return; }
+    const r = b.getBoundingClientRect(), izq = e.clientX < r.left + r.width / 2, s = T.sections.find(x => x.id === from);
+    change(() => { T.sections.splice(T.sections.indexOf(s), 1); let j = T.sections.findIndex(x => x.id === b.dataset.sec); if (!izq) j++; T.sections.splice(j, 0, s); sel = s.id; });
+    say(`${secName(s)} cambió de lugar`);
+  });
+  box.addEventListener('dragend', () => { drag = null; box.querySelectorAll('.secs button').forEach(x => x.classList.remove('arrastra', 'dl', 'dr')); });
+}
+function addSec() {
+  let n;
+  change(() => { n = { id: uid('s'), type: 'groove', bars: 8 }; T.sections.push(n); for (const el of T.els) if (EL[el.type].on.includes(n.type)) el.on.push(n.id); sel = n.id; seekBar = null; });
+  say('Agregaste una parte al final: elige su tipo, su nombre y cuántos compases dura');
+  const inp = document.querySelector('#arr input[data-se="name"]'); if (inp && matchMedia('(pointer:fine)').matches) inp.focus({ preventScroll: true });
 }
 
 // ---------- agregar elementos e ideas para empezar ----------
