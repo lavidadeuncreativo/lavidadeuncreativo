@@ -1,0 +1,118 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- BORRADOR: noindex y fuera del índice del blog, el RSS y el sitemap hasta que Isra lo apruebe. Para publicarlo: quitar el meta robots y esta nota, completar "Por qué lo hice" y agregarlo a blog/index.html, index.html, rss.xml y sitemap.xml. -->
+<meta name="robots" content="noindex, nofollow">
+<title>CodeDaw: estudio de música gratis en tu navegador</title><meta name="description" content="CodeDaw es un estudio de música gratis en tu navegador: instrumentos reales, tu voz, canciones completas, revisión del master y exportación en MP3 o WAV.">
+<meta property="og:title" content="Hice CodeDaw: un estudio para hacer música en tu navegador"><meta property="og:description" content="CodeDaw es un estudio de música gratis en tu navegador: instrumentos reales, tu voz, canciones completas, revisión del master y exportación en MP3 o WAV."><meta property="og:type" content="article"><meta property="og:url" content="https://lavidadeuncreativo.com/blog/codedaw-estudio-de-musica-gratis"><link rel="canonical" href="https://lavidadeuncreativo.com/blog/codedaw-estudio-de-musica-gratis"><meta property="og:image" content="https://lavidadeuncreativo.com/media/2026-12/codedaw-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="keywords" content="hacer música en el navegador, DAW gratis en español, estudio de música online, hacer beats gratis, exportar WAV para Spotify, CodeDaw"><meta property="article:published_time" content="2026-12-22">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/assets/site.css"><link rel="alternate" type="application/rss+xml" title="la vida de un creativo" href="/rss.xml">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+body.pg{--g1:rgba(255,106,43,.16);--g2:rgba(253,161,106,.3);--g3:#fff1e8}
+body.pg{--g:#D9521A;--g2d:#B23F0F;--soft-g:#fff3ec;--ink:#111;--accent:#D9521A;--mono:"IBM Plex Mono",ui-monospace,monospace}
+body.pg .post-title{text-wrap:balance}
+.post-title .hl{color:var(--g)}
+.post-cover img,.shot img{display:block;max-width:760px;width:100%;height:auto;margin:0 auto;border-radius:18px;border:1px solid var(--line)}
+.shot{margin:18px 0 20px}
+.shot img{max-width:100%}
+.kw-kicker{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--g);margin:22px 0 6px}
+.prose .tldr{border:1px solid var(--ink);padding:18px 20px;background:#fff;margin:0 0 20px}
+.prose .tldr>p{margin:0 0 12px}.prose .tldr .kw-kicker{margin-top:0}
+.prose .tldr .open-cta{margin:14px 0 0}
+.minigrid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.mg-cell{display:flex;gap:10px;align-items:flex-start;padding:12px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);text-decoration:none;color:var(--ink);font-size:15.5px;line-height:1.3;font-weight:600;text-wrap:balance}
+.mg-cell:hover{background:var(--soft-g)}
+.mg-cell b{font-family:var(--mono);font-size:12px;color:#fff;background:var(--g);border-radius:6px;padding:3px 6px;flex:0 0 auto}
+.mg-cell small{display:block;font-family:var(--mono);font-weight:500;font-size:12px;color:var(--g);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
+@media (max-width:560px){.minigrid{grid-template-columns:1fr}}
+.prose .rtable{overflow-x:auto;margin:16px 0}
+.prose .rtable table{width:100%;border-collapse:collapse;border:1px solid var(--ink);font-size:15.5px;line-height:1.45}
+body.pg .prose .rtable th{background:var(--g);color:#fff;text-align:left;padding:10px 12px;font-weight:700}
+.prose .rtable td{padding:10px 12px;border-top:1px solid var(--ink);vertical-align:top}
+.prose .rtable td:first-child{font-weight:700;border-right:1px solid var(--ink);white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.two .col{border:1px solid var(--ink);border-radius:14px;padding:14px 16px;background:#fff}
+.two .col.good{box-shadow:5px 5px 0 var(--g)}
+.two .col.bad{box-shadow:5px 5px 0 var(--ink);border-style:dashed}
+.prose .two .col-k{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;color:var(--g)}
+.prose .two .bad .col-k{color:#555}
+.prose .two ul{padding-left:1.1em;margin:0}.prose .two li{font-size:16px;line-height:1.45;margin:0 0 8px}
+@media (max-width:620px){.two{grid-template-columns:1fr}}
+.cl{border-top:1px solid var(--ink)}
+.cl-item{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--ink);cursor:pointer;font-weight:600;line-height:1.35}
+.cl-item input{width:20px;height:20px;margin-top:2px;accent-color:var(--g);flex:0 0 auto}
+.cl-item b{font-family:var(--mono);font-size:13px;color:var(--g);margin-right:4px}
+.cl-item:has(input:checked) span{text-decoration:line-through;text-decoration-color:var(--g);color:#777}
+.prose .faq h3{font-size:19px;letter-spacing:-.01em;margin:22px 0 4px}
+.prose .faq p{margin:0}
+.cta-follow{margin-top:40px;border:1px solid var(--ink);padding:20px;background:#fff;box-shadow:6px 6px 0 var(--g)}
+.cta-follow h3{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;margin:4px 0 8px}
+.cta-follow .kw-kicker{margin-top:0}
+.cta-row{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+<style>.borrador{border:1.5px dashed var(--g);background:var(--soft-g);padding:12px 14px;border-radius:12px;font-size:15px}</style>
+<link rel="stylesheet" href="/assets/post.css"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="lavidadeuncreativo"><meta name="twitter:title" content="Hice CodeDaw: un estudio para hacer música en tu navegador"><meta name="twitter:description" content="CodeDaw es un estudio de música gratis en tu navegador: instrumentos reales, tu voz, canciones completas, revisión del master y exportación en MP3 o WAV."><meta name="twitter:image" content="https://lavidadeuncreativo.com/media/2026-12/codedaw-og.jpg"></head>
+<body class="pg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Hice CodeDaw: un estudio para hacer música en tu navegador", "description": "CodeDaw es un estudio de música gratis en tu navegador: instrumentos reales, tu voz, canciones completas, revisión del master y exportación en MP3 o WAV.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "es-MX", "author": {"@type": "Person", "@id": "https://lavidadeuncreativo.com/#isra", "name": "Israel Granados", "alternateName": "Isra", "url": "https://lavidadeuncreativo.com/"}, "publisher": {"@type": "Organization", "@id": "https://lavidadeuncreativo.com/#marca", "name": "lavidadeuncreativo", "url": "https://lavidadeuncreativo.com/"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lavidadeuncreativo.com/blog/codedaw-estudio-de-musica-gratis"}, "image": {"@type": "ImageObject", "url": "https://lavidadeuncreativo.com/media/2026-12/codedaw-og.jpg", "width": 1200, "height": 630}, "keywords": "hacer música en el navegador, DAW gratis en español, estudio de música online, hacer beats gratis, exportar WAV para Spotify, CodeDaw", "about": [{"@type": "WebApplication", "name": "CodeDaw", "url": "https://lavidadeuncreativo.com/codedaw", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "MXN"}}], "isPartOf": {"@type": "Blog", "@id": "https://lavidadeuncreativo.com/blog#blog"}, "url": "https://lavidadeuncreativo.com/blog/codedaw-estudio-de-musica-gratis"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿CodeDaw es gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Es gratis, sin anuncios y no te pide cuenta."}}, {"@type": "Question", "name": "¿Necesito saber programar?", "acceptedAnswer": {"@type": "Answer", "text": "No. Tocas puntos en una rejilla y el código se escribe solo. Si te late, puedes escribir tus propios patrones."}}, {"@type": "Question", "name": "¿Mi voz se sube a algún lado?", "acceptedAnswer": {"@type": "Answer", "text": "No. Lo que grabas o subes se guarda en tu navegador, igual que tus canciones."}}, {"@type": "Question", "name": "¿Puedo subir lo que haga a Spotify?", "acceptedAnswer": {"@type": "Answer", "text": "El WAV de 16 bits está pensado para subirlo con tu distribuidora. La canción es tuya."}}, {"@type": "Question", "name": "¿Funciona en el celular?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, se apila con scroll. Para grabar, el navegador te pide permiso de micrófono."}}]}</script><article>
+<nav class="pg-nav" aria-label="Principal"><a class="pg-logo" href="/">lavidadeuncreativo</a><div class="pg-links"><a href="/">Inicio</a><a href="/blog">Blog</a><a href="https://www.linkedin.com/in/lavidadeuncreativo/" target="_blank" rel="noopener">LinkedIn</a></div><a class="pg-cta" href="https://www.threads.com/@lavidadeuncreativo" target="_blank" rel="noopener">Seguir en Threads</a></nav>
+<header class="post-head">
+<h1 class="post-title">Hice CodeDaw: un estudio para hacer música <span class="hl">en tu navegador</span></h1><p class="post-lede">Un estudio para armar canciones completas con instrumentos reales y tu voz, revisar cómo suena el master y bajarlo en MP3 o WAV. Es gratis y no te pide cuenta.</p><div class="pg-meta"><span class="who"><span class="pg-av">✦</span>Escrito por la vida de un creativo</span><i></i><span>4 min de lectura</span><i></i><span>22 dic 2026</span></div></header>
+<div class="post-cover"><img src="/media/2026-12/codedaw-estudio-light.jpg" alt="CodeDaw en modo claro con una canción armada: forma de onda de puntos, partes de la canción y pistas" width="1600" height="1011"></div>
+<div class="pg-grid"><aside class="pg-side" aria-label="En este artículo"><div class="pg-sticky"><div class="pg-stats"><span><strong>4 min</strong> de lectura</span><span>22 dic 2026</span></div><p class="pg-label">En este artículo</p><ul class="pg-toc" data-toc></ul></div></aside>
+<div class="prose">
+<details class="pg-mtoc"><summary>En este artículo</summary><ul class="pg-toc" data-toc></ul></details>
+<div class="tldr"><p class="kw-kicker">En corto</p>
+<p><strong>CodeDaw es un estudio de música que corre en tu navegador:</strong> eliges el tono, agregas sonidos, decides qué suena en cada parte de la canción y la exportas lista para compartir o para tu distribuidora. Es gratis, sin cuenta, y tus canciones y audios se quedan en tu navegador.</p>
+<nav class="minigrid" aria-label="Lo que tiene"><a class="mg-cell" href="#que-tiene"><b>01</b><span>Instrumentos reales<small>Piano, sax, cuerdas, coro</small></span></a><a class="mg-cell" href="#voz"><b>02</b><span>Juega con tu voz<small>Afina, armoniza, pica</small></span></a><a class="mg-cell" href="#master"><b>03</b><span>Revisa tu master<small>7 lugares para escucharlo</small></span></a><a class="mg-cell" href="#como"><b>04</b><span>MP3 o WAV<small>Para compartir o distribuir</small></span></a></nav>
+<p class="open-cta"><a class="pill dark" href="/codedaw/estudio">Abrir CodeDaw ↗</a></p></div>
+
+<h2 id="por-que">Por qué lo hice</h2>
+<p class="borrador">Isra: esta parte es tuya. Cuéntala con tus palabras (qué te llevó a hacerlo, qué querías poder hacer y qué música tenías en la cabeza) y aquí la acomodo.</p>
+<p>La idea era simple: poder hacer una canción completa sin instalar nada y sin saber teoría musical. Por dentro cada sonido se escribe como código, pero tú nunca tienes que tocarlo si no quieres.</p>
+
+<h2 id="que-tiene">Qué tiene CodeDaw</h2>
+<p>En la compu todo cabe en una sola pantalla: arriba la barra con Reproducir, al centro tu canción como una forma de onda de puntos, abajo el editor del sonido que elegiste y a la derecha el tono, el tempo y el sonido final. En el celular se acomoda con scroll.</p>
+<div class="rtable"><table><thead><tr><th>Parte</th><th>Para qué sirve</th></tr></thead><tbody>
+<tr><td>Ideas para empezar</td><td>Si no quieres empezar de cero: hipnótico orgánico, reggaetón alternativo, boom bap o house melódico.</td></tr>
+<tr><td>Instrumentos reales</td><td>Piano, Rhodes, órgano, acordeón, guitarras, arpa, sax, trompeta, flauta, marimba, cuerdas, coro, bajo eléctrico, contrabajo, batería acústica y percusión latina. También hay sintetizadores.</td></tr>
+<tr><td>Bajos</td><td>11 tipos, del 808 al contrabajo. Siguen los acordes solos.</td></tr>
+<tr><td>Rejilla de notas</td><td>Puntos que ya están en tu escala: tócalos para escribir bajos y melodías y todo queda en tono.</td></tr>
+<tr><td>Partes de la canción</td><td>Intro, subida, groove, break, drop y outro, con barridos, platillos y el filtro de la subida automáticos.</td></tr>
+<tr><td>Código</td><td>Cada elemento se escribe solo, al estilo Strudel, y se ilumina mientras suena. Puedes agregar una capa y escribir tus propios patrones.</td></tr>
+</tbody></table></div>
+
+<h2 id="voz">Tu voz adentro de la canción</h2>
+<p>Puedes grabarte con el micrófono o subir un audio del celular. Luego lo afinas a la escala, le haces armonías, lo picas en trozos, repites golpes o le cambias el personaje: robot, ardilla, gigante, teléfono, radio o fantasma.</p>
+
+<h2 id="master">Revisar el master</h2>
+<figure class="shot"><img src="/media/2026-12/codedaw-estudio-dark.jpg" alt="CodeDaw en modo oscuro con la misma canción armada" width="1600" height="1011" loading="lazy"></figure>
+<p>Antes de exportar, CodeDaw mide tu canción: volumen como lo mide Spotify (LUFS), pico, dinámica, estéreo y balance de frecuencias. Te da una calificación, consejos para Spotify, celular, laptop, audífonos, bocina, carro y club, y te deja escuchar cómo sonaría en cada uno.</p>
+
+<h2 id="como">De cero a WAV en 5 pasos</h2>
+<div class="cl">
+<label class="cl-item"><input type="checkbox"><span><b>01</b> Abre <a href="/codedaw/estudio">lavidadeuncreativo.com/codedaw/estudio</a> en tu compu o en tu celular. La primera vez te enseña un recorrido rápido.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>02</b> Elige tónica, escala y tempo, o empieza con una idea.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>03</b> Agrega elementos: batería, bajo, instrumentos o tu voz. Toca los puntos para cambiar ritmo y notas.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>04</b> Decide qué suena en cada parte y revisa el master.</span></label>
+<label class="cl-item"><input type="checkbox"><span><b>05</b> Exporta en MP3 de 320 kbps para compartir o en WAV de 16 bits para tu distribuidora.</span></label>
+</div>
+
+<h2 id="detalles">Lo que deberías saber</h2>
+<div class="two">
+<div class="col good"><p class="col-k">Lo que se queda contigo</p><ul><li><strong>Sin cuenta.</strong> No te pide correo ni registro.</li><li><strong>Todo en tu navegador.</strong> Tus canciones y tus audios se guardan ahí, no en un servidor.</li><li><strong>Deshacer y rehacer,</strong> modo claro y modo oscuro.</li><li><strong>Lo que haces es tuyo.</strong> La canción que exportas es tuya.</li></ul></div>
+<div class="col bad"><p class="col-k">Lo que todavía no hace</p><ul><li><strong>No es Auto-Tune.</strong> "Afinar a la escala" mueve todo el audio a la nota más cercana, no nota por nota.</li><li><strong>Los instrumentos son samples de soundfont.</strong> Suenan bien, pero no son de estudio profesional.</li><li><strong>La primera vez tarda tantito</strong> en cargar cada instrumento.</li><li><strong>Si borras los datos del navegador,</strong> se borran tus canciones, y no se pasan solas a otro dispositivo.</li></ul></div>
+</div>
+
+<h2 id="preguntas">Preguntas frecuentes</h2>
+<div class="faq"><h3>¿CodeDaw es gratis?</h3><p>Sí. Es gratis, sin anuncios y no te pide cuenta.</p><h3>¿Necesito saber programar?</h3><p>No. Tocas puntos en una rejilla y el código se escribe solo. Si te late, puedes escribir tus propios patrones.</p><h3>¿Mi voz se sube a algún lado?</h3><p>No. Lo que grabas o subes se guarda en tu navegador, igual que tus canciones.</p><h3>¿Puedo subir lo que haga a Spotify?</h3><p>El WAV de 16 bits está pensado para subirlo con tu distribuidora. La canción es tuya.</p><h3>¿Funciona en el celular?</h3><p>Sí, se apila con scroll. Para grabar, el navegador te pide permiso de micrófono.</p></div>
+
+<div class="cta-follow"><p class="kw-kicker">Pruébalo</p>
+<h3>Hazte una rola y enséñamela</h3>
+<p>Si armas algo, mándamelo por Threads. Me encantaría escuchar qué sale.</p>
+<p class="cta-row"><a class="pill dark" href="/codedaw/estudio">Abrir CodeDaw ↗</a><a class="pill" href="/codedaw">Ver la página de CodeDaw</a></p></div>
+</div>
+<aside class="pg-side" aria-label="Sígueme"><div class="pg-sticky"><div class="pg-card"><h4>Hola, soy Isra ✦</h4><p>Escribo lo que voy aprendiendo mientras hago cosas con diseño, automatización e IA. A veces sale bien y a veces no, y aquí te cuento las dos.</p><a class="pg-btn dark" href="https://www.threads.com/@lavidadeuncreativo" target="_blank" rel="noopener">Seguir en Threads <span>↗</span></a><a class="pg-btn" href="https://www.linkedin.com/in/lavidadeuncreativo/" target="_blank" rel="noopener">Conectar en LinkedIn <span>↗</span></a></div><div class="pg-card"><h4>Compártelo</h4><p>Con quien siempre ha querido hacer música.</p><div class="pg-share"><button class="pg-btn" type="button" data-pgcopy>Copiar</button><a class="pg-btn" href="https://wa.me/?text=Hice%20CodeDaw%3A%20un%20estudio%20para%20hacer%20m%C3%BAsica%20en%20tu%20navegador%20https%3A%2F%2Flavidadeuncreativo.com%2Fblog%2Fcodedaw-estudio-de-musica-gratis" target="_blank" rel="noopener">WhatsApp</a><a class="pg-btn" href="https://www.threads.com/intent/post?text=Hice%20CodeDaw%3A%20un%20estudio%20para%20hacer%20m%C3%BAsica%20en%20tu%20navegador%20https%3A%2F%2Flavidadeuncreativo.com%2Fblog%2Fcodedaw-estudio-de-musica-gratis" target="_blank" rel="noopener">Threads</a></div></div></div></aside></div>
+<footer class="post-end"><div class="meta"><span class="pill">Herramientas</span><span class="pill">Música</span></div>
+<div class="share"><button class="pill dark" data-copy>Copiar enlace</button><a class="pill" data-share="threads" data-title="Hice CodeDaw: un estudio para hacer música en tu navegador" href="https://www.threads.com/intent/post?text=Hice%20CodeDaw%3A%20un%20estudio%20para%20hacer%20m%C3%BAsica%20en%20tu%20navegador%20https%3A%2F%2Flavidadeuncreativo.com%2Fblog%2Fcodedaw-estudio-de-musica-gratis" target="_blank" rel="noopener">Compartir en Threads</a><a class="pill" data-share="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Flavidadeuncreativo.com%2Fblog%2Fcodedaw-estudio-de-musica-gratis" target="_blank" rel="noopener">Compartir en LinkedIn</a></div></footer>
+</article>
+<main class="blog" style="padding-top:0"><footer class="foot"><span class="big">lavidadeuncreativo</span><div class="group"><a class="pill" href="/">Inicio</a><a class="pill" href="/blog">Todo el blog</a></div></footer></main>
+<script src="/assets/site.js" defer></script><script defer src="/_vercel/insights/script.js"></script><script src="/assets/post.js" defer></script><script src="/assets/cursor.js" defer></script><script src="/assets/apoyo.js?v=20261221e" data-nombre="CodeDaw" data-visitas="1" data-scroll="60" defer></script><script src="/assets/aviso.js?v=20261222a" defer></script>
+</body></html>
