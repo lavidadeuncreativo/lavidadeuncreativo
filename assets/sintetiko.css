@@ -208,19 +208,19 @@ body.hm.sk .hm-chip:active{transform:scale(.96)}
 .sk-tira{width:100vw;margin-top:clamp(40px,7vh,64px)}
 .tira-v{overflow-x:auto;scrollbar-width:none;padding:18px 0 26px;scroll-snap-type:x mandatory}
 .tira-v::-webkit-scrollbar{display:none}
-.tira{--h:clamp(176px,19vw,236px);list-style:none;margin:0 auto;padding:30px 22px;width:max-content;display:flex;gap:14px;background:#141414;border-radius:6px;position:relative;transform:rotate(-1.2deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
+.tira{--h:clamp(176px,19vw,236px);list-style:none;margin:0 auto;padding:42px 22px 40px;width:max-content;display:flex;gap:14px;text-align:left;background:#141414;border-radius:6px;position:relative;transform:rotate(-1.2deg);box-shadow:0 30px 60px -30px rgba(0,0,0,.55)}
 .tira::before,.tira::after{content:"";position:absolute;left:10px;right:10px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10'%3E%3Crect x='6' y='1' width='10' height='8' rx='2' fill='%23ECEBE7'/%3E%3C/svg%3E") repeat-x}
 .tira::before{top:8px}.tira::after{bottom:8px}
-.cuadro{position:relative;flex:none;width:calc(var(--h) * 1.32);height:var(--h);border-radius:4px;overflow:hidden;scroll-snap-align:center;background:#222 var(--img) center/cover no-repeat;color:#F8F7F4;isolation:isolate;transition:transform .6s cubic-bezier(.22,1,.36,1)}
-.cuadro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.72));z-index:-1}
-.cuadro::after{content:"";position:absolute;inset:-50%;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:granoMueve .9s steps(4) infinite}
-@keyframes granoMueve{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-2%,-2%)}100%{transform:translate(0,0)}}
+.cuadro{position:relative;flex:none;width:calc(var(--h) * 1.32);height:var(--h);border-radius:4px;scroll-snap-align:center;background:#222 var(--img) center/cover no-repeat;color:#F8F7F4;isolation:isolate;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.cuadro::before{content:"";position:absolute;inset:0;border-radius:4px;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.72));z-index:-1}
+.cuadro::after{content:"";position:absolute;inset:0;border-radius:4px;z-index:1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:granoMueve .9s steps(4) infinite}
+@keyframes granoMueve{0%{background-position:0 0}25%{background-position:-23px 17px}50%{background-position:31px -29px}75%{background-position:-11px -13px}100%{background-position:0 0}}
 .cuadro:hover{transform:translateY(-6px) rotate(.6deg)}
-.cuadro b{position:absolute;left:16px;bottom:38px;font:700 clamp(54px,6vw,78px)/.9 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.cuadro b{position:absolute;left:16px;bottom:42px;font:700 clamp(54px,6vw,78px)/.9 var(--sans);letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgba(0,0,0,.35)}
 .cuadro .l{position:absolute;left:18px;right:14px;bottom:16px;font-size:13.5px;font-weight:560;line-height:1.25;color:rgba(248,247,244,.9)}
-.cuadro .ed{position:absolute;top:12px;left:14px;right:12px;display:flex;justify-content:space-between;font:400 11px/1 var(--tech);letter-spacing:.1em;color:#FF9A45;text-shadow:0 0 6px rgba(255,140,50,.6)}
+.cuadro .ed{position:absolute;top:-19px;left:2px;right:2px;display:flex;justify-content:space-between;font:400 11px/1 var(--tech);letter-spacing:.1em;color:#FF9A45;text-shadow:0 0 6px rgba(255,140,50,.6)}
 @media (prefers-reduced-motion:reduce){.cuadro::after{animation:none}}
-@media (max-width:760px){.tira{transform:none;padding:28px 16px}.tira-v{padding-left:12px;padding-right:12px}}
+@media (max-width:760px){.tira{transform:none;padding:40px 16px 38px}.tira-v{padding-left:12px;padding-right:12px}}
 /* Entrada: el rollo entra desde la derecha */
 html.rv-on .sk-tira.in .tira{animation:rolloEntra 1.2s cubic-bezier(.22,1,.36,1) both}
 @keyframes rolloEntra{from{translate:80px 0;opacity:0}to{translate:0 0;opacity:1}}
