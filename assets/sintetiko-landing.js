@@ -150,6 +150,25 @@
     fs.forEach(function (f) { io3.observe(f); });
   })();
 
+  /* ---------- Carrusel del hero: orden al azar en cada visita y movimiento continuo de izquierda a derecha ---------- */
+  $$("[data-marq]").forEach(function (t) {
+    var lis = $$("li", t);
+    for (var i = lis.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = lis[i]; lis[i] = lis[j]; lis[j] = tmp; }
+    lis.forEach(function (li) { t.appendChild(li); });
+    if (reduce) return;
+    /* Una segunda copia para que la vuelta no se note */
+    lis.forEach(function (li) {
+      var c = li.cloneNode(true); c.setAttribute("aria-hidden", "true");
+      var im = c.querySelector("img"); if (im) { im.alt = ""; im.loading = "lazy"; }
+      t.appendChild(c);
+    });
+    var v = t.parentNode;
+    function vel() { var w = t.scrollWidth / 2; t.style.setProperty("--dur", Math.max(40, w / 28).toFixed(1) + "s"); } /* unos 28 px por segundo */
+    vel(); v.classList.add("on");
+    window.addEventListener("resize", vel);
+    $$("img", t).forEach(function (im) { if (!im.complete) im.addEventListener("load", vel, { once: true }); });
+  });
+
   /* ---------- El nombre del rollo en el encabezado cambia despacio ---------- */
   $$("[data-ciclo]").forEach(function (el) {
     var nombres = el.getAttribute("data-ciclo").split("|"), i = 0;
