@@ -1,4 +1,4 @@
-// Sintétiko · visualizador de puntos (halftone)
+// Sintétiko · visualizador de puntos (halftone). Copia de la landing: manchas más grandes que en el estudio.
 // Una rejilla de puntos cuyo tamaño sale de un campo de ruido que fluye y del audio.
 // Los puntos se disuelven hacia el centro para dejar libre el título.
 (function (G) {
@@ -41,7 +41,7 @@ function frame() {
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
   readAudio();
-  const t = D.still ? 0 : (performance.now() - D.t0) / 1000, gap = W < 600 ? 8 : 9, cols = Math.ceil(W / gap), rows = Math.ceil(H / gap), rmax = gap * .4;
+  const t = D.still ? 0 : (performance.now() - D.t0) / 1000, gap = W < 600 ? 9 : 11, cols = Math.ceil(W / gap), rows = Math.ceil(H / gap), rmax = gap * .4;
   const cx = W / 2, cy = H * .46, live = D.energy > .02;
   c.fillStyle = D.ink;
   for (let j = 0; j < rows; j++) {
@@ -49,14 +49,14 @@ function frame() {
     for (let i = 0; i < cols; i++) {
       const x = i * gap + gap / 2, nx = x / W;
       // ola de terreno que fluye hacia la derecha
-      let f = fbm(nx * 3.2 - t * .06, ny * 2.4 + t * .02);
-      const wave = Math.sin(nx * 5 + t * .4) * .08;
+      let f = fbm(nx * 1.25 - t * .03, ny * .95 + t * .01); /* manchas más grandes (antes 3.2 y 2.4) */
+      const wave = Math.sin(nx * 2.2 + t * .25) * .1;
       f = (f - .46 + wave) * 2 + (1 - ny) * -.12;
       // el audio levanta las columnas según su frecuencia
       const band = D.bands[Math.min(63, Math.floor(nx * 64))] || 0;
       f += band * Math.max(0, 1 - Math.abs(ny - .55) * 1.6) * .55 + D.kick * .1 * (1 - ny);
       // hueco para el título y orillas que se desvanecen
-      const dx = (x - cx) / (W * .28), dy = (y - cy) / (H * .34), hole = Math.min(1, Math.sqrt(dx * dx + dy * dy));
+      const dx = (x - cx) / (W * .36), dy = (y - cy) / (H * .34), hole = Math.min(1, Math.sqrt(dx * dx + dy * dy));
       const edge = Math.min(1, ny * 6, (1 - ny) * 5);
       const v = f * (.08 + .92 * hole * hole) * edge;
       if (v < .2) continue;
