@@ -153,3 +153,11 @@
 - "Antes y después": la línea va y viene sola mientras se ve (7 s por vuelta); si la arrastras, se queda y retoma a los 4 s. Con "reducir movimiento" queda fija a la mitad.
 - Emulaciones: Figtree normal, 56 px entre nombres.
 - Nota de la Polaroid: "noche de taquitos".
+
+## Legal y aviso de cookies (dic 2026)
+
+- `/terminos` y `/privacidad`: generadas con un script, estilos en `assets/legal.css`. Enlazadas desde el pie de todas las páginas que tienen pie (inicio, landings, blog, Entre vivos y muertos, Bruma) y desde la puerta de la comunidad (`assets/puerta.js`).
+- `assets/aviso.js`: aviso de cookies informativo en todas las páginas. El sitio no pone cookies propias ni de rastreo (Vercel Web Analytics no usa cookies), así que solo dice "Entendido" y enlaza a privacidad y términos. Sale una vez (clave `lvdc-aviso`). En Bruma y Sintétiko Lab sale como pastilla (`data-modo="pastilla"`).
+- Lo que se guarda en el navegador (lo que describe el aviso de privacidad): `lvdc-comunidad`, `lang`, `lvdc-apariencia`, `ldc-desk-pos`, `pl-seen*`, `apoyo-lvdc`, `lvdc-aviso`, `bruma`, `bruma-visit`, `evym-keys`, `sl-hint-orig`, `sintetiko-tema`, `cuarto-oscuro-*` y la base IndexedDB `cuarto-oscuro` (Sintétiko Lab). CodeDaw agrega `sintetiko-beats-v1`, `sintetiko-beats-tema`, `codedaw-recorrido-v1`, `sintetiko-v2` y la base IndexedDB `codedaw`.
+- Si se agrega rastreo con cookies (píxeles, anuncios), el aviso tiene que pasar a pedir permiso antes de cargarlo.
+
