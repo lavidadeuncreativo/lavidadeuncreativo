@@ -3,7 +3,6 @@
 > Sitio de Israel Granados (Isra), especialista en automatización de marketing en la Ciudad de México. Publica guías fáciles de IA, marketing, ventas y tecnología, cosas personales y el archivo de casos Entre vivos y muertos. Todo en español de México.
 
 - Inicio: https://lavidadeuncreativo.com/
-- Comunidad (newsletter gratis: herramientas nuevas, guías paso a paso y lo que Isra prueba con IA): https://lavidadeuncreativo.com/comunidad
 - Blog: https://lavidadeuncreativo.com/blog
 - Archivo Entre vivos y muertos: https://lavidadeuncreativo.com/entrevivosymuertos
 - Sintétiko Lab (herramienta gratis: editor de fotos en el navegador con 25 looks de rollo, 7 marcos y exportación en 4K; las fotos no se suben): https://lavidadeuncreativo.com/sintetiko (el editor está en https://lavidadeuncreativo.com/sintetiko-lab)

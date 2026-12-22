@@ -125,13 +125,11 @@
 - Portadas del dial: usa `data-portada` de cada artículo (su imagen para compartir de 1200x630); si no hay, la miniatura.
 - Después del blog: bloque "La comunidad" con su propio formulario (`form[data-kit]`) y "Preguntas frecuentes" con `<details>`. Las preguntas están también en el schema `FAQPage` del `<head>`: si cambias una, cámbiala en los dos lugares.
 
-## Preloader y landing de la comunidad (dic 2026)
+## Preloader del inicio (dic 2026)
 - **Preloader** (`assets/preloader.js`): en el inicio dice "Humain made." en fondo blanco (#fff, igual que la página, así no hay destello) con "made." en el rojo de la marca. El del blog sigue en negro con "¿Tiempo para leer?". Si cambias el JS, sube el `?v=` en `index.html` y `blog/index.html`.
-- **/comunidad** (`comunidad/index.html` + `assets/comunidad.css`): mini landing para el link de las bios de Instagram, Threads y LinkedIn. Titular, qué te llega, Sintétiko Lab y Bruma como prueba, "Hola, soy Isra" y el formulario dos veces (`form[data-kit]` con `comunidad.js`). Sin preloader para que cargue rápido. Solo usa datos que ya están en el sitio: no le pongas números ni testimonios inventados.
-- **Estética de puntos en /comunidad:** `assets/comunidad-fx.js` (fondo de puntos del hero con ruido fbm, hueco para el título y reacción al cursor, toque y scroll; mini animaciones en canvas con `data-dots="nivel|secuenciador|grabando|ola|rebote|cabezal"`; entrada escalonada con `data-rv-grupo` y `data-rv`; palabras que se prenden con `data-beat`; aviso al unirse). `assets/comunidad-pre.js` va en el `<head>`: precarga de 9 puntos con el nombre (una vez por visita, mínimo 900 ms) y la clase `html.fx`. Botón con brillo arcoíris en `comunidad.css`. Todo pausa fuera de pantalla y con "reducir movimiento" queda un cuadro fijo.
 
 ## Landing de Sintétiko Lab (/sintetiko)
-- `sintetiko/index.html` + `assets/sintetiko.css` (se apoya en `comunidad.css`, `comunidad-pre.js` con `data-nombre="Sintétiko Lab"` y `comunidad-fx.js`). El editor sigue en `/sintetiko-lab`, sin cambios: la landing solo lleva a él.
-- Secciones: hero de puntos con el botón "Abrir Sintétiko Lab", captura del editor, antes y después, los 25 rollos, qué trae (6 tarjetas con puntos), marco Polaroid, cómo funciona, preguntas (también en el schema FAQPage) y cierre con el botón y el formulario de la comunidad.
-- **Pendiente:** el antes y después espera las fotos de Isra. El bloque `.sk-pendiente` tiene en un comentario el HTML listo (`[data-ba]` con dos imágenes y un deslizador).
-- Solo usa datos reales del editor (`sintetiko-lab/app.js`): si agregas un look o un marco, cámbialo también aquí.
+- `sintetiko/index.html` + `assets/sintetiko.css` + `assets/sintetiko-landing.js`. Página aparte con su propia estética (no usa los estilos del inicio). El editor sigue en `/sintetiko-lab`, sin cambios: la landing solo lleva a él.
+- Estética tomada del editor: fondo gris cálido (#E6E4DE) con una tarjeta clara, grano de película animado (`canvas.grano`), fugas de luz (`.fugas`), tira de negativo con los 25 rollos, los íconos reales de los 7 marcos, letra a mano (Caveat) y la fecha naranja de desechable (Share Tech Mono). El brillo del botón principal es una fuga de luz.
+- Los rollos, sus descripciones y los marcos se copiaron de `sintetiko-lab/app.js` (LOOKS y FRAMES). Si agregas un look o un marco, cámbialo también aquí (selector, tira, preguntas y schema).
+- **Pendiente:** el antes y después espera las fotos de Isra. El bloque `.ba-pend` tiene en un comentario el HTML listo (`[data-ba]` con dos imágenes del mismo tamaño y un deslizador).
