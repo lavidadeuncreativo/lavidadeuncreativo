@@ -627,7 +627,7 @@ function clipPH(p) {
 }
 function clipsRow(el, tb) {
   const cps = CPS();
-  return `<div class="cells clrow">${(el.clips || []).map(c => `<span style="left:${c.at / tb * 100}%;width:${Math.max(.4, c.len * cps / tb * 100)}%"></span>`).join('')}</div>`;
+  return `<div class="cells clrow" data-clrow="${el.id}" title="Arrastra un clip para moverlo">${(el.clips || []).map(c => `<span data-c="${c.id}" class="${c.id === el._csel ? 'on' : ''}" style="left:${c.at / tb * 100}%;width:${Math.max(.4, c.len * cps / tb * 100)}%"></span>`).join('')}</div>`;
 }
 function splitClip(el, c, at) {
   const cps = CPS(), cut = (at - c.at) / cps;
@@ -663,7 +663,33 @@ const CLIPOPS = {
   cfree(el) { el._free = !el._free; renderEd(); say(el._free ? 'Imán apagado: mueves los clips libres' : 'Imán prendido: los clips se pegan a los tiempos'); },
   czoom(el, b) { el._zoom = clamp(Math.round((el._zoom || 20) * (+b.dataset.v > 0 ? 1.6 : 1 / 1.6)), 6, 320); el._scrolled = null; renderEd(); }
 };
+function bindClipRow() {
+  // en la vista de la canción: arrastra un clip para moverlo, tócalo para editarlo abajo
+  const box = $('arr'); let dr = null;
+  box.addEventListener('pointerdown', e => {
+    const sp = e.target.closest('.clrow span[data-c]'); if (!sp || e.button > 0) return;
+    const row = sp.closest('.clrow'), el = T.els.find(x => x.id === row.dataset.clrow), c = el && el.clips.find(x => x.id === sp.dataset.c); if (!c) return;
+    e.preventDefault();
+    dr = { el, c, sp, x0: e.clientX, at0: c.at, w: row.getBoundingClientRect().width || 1, tb: total(), moved: false, id: e.pointerId };
+    try { sp.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  box.addEventListener('pointermove', e => {
+    if (!dr || e.pointerId !== dr.id) return;
+    const dx = e.clientX - dr.x0; if (!dr.moved && Math.abs(dx) < 3) return; dr.moved = true;
+    dr.c.at = clamp(clipSnap(dr.el, dr.at0 + dx / dr.w * dr.tb), 0, dr.tb - .25); dr.sp.style.left = dr.c.at / dr.tb * 100 + '%';
+  });
+  const fin = e => {
+    if (!dr || (e && e.pointerId !== dr.id)) return;
+    const { el, c, at0, moved } = dr; dr = null;
+    el._csel = c.id; if (cur !== el.id) cur = el.id;
+    if (!moved) { el._scrolled = null; renderArr(); renderEd(); return; }
+    const at = c.at; c.at = at0; el._scrolled = null;
+    change(() => { c.at = at; }, null, reClips);
+  };
+  box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
+}
 function bindClips() {
+  bindClipRow();
   const box = $('ed');
   let dr = null;
   box.addEventListener('pointerdown', e => {
@@ -751,7 +777,7 @@ function sampleHTML(el) {
   const buf = A.SAMPLES.get(el.sname);
   if (REC.on && REC.el === el.id) return `<div class="smpE rec"><span class="rdot"></span><b id="recT">Grabando · 0:00</b><button class="pill" type="button" data-a="recstop">Detener</button></div>`;
   const pick = `<button class="pill ghost" type="button" data-a="rec">● Grabar</button><label class="pill ghost">Subir audio<input type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.aac" data-a="file" hidden></label>`;
-  if (!el.audio) return `<div class="smpE"><p>Graba con el micrófono o sube una nota de voz, un loop o un sample de tu celular (mp3, m4a, wav). Luego puedes afinarla, hacerle armonías, picarla o volverla robot.</p><div class="hb">${pick}</div></div>`;
+  if (!el.audio) return `<div class="smpE"><p>Graba con el micrófono o sube una nota de voz, un loop o un sample de tu celular (mp3, m4a, wav). Entra a tu canción como un clip que mueves, cortas y le pones fades, como en Ableton o FL.</p><div class="hb">${pick}</div></div>`;
   if (!buf) return `<div class="smpE"><p>${el._load === 'err' ? 'No se pudo cargar este audio en este navegador. Súbelo otra vez.' : 'Cargando tu audio…'}</p><div class="hb">${pick}</div></div>`;
   return `<div class="wave"><canvas></canvas><span class="wl">${esc(el.audio.name || 'audio')} · ${buf.duration.toFixed(1)} s</span></div>
     <div class="mini"><label>Inicio</label><input type="range" min="0" max=".98" step=".002" value="${el.begin}" data-a="begin" style="--p:${el.begin / .98}" aria-label="Inicio del audio"><output>${(el.begin * buf.duration).toFixed(2)} s</output></div>
@@ -997,8 +1023,8 @@ async function takeAudio(el, blob, name) {
   register(el, buf);
   const key = 'a' + uid('');
   await idbPut(key, { type: blob.type || 'audio/*', bytes });
-  change(() => { el.audio = { key, asset: null, name: name || 'audio', dur: buf.duration, type: blob.type || '' }; el.begin = firstSound(buf); el.end = 1; el._load = 'ok'; if (el.name.startsWith('Audio')) { const nn = (name || '').replace(/\.[^.]+$/, '').slice(0, 24); if (nn && nn !== 'grabación') el.name = nn; } }, null, () => { renderEls(); renderTL(); renderCode(); });
-  say('Listo: tu audio ya es parte de la canción');
+  change(() => { el.audio = { key, asset: null, name: name || 'audio', dur: buf.duration, type: blob.type || '' }; el.begin = firstSound(buf); el.end = 1; el._load = 'ok'; el.smode = 'clips'; el.clips = []; clipsInit(el); if (el.name.startsWith('Audio')) { const nn = (name || '').replace(/\.[^.]+$/, '').slice(0, 24); if (nn && nn !== 'grabación') el.name = nn; } }, null, () => { renderEls(); renderTL(); renderCode(); });
+  say('Listo: tu audio ya está en la canción como clip. Arrástralo para moverlo, córtalo y ponle fades');
   // copia en tu cuenta, empaquetada como JSON porque el almacén no acepta archivos de audio
   const as = await getAssets();
   if (as) try { const r = await as.upload(new Blob([JSON.stringify({ v: 1, type: blob.type || '', data: b64(bytes) })], { type: 'application/json' }), { type: 'application/json' }); el.audio.asset = r.id; touch(); renderEls(); } catch (e) { console.warn('no se subió el audio', e); }
@@ -1584,6 +1610,11 @@ function hace(ms) {
 }
 function holaOpen() {
   const ov = $('hola'); if (!ov || ov.classList.contains('on')) return;
+  holaPaint();
+  ov.classList.add('on');
+  setTimeout(() => ($('holaSeguir').hidden ? $('holaNueva') : $('holaSeguir')).focus({ preventScroll: true }), 60);
+}
+function holaPaint() {
   const h = new Date().getHours(), saludo = h < 6 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
   const llenas = store.tracks.filter(t => !vacia(t)).sort((a, b) => (b.t || 0) - (a.t || 0)), ult = llenas[0];
   $('holaK').textContent = saludo + (llenas.length ? '. Qué gusto verte de vuelta.' : '. Te doy la bienvenida a CodeDaw.');
@@ -1593,10 +1624,16 @@ function holaOpen() {
   seguir.hidden = !ult; if (ult) { seguir.textContent = `Seguir con ${ult.name}`; seguir.dataset.id = ult.id; }
   $('holaNueva').textContent = llenas.length ? 'Crear una canción nueva' : 'Empezar mi canción';
   $('holaNueva').className = 'pill' + (ult ? ' ghost' : '');
-  const otras = llenas.slice(ult ? 1 : 0, 7);
-  $('holaLista').innerHTML = otras.length ? `<p class="lt">Tus otras canciones</p>` + otras.map(t => { const b = t.sections.reduce((a, x) => a + x.bars, 0); return `<button type="button" data-id="${t.id}"><b>${esc(t.name)}</b><span>${mmss(b * 240 / t.bpm)} · ${esc(hace(t.t || t.c))}</span></button>`; }).join('') : '';
-  ov.classList.add('on');
-  setTimeout(() => (ult ? seguir : $('holaNueva')).focus({ preventScroll: true }), 60);
+  const lista = llenas.slice(0, 12);
+  $('holaLista').innerHTML = lista.length ? `<p class="lt">Tus canciones</p>` + lista.map(t => { const b = t.sections.reduce((a, x) => a + x.bars, 0); return `<div class="hit"><button type="button" data-id="${t.id}"><b>${esc(t.name)}</b><span>${mmss(b * 240 / t.bpm)} · ${esc(hace(t.t || t.c))}</span></button><button type="button" class="hdel" data-del="${t.id}" aria-label="Borrar ${esc(t.name)}">Borrar</button></div>`; }).join('') : '';
+}
+function holaBorrar(b) {
+  const t = store.tracks.find(x => x.id === b.dataset.del); if (!t) return;
+  if (!b.classList.contains('arm')) { $('holaLista').querySelectorAll('.hdel.arm').forEach(x => { x.classList.remove('arm'); x.textContent = 'Borrar'; }); b.classList.add('arm'); b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = 'Borrar'; } }, 3500); return; }
+  store.tracks = store.tracks.filter(x => x !== t); deleteRemote(t);
+  if (!store.tracks.length) store.tracks.push(newTrack('Mi primera canción'));
+  if (t === T) setTrack(store.tracks.slice().sort((a, c) => (c.t || 0) - (a.t || 0))[0]);
+  saveLocal(); renderTrSel(); holaPaint(); say(`Borraste ${t.name}`);
 }
 function holaClose() {
   const ov = $('hola'); if (!ov.classList.contains('on')) return;
@@ -1614,7 +1651,7 @@ function holaElegir(id) {
 function bindHola() {
   $('holaSeguir').addEventListener('click', e => holaElegir(e.currentTarget.dataset.id));
   $('holaNueva').addEventListener('click', () => holaElegir('nueva'));
-  $('holaLista').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) holaElegir(b.dataset.id); });
+  $('holaLista').addEventListener('click', e => { const d = e.target.closest('button[data-del]'); if (d) { holaBorrar(d); return; } const b = e.target.closest('button[data-id]'); if (b) holaElegir(b.dataset.id); });
   $('hola').addEventListener('click', e => { if (e.target.id === 'hola') holaElegir($('holaSeguir').hidden ? 'nueva' : $('holaSeguir').dataset.id); });
 }
 const hot = window.claude && window.claude.hot;
