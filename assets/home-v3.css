@@ -230,7 +230,7 @@ html.fondo-dark .lg-antojo{filter:brightness(0) invert(1)}
 @media (prefers-reduced-motion:reduce){.hm-tool,.hm-tool-img img{transition:none}.hm-tool:hover{transform:none}.hm-tool:hover .hm-tool-img img{transform:none}}
 /* CodeDaw en la cinta y en herramientas (dic 2026): marca de puntos y nombre en Inter */
 .lg-codedaw{font:600 24px/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.03em}
-.lg-codedaw .cd-marca{width:1.15em;height:1.15em;flex:none}
+.lg-codedaw .cd-logo{height:22px;width:auto;display:block}
 .hm-tool-cd{display:inline-flex;align-items:center;gap:10px;font:600 clamp(22px,2.2vw,28px)/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.03em!important}
-.hm-tool-cd .cd-marca{width:1.1em;height:1.1em;flex:none}
+.hm-tool-cd .cd-logo{height:24px;width:auto;display:block;margin:4px 0 2px}
 @media (min-width:980px){.hm-tools-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
