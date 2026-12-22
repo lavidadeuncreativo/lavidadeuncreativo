@@ -19,6 +19,19 @@ const kit = (path, body) => fetch("https://api.kit.com" + path, {
 });
 const leer = async r => { const t = await r.text().catch(() => ""); try { return { j: JSON.parse(t), t }; } catch (e) { return { j: null, t }; } };
 
+// ---------- Protección contra abuso ----------
+// Solo se aceptan envíos desde el propio sitio (o sus vistas previas de Vercel), con cuerpo pequeño y JSON.
+const ORIGENES = /^https:\/\/(www\.)?lavidadeuncreativo\.com$|^https:\/\/lavidadeuncreativo-[a-z0-9-]+-la-vida-de-un-creativos-projects\.vercel\.app$/;
+// Límite por IP en memoria: 5 intentos cada 10 minutos por instancia. Es un freno básico; el freno fuerte es la regla
+// de límite en el Firewall de Vercel (ver README, "Seguridad").
+const VENTANA = 10 * 60 * 1000, MAX = 5, intentos = new Map();
+function excede(ip) {
+  const ahora = Date.now(), lista = (intentos.get(ip) || []).filter(t => ahora - t < VENTANA);
+  lista.push(ahora); intentos.set(ip, lista);
+  if (intentos.size > 5000) intentos.clear();
+  return lista.length > MAX;
+}
+
 module.exports = async (req, res) => {
   const send = (code, obj) => {
     res.statusCode = code;
@@ -26,7 +39,13 @@ module.exports = async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.end(JSON.stringify(obj));
   };
-  if (req.method !== "POST") return send(405, { ok: false, error: "metodo" });
+  if (req.method !== "POST") { res.setHeader("Allow", "POST"); return send(405, { ok: false, error: "metodo" }); }
+  const origen = req.headers.origin || "";
+  if (!ORIGENES.test(origen)) { console.warn("Origen no permitido", origen.slice(0, 100)); return send(403, { ok: false, error: "origen" }); }
+  if (!/^application\/json/i.test(req.headers["content-type"] || "")) return send(415, { ok: false, error: "tipo" });
+  if (+(req.headers["content-length"] || 0) > 2048) return send(413, { ok: false, error: "grande" });
+  const ip = String(req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "?";
+  if (excede(ip)) { console.warn("Demasiados intentos"); res.setHeader("Retry-After", "600"); return send(429, { ok: false, error: "muchos" }); }
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
