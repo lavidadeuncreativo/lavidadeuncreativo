@@ -138,3 +138,10 @@
 - **Captura con funciones:** puntos numerados con línea y etiqueta sobre la captura (`.cos`, posiciones en % de la imagen `sintetiko-lab-portada.jpg`); aparecen uno por uno. En celular solo los números y una lista abajo (`.co-ley`).
 - **Emulaciones disponibles:** una línea discreta con los 25 nombres que corre despacio. Se quitaron la tira de negativo, el selector de rollos y la fecha de desechable.
 - **Polaroid:** marco hecho con CSS alrededor de una foto real (`sintetiko-polaroid-tacos.jpg`).
+
+## Herramientas en el inicio (dic 2026)
+
+- Nueva sección "Herramientas gratis" (`#herramientas`) entre el hero y "Lo último en el blog": tarjetas de Sintétiko Lab (→ `/sintetiko`) y Bruma (→ `/bruma`). Estilos `.hm-tool*` al final de `home-v3.css`.
+- La flecha "Desliza" del hero baja a `#herramientas` en vez de al blog.
+- En la cinta "Últimas creaciones", Sintétiko Lab va a su landing `/sintetiko` (antes `/sintetiko-lab`).
+- La lista del blog no cambió.
