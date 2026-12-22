@@ -1,0 +1,75 @@
+/* /sintetiko: landing de Sintétiko Lab. Se apoya en comunidad.css (hero de puntos, tarjetas, cierre) y comunidad-fx.js. */
+.sk .cm-h1{max-width:12ch}
+.sk-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 20px;margin-top:30px}
+.sk-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:999px;background:var(--ink);color:var(--bg,#fff);font-size:16px;font-weight:700;text-decoration:none;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.sk-btn::before{content:"";position:absolute;left:14%;right:14%;bottom:-5px;height:12px;border-radius:999px;background:linear-gradient(90deg,#FF5E9C,#FFB547,#5EF0B6,#4DA3FF,#B07CFF);filter:blur(9px);opacity:.75;z-index:-1;pointer-events:none}
+.sk-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--ink);z-index:-1}
+.sk-btn:active{transform:scale(.97)}
+.sk-link{color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:2px}
+.sk-link:hover{color:var(--g,#C8361F)}
+.sk-nota{margin:16px 0 0;font-size:13px;color:var(--mut)}
+
+/* Captura del editor */
+.sk-shot{max-width:1040px;margin:0 auto}
+.sk-shot figure,.sk-fig{margin:0;padding:10px;border-radius:26px;background:var(--card,#fff);box-shadow:0 0 0 1px var(--ring),0 40px 80px -50px rgba(0,0,0,.45)}
+.sk-shot img,.sk-fig img{display:block;width:100%;height:auto;border-radius:18px}
+.sk-shot figcaption,.sk-fig figcaption{margin:12px 8px 4px;font:600 11.5px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:left}
+.sk-fig{margin-top:34px}
+
+/* Antes y después */
+.sk-ba{position:relative;margin:34px auto 0;max-width:980px;border-radius:24px;overflow:hidden;background:var(--card,#fff);box-shadow:0 0 0 1px var(--ring);--p:50%}
+.sk-ba img{display:block;width:100%;height:auto}
+.sk-ba .sk-ba-despues{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 0 0 var(--p))}
+.sk-ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.sk-ba::after{content:"";position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15);pointer-events:none}
+.sk-ba-et{position:absolute;top:14px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.9);font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;color:#111;pointer-events:none}
+.sk-ba-et-a{left:14px}.sk-ba-et-d{right:14px}
+.sk-pendiente{padding:12px;border:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent);box-shadow:none}
+.sk-pendiente::after{display:none}
+.sk-pendiente .cm-mini{height:clamp(180px,32vw,360px)}
+.sk-pendiente p{margin:14px 6px 4px;font:600 12px/1.4 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--g,#C8361F)}
+
+/* Lista de rollos: puntos que crecen al pasar */
+.sk-rollos{margin-top:28px;display:grid;gap:22px 28px;text-align:left}
+.sk-rollos h3{margin:0 0 10px;font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.sk-rollos ul+h3{margin-top:22px}
+.sk-rollos ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.sk-rollos li{display:inline-flex;align-items:center;gap:8px;padding:8px 13px 8px 10px;border-radius:999px;background:var(--card,#fff);box-shadow:0 0 0 1px var(--ring);font-size:14px;font-weight:600;transition:box-shadow .2s}
+.sk-rollos li::before{content:"";width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);transition:width .2s,height .2s,background .2s,margin .2s}
+.sk-rollos li:hover{box-shadow:0 0 0 1.5px var(--ink)}
+.sk-rollos li:hover::before{width:14px;height:14px;margin:-2px 0;background:var(--ink)}
+
+/* Tarjetas de "Qué trae": 2 columnas en tableta, 3 en compu */
+@media (min-width:600px){.sk-feat{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:960px){.sk-feat{grid-template-columns:repeat(3,1fr)}.sk-rollos{grid-template-columns:1.4fr 1fr 1fr}}
+
+/* Marco Polaroid */
+.sk-marco{display:grid;gap:28px;align-items:center;text-align:left}
+.sk-marco figure{margin:0;transform:rotate(-2deg)}
+.sk-marco img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px var(--ring),0 40px 70px -40px rgba(0,0,0,.5)}
+.sk-marco .cm-h2{text-align:left}
+.sk-p{margin:16px 0 22px;font-size:17px;line-height:1.55;color:var(--mut);max-width:440px}
+@media (min-width:820px){.sk-marco{grid-template-columns:1.1fr 1fr;gap:56px}}
+
+/* Pasos */
+.sk-pasos{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:14px;text-align:left;counter-reset:none}
+.sk-pasos li{padding:20px 4px 0;border-top:1.5px solid var(--ink)}
+.sk-pasos .cm-n{margin:0}
+.sk-pasos h3{margin:10px 0 4px;font-size:19px;font-weight:700;letter-spacing:-.015em}
+.sk-pasos p{margin:0;font-size:15px;line-height:1.45;color:var(--mut)}
+@media (min-width:760px){.sk-pasos{grid-template-columns:repeat(3,1fr);gap:28px}}
+
+/* Preguntas */
+.sk-faq-list{margin:30px auto 0;max-width:760px;text-align:left}
+.sk-faq-list details{border-bottom:1px solid var(--ring)}
+.sk-faq-list summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:18px 2px;font-size:17px;font-weight:700}
+.sk-faq-list summary::-webkit-details-marker{display:none}
+.sk-faq-list summary::after{content:"";flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);transition:width .2s,height .2s,background .2s,margin .2s}
+.sk-faq-list details[open] summary::after{width:14px;height:14px;margin-top:4px;background:var(--ink)}
+.sk-faq-list p{margin:0 2px 18px;font-size:15.5px;line-height:1.55;color:var(--mut)}
+
+/* Cierre con dos salidas */
+.sk-sep{display:flex;align-items:center;gap:14px;margin:34px auto 0;max-width:420px;font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.sk-sep::before,.sk-sep::after{content:"";flex:1;height:1px;background:var(--ring)}
+.sk .cm-cierre .hm-join-solo{margin-top:18px}
+.cm-foot a{text-decoration:none}.cm-foot a:hover{text-decoration:underline}

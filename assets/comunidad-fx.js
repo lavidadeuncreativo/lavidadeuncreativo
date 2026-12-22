@@ -2,7 +2,8 @@
    1. Fondo animado del hero: terreno de puntos con ruido fbm que fluye a la derecha, hueco para el título y reacción al cursor, al toque y un poco al scroll.
    2. Mini animaciones de puntos en tarjetas ([data-dots="nivel|secuenciador|grabando|ola|cabezal|rebote"]).
    3. Entrada escalonada (reveal) por sección, una sola vez.
-   4. Resaltado al ritmo ([data-beat]) y aviso flotante al unirse.
+   4. Resaltado al ritmo ([data-beat]), aviso flotante al unirse y antes y después ([data-ba]).
+   Lo usan /comunidad y /sintetiko.
    Reglas: devicePixelRatio máx. 2, ResizeObserver, pausa fuera de pantalla y con la pestaña oculta,
    relee la tinta si cambia el tema y con "reducir movimiento" dibuja un solo cuadro fijo (t = 0). Sin librerías. */
 (function () {
@@ -209,6 +210,13 @@
         .observe(f, { attributes: true, attributeFilter: ["class"] });
     });
   })();
+
+  /* ---------- Antes y después con deslizador ([data-ba] con dos <img> y un <input type=range>) ---------- */
+  Array.prototype.forEach.call(d.querySelectorAll("[data-ba]"), function (ba) {
+    var r = ba.querySelector("input[type=range]"); if (!r) return;
+    function poner() { ba.style.setProperty("--p", r.value + "%"); }
+    r.addEventListener("input", poner); poner();
+  });
 
   /* ---------- Pausa con la pestaña oculta y cambio de tema ---------- */
   d.addEventListener("visibilitychange", function () { oculto = d.hidden; redibujarTodo(); });

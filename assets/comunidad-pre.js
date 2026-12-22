@@ -1,16 +1,18 @@
-/* /comunidad: precarga de 9 puntos con el nombre y prepara la animación de entrada (html.fx).
+/* /comunidad y /sintetiko: precarga de 9 puntos con el nombre y prepara la animación de entrada (html.fx).
    Va en el <head> sin defer. Sale una vez por visita, mínimo 900 ms, se va con un fade de 0.6 s cuando la página está lista.
    Con "reducir movimiento" no hay precarga ni animaciones. */
 (function () {
   "use strict";
-  var d = document, html = d.documentElement;
+  var d = document, html = d.documentElement, yo = d.currentScript;
+  /* El nombre que sale debajo de los puntos: data-nombre en la etiqueta del script (por defecto, lavidadeuncreativo.) */
+  var nombre = (yo && yo.getAttribute("data-nombre")) || "lavidadeuncreativo";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduce) { html.classList.add("fx-reduce"); window.__cmPreDone = true; return; }
   html.classList.add("fx");
   /* Red de seguridad: si el script de efectos no carga, que el contenido se vea igual */
   setTimeout(function () { if (!window.cmFx) html.classList.remove("fx"); }, 3500);
 
-  var KEY = "pl-seen-comunidad", ver = false;
+  var KEY = "pl-seen" + location.pathname.replace(/\W+/g, "-"), ver = false;
   try { ver = !sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, "1"); } catch (e) {}
   if (!ver) { window.__cmPreDone = true; return; }
 
@@ -34,7 +36,8 @@
     pre.className = "cpre"; pre.setAttribute("role", "presentation");
     var dots = "";
     for (var i = 0; i < 9; i++) dots += '<i style="animation-delay:' + (i * 60) + 'ms"></i>';
-    pre.innerHTML = '<div class="cpre-dots">' + dots + '</div><p class="cpre-n">lavidadeuncreativo<span>.</span></p>';
+    pre.innerHTML = '<div class="cpre-dots">' + dots + '</div><p class="cpre-n"></p>';
+    var n = pre.querySelector(".cpre-n"); n.textContent = nombre; var punto = d.createElement("span"); punto.textContent = "."; n.appendChild(punto);
     d.body.appendChild(pre);
   }
   function quitar() {
