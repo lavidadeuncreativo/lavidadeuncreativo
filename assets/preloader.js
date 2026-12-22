@@ -1,4 +1,4 @@
-/* Preloader: "Human made." en blanco en el inicio y "¿Tiempo para leer?" en negro en el blog, palabra por palabra y una cortina que sube.
+/* Preloader: "Humain made." en blanco en el inicio y "¿Tiempo para leer?" en negro en el blog, palabra por palabra y una cortina que sube.
    Sale una vez por visita, dura menos de 3 s, se salta con clic o tecla y no aparece con "reducir movimiento". */
 (function () {
   "use strict";
@@ -32,7 +32,7 @@
   try { en = localStorage.getItem("lang") === "en"; } catch (e) {}
   var words = isBlog
     ? (en ? [["Time", 0], ["to", 1], ["read?", 1]] : [["¿Tiempo", 0], ["para", 1], ["leer?", 1]])
-    : [["Human", 0], ["made.", 1]];
+    : [["Humain", 0], ["made.", 1]];
   var done = false, pl;
 
   function finish() {

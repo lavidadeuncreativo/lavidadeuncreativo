@@ -126,5 +126,5 @@
 - Después del blog: bloque "La comunidad" con su propio formulario (`form[data-kit]`) y "Preguntas frecuentes" con `<details>`. Las preguntas están también en el schema `FAQPage` del `<head>`: si cambias una, cámbiala en los dos lugares.
 
 ## Preloader y landing de la comunidad (dic 2026)
-- **Preloader** (`assets/preloader.js`): en el inicio dice "Human made." en fondo blanco (#fff, igual que la página, así no hay destello) con "made." en el rojo de la marca. El del blog sigue en negro con "¿Tiempo para leer?". Si cambias el JS, sube el `?v=` en `index.html` y `blog/index.html`.
+- **Preloader** (`assets/preloader.js`): en el inicio dice "Humain made." en fondo blanco (#fff, igual que la página, así no hay destello) con "made." en el rojo de la marca. El del blog sigue en negro con "¿Tiempo para leer?". Si cambias el JS, sube el `?v=` en `index.html` y `blog/index.html`.
 - **/comunidad** (`comunidad/index.html` + `assets/comunidad.css`): mini landing para el link de las bios de Instagram, Threads y LinkedIn. Titular, qué te llega, Sintétiko Lab y Bruma como prueba, "Hola, soy Isra" y el formulario dos veces (`form[data-kit]` con `comunidad.js`). Sin preloader para que cargue rápido. Solo usa datos que ya están en el sitio: no le pongas números ni testimonios inventados.
