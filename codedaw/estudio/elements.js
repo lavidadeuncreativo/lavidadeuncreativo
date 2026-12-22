@@ -1,0 +1,103 @@
+// CodeDaw · catálogo de elementos: house hipnótico, reggaetón alternativo, boom bap y house melódico
+// Nada viene armado: cada elemento solo trae sonidos y variaciones para que tú construyas.
+// steps: 16 pasos por compás (x = suena). pats: grados de la escala en mini-notación.
+window.SB_GROUPS = [
+  ['ritmo', 'Batería'], ['perc', 'Percusión'], ['bajo', 'Bajo'], ['inst', 'Instrumentos reales'], ['armonia', 'Atmósfera'], ['melodia', 'Melodía y voz'], ['audio', 'Tus audios'], ['codigo', 'Código']
+];
+window.SB_EL = {
+  bombo: { h: 'El golpe grave que marca el ritmo', n: 'Bombo', g: 'ritmo', kind: 'drum', gain: 1,
+    snd: [['bd:3', 'Profundo'], ['bd:0', 'Seco'], ['bd:2', 'Largo'], ['k_kick', 'Acústico']],
+    steps: ['x...x...x...x...', 'x...x...x...x..x', 'x...x...x..x....', 'x.....x.x...x...', 'x.......x.x.....'],
+    on: ['intro', 'subida', 'groove', 'drop', 'outro'] },
+  caja: { h: 'El golpe seco del dembow y del boom bap', n: 'Caja', g: 'ritmo', kind: 'drum', gain: .55,
+    snd: [['k_snare', 'Acústica'], ['sd', 'Electrónica'], ['k_rim', 'Aro'], ['k_snare2', 'Brillante']],
+    steps: ['...x..x....x..x.', '....x.......x...', '...x..x....x.xx.', '...x..x...x..x..'],
+    on: ['groove', 'drop'] },
+  clap: { h: 'Palmada que contesta al bombo', n: 'Clap', g: 'ritmo', kind: 'drum', gain: .6, fx: '.room(.35)',
+    snd: [['cp', 'Clap'], ['k_clap', 'Real'], ['rim', 'Rim'], ['snap', 'Chasquido']],
+    steps: ['....x.......x...', '....x.......x..x', '.......x....x...', '....x...........'],
+    on: ['groove', 'drop'] },
+  hats: { h: 'Platillos que llevan el pulso', n: 'Hats', g: 'ritmo', kind: 'drum', gain: .45,
+    snd: [['hh', 'Cerrado'], ['hh:1', 'Suave'], ['oh', 'Abierto'], ['k_hh', 'Real'], ['k_hhp', 'Pedal'], ['k_oh', 'Abierto real']],
+    steps: ['..x...x...x...x.', 'x.x.x.x.x.x.x.x.', '..xx..x...xx..x.', 'xxxxxxxxxxxxxxxx'],
+    on: ['subida', 'groove', 'drop'] },
+  shaker: { h: 'Sacudidor, maracas o pandero: da movimiento', n: 'Shaker', g: 'perc', kind: 'drum', gain: .32, accent: '.velocity("[.6 1 .7 1.15]*4")',
+    snd: [['sh', 'Shaker'], ['tamb', 'Pandero'], ['k_maracas', 'Maracas'], ['k_cabasa', 'Cabasa'], ['k_tamb', 'Pandero real']],
+    steps: ['xxxxxxxxxxxxxxxx', 'x.xxx.xxx.xxx.xx', '..x...x...x...x.'],
+    on: ['groove', 'break', 'drop', 'outro'] },
+  doum: { h: 'Tambor árabe grave', n: 'Darbuka grave', g: 'perc', kind: 'drum', gain: .6,
+    snd: [['doum', 'Doum'], ['tom', 'Tambor'], ['conga:1', 'Conga grave']],
+    steps: ['x..x..x.........', 'x.....x...x.....', 'x..x....x..x..x.', 'x..x..x...x..x..'],
+    on: ['groove', 'break', 'drop'] },
+  tek: { h: 'Golpes agudos de darbuka', n: 'Darbuka aguda', g: 'perc', kind: 'drum', gain: .42,
+    snd: [['tek', 'Tek'], ['ka', 'Ka'], ['rim', 'Rim']],
+    steps: ['..x.x..x..x.x..x', '....x.x.....x.xx', '.x.x.x.x.x.x.x.x', '..x..x..x..x..x.'],
+    on: ['groove', 'drop'] },
+  conga: { h: 'Congas, bongós y timbal', n: 'Congas', g: 'perc', kind: 'drum', gain: .45, fx: '.room(.2)',
+    snd: [['conga', 'Alta'], ['conga:2', 'Bongó'], ['conga:1', 'Grave'], ['k_conga', 'Conga real'], ['k_bongo', 'Bongó real'], ['k_timbal', 'Timbal']],
+    steps: ['x..x..x.....x...', '..x..x....x..x..', 'x.x...x.x...x.x.', '...x..x...x...x.'],
+    on: ['intro', 'groove', 'break', 'drop'] },
+  latina: { h: 'Güiro, claves, cencerro y agogó', n: 'Güiro y más', g: 'perc', kind: 'drum', gain: .45,
+    snd: [['k_guiro2', 'Güiro'], ['k_claves', 'Claves'], ['k_cowbell', 'Cencerro'], ['k_wood', 'Bloque'], ['k_agogo', 'Agogó']],
+    steps: ['x.xxx.xxx.xxx.xx', 'x..x..x...x.x...', '..x...x...x...x.', 'x...x...x...x...'],
+    on: ['groove', 'drop'] },
+  bajo: { h: 'La línea grave; sigue los acordes sola', n: 'Bajo', g: 'bajo', kind: 'mel', oct: 1, gain: .8, prog: true,
+    snd: [['bass', 'Redondo'], ['moog', 'Goma'], ['warm', 'Cálido'], ['fm', 'FM'], ['pluckb', 'Corto'], ['808', '808'], ['sub', 'Sub'], ['reese', 'Oscuro'], ['acid', 'Ácido'], ['i_ebass', 'Eléctrico'], ['i_upright', 'Contrabajo']],
+    vars: [['Rodante', '~ 0 ~ 0 ~ 0 ~ 0', '.lpf(420)'], ['Galope', '0 ~ 0 0 ~ 0 ~ [0 1]', '.lpf(450)'], ['Doble', '~ [0 0] ~ 0 ~ [0 0] ~ [0 -1]', '.lpf(400)'], ['Tresillo', '0 ~ ~ 0 ~ ~ 0 ~', '.lpf(380)'], ['Respira', '[~ 0] [0 ~] [~ 0] [1 0]', '.lpf(500)'], ['Perreo', '0 ~ ~ 0 ~ ~ 0 ~ 0 ~ ~ 0 ~ ~ 0 ~', '.lpf(520)'], ['Largo', '0 ~ ~ ~ ~ ~ ~ ~ 0 ~ ~ ~ -1 ~ ~ ~', '.lpf(600)']],
+    on: ['subida', 'groove', 'drop'] },
+  piano: { h: 'Acordes de piano, Rhodes, órgano o acordeón', n: 'Piano', g: 'inst', kind: 'mel', oct: 3, gain: .55, prog: true, chords: true,
+    snd: [['i_piano', 'Piano'], ['i_rhodes', 'Rhodes'], ['i_organ', 'Órgano'], ['i_accordion', 'Acordeón']],
+    vars: [['Acordes', '[0,2,4] ~ ~ ~ [0,2,4] ~ ~ ~', '.release(.8).room(.3)'], ['Dembow', '~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~ ~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~', '.release(.3).room(.25)'], ['Balada', '[-7,0] [2,4] [4,7] [2,4] [-7,0] [2,4] [4,7] [2,4]', '.release(1).room(.35)'], ['Largo', '[-7,0,2,4]', '.release(1.5).room(.4)'], ['Arpegio', '0 2 4 7 4 2 0 2', '.release(.9).room(.35).delay(.2)']],
+    on: ['intro', 'groove', 'break', 'drop', 'outro'] },
+  guitarra: { h: 'Acordes o punteo de guitarra', n: 'Guitarra', g: 'inst', kind: 'mel', oct: 3, gain: .55, prog: true, chords: true,
+    snd: [['i_nylon', 'Nylon'], ['i_steel', 'Acústica'], ['i_eguitar', 'Eléctrica'], ['i_harp', 'Arpa']],
+    vars: [['Punteo', '0 4 7 9 7 4 2 4', '.release(1).room(.3)'], ['Rasgueo', '[0,2,4] ~ [0,2,4] [0,2,4] ~ [0,2,4] [0,2,4] ~', '.release(.5).room(.3)', .022], ['Dembow', '~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~ ~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~', '.release(.25).room(.25)', .014], ['Bolero', '[0,2,4] ~ ~ [0,2,4] ~ ~ [0,2,4] ~', '.release(.7).room(.35)', .03], ['Suelta', '[-7,0,2,4]', '.release(2.5).room(.45)', .07]],
+    on: ['intro', 'groove', 'break', 'drop', 'outro'] },
+  solista: { h: 'Una melodía de sax, trompeta, flauta o marimba', n: 'Solista', g: 'inst', kind: 'gen', oct: 4, gain: .55, prog: false,
+    snd: [['i_altosax', 'Sax alto'], ['i_tenorsax', 'Sax tenor'], ['i_trumpet', 'Trompeta'], ['i_flute', 'Flauta'], ['i_eguitar', 'Guitarra'], ['i_marimba', 'Marimba'], ['i_piano', 'Piano']],
+    vars: [['Escasa', .28, '.release(.4).room(.4).delay(.25)'], ['Media', .5, '.release(.35).room(.35).delay(.2)'], ['Llena', .75, '.release(.3).room(.3)']],
+    on: ['break', 'drop'] },
+  cuerdas: { h: 'Fondo largo de cuerdas o coro', n: 'Cuerdas y coro', g: 'inst', kind: 'mel', oct: 3, gain: .5, prog: true, chords: true,
+    snd: [['i_strings', 'Cuerdas'], ['i_choir', 'Coro'], ['i_pizz', 'Pizzicato'], ['i_accordion', 'Acordeón']],
+    vars: [['Larga', '[0,2,4]', '.attack(.3).release(1.5).room(.5)'], ['Pulso', '[0,2,4] ~ ~ [0,2,4] ~ ~ [0,2,4] ~', '.release(.4).room(.4)'], ['Abierta', '[-7,0,4,9]', '.attack(.5).release(2).room(.6)']],
+    on: ['intro', 'break', 'drop', 'outro'] },
+  pad: { h: 'Fondo sintetizado que llena el espacio', n: 'Atmósfera', g: 'armonia', kind: 'mel', oct: 3, gain: .55, prog: true,
+    snd: [['pad', 'Pad'], ['strings', 'Cuerdas'], ['organ', 'Órgano'], ['i_choir', 'Coro real']],
+    vars: [['Larga', '[0,2,4,6]', '.room(.6)'], ['Respira', '[0,2,4]', '.attack(1.2).release(2).room(.7)'], ['Pulso', '[0,2,4,6]', '.struct("x ~ ~ x ~ ~ x ~").room(.5)'], ['Abierta', '[0,4,7,9]', '.lpf(1200).room(.7)']],
+    on: ['intro', 'break', 'drop', 'outro'] },
+  arp: { h: 'Notas rápidas que suben y bajan', n: 'Arpegio', g: 'armonia', kind: 'mel', oct: 4, gain: .3, prog: true,
+    snd: [['bell', 'Campana'], ['pluck', 'Pluck'], ['keys', 'Teclado'], ['i_marimba', 'Marimba'], ['i_harp', 'Arpa'], ['i_pizz', 'Pizzicato'], ['i_piano', 'Piano real']],
+    vars: [['Gira', '[0 2 4 7 4 2 0 2]*2', '.delay(.35)'], ['Sube', '[0 2 3 4 7 9 7 4]*2', '.delay(.3)'], ['Lento', '0 4 7 4 0 4 7 9', '.delay(.4).room(.4)'], ['Eco', '[0 ~ 4 ~ 7 ~ 4 ~]*2', '.delay(.5)']],
+    on: ['subida', 'groove', 'drop'] },
+  mel: { h: 'Melodía de flauta o sinte en tu escala', n: 'Melodía', g: 'melodia', kind: 'gen', oct: 4, gain: .45, prog: false,
+    snd: [['ney', 'Ney'], ['flute', 'Flauta'], ['bell', 'Campana'], ['pluck', 'Pluck'], ['lead', 'Sinte'], ['i_flute', 'Flauta real'], ['i_marimba', 'Marimba']],
+    vars: [['Escasa', .28, '.room(.55).delay(.35)'], ['Media', .5, '.room(.5).delay(.3)'], ['Llena', .75, '.room(.45).delay(.25)']],
+    on: ['break', 'drop'] },
+  voz: { h: 'Voz sintetizada que canta vocales', n: 'Voz', g: 'melodia', kind: 'gen', oct: 3, gain: .5, prog: false, vowel: true, long: true,
+    snd: [['vox', 'Coro']],
+    vars: [['Canto', .25, '.attack(.12).release(.9).room(.6)'], ['Llamado', .4, '.attack(.06).release(.6).room(.55).delay(.3)']],
+    on: ['break', 'drop'] },
+  audio: { h: 'Graba tu voz o sube un audio del celular', n: 'Audio', g: 'audio', kind: 'sample', gain: .9,
+    snd: [], vars: [], steps: ['x...............', 'x.......x.......', '....x.......x...', 'x...x...x...x...'],
+    on: ['groove', 'break', 'drop'] },
+  codigo: { h: 'Escribe tu propio patrón estilo Strudel', n: 'Código', g: 'codigo', kind: 'code', gain: 1,
+    snd: [], vars: [], on: ['groove', 'drop'],
+    expr: 's("tek(5,8)").gain(.4)' }
+};
+window.SB_ROOTS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+window.SB_SCALES = [['hijaz', 'Hijaz'], ['phrygian', 'Frigio'], ['doubleharmonic', 'Doble armónica'], ['dorian', 'Dórico'], ['minor', 'Menor'], ['harmonicminor', 'Menor armónica'], ['major', 'Mayor']];
+window.SB_PROGS = [['quieto', 'Drone', '0'], ['ondas', 'Ondas', '<0 0 -1 0>'], ['viaje', 'Viaje', '<0 -2 -3 -1>'], ['sube', 'Sube', '<0 1 2 1>'], ['triste', 'Triste', '<0 5 2 6>'], ['noche', 'Noche', '<0 3 5 4>']];
+window.SB_SECS = [['intro', 'Intro'], ['subida', 'Subida'], ['groove', 'Groove'], ['break', 'Break'], ['drop', 'Drop'], ['outro', 'Outro']];
+window.SB_DEFSECS = [['intro', 16], ['subida', 8], ['groove', 24], ['break', 16], ['drop', 24], ['outro', 8]];
+// Ideas para empezar: solo se usan si tú eliges una. Cada una arma una canción nueva que luego cambias a tu gusto.
+// elementos: [tipo, sonido, variación]
+window.SB_IDEAS = [
+  { id: 'hipnotico', n: 'Hipnótico orgánico', d: 'Darbukas, bajo que rueda y una flauta ney. Para el lado de Eye of Ra.', root: 'E', scale: 'hijaz', prog: 'ondas', bpm: 122,
+    els: [['bombo', 'bd:3', 0], ['hats', 'hh', 0], ['shaker', 'sh', 0], ['doum', 'doum', 0], ['bajo', 'moog', 0], ['pad', 'pad', 1], ['mel', 'ney', 1]] },
+  { id: 'perreo', n: 'Reggaetón alternativo', d: 'Dembow, 808 largo, guitarra de nylon y coro. Para el lado de Latin Mafia.', root: 'A', scale: 'minor', prog: 'triste', bpm: 94,
+    els: [['bombo', 'bd:0', 0], ['caja', 'k_snare', 0], ['hats', 'k_hh', 1], ['shaker', 'k_maracas', 2], ['bajo', '808', 5], ['guitarra', 'i_nylon', 0], ['cuerdas', 'i_choir', 0]] },
+  { id: 'boombap', n: 'Boom bap', d: 'Batería real, contrabajo, Rhodes y un sax que improvisa. Con ruido de vinilo.', root: 'D', scale: 'dorian', prog: 'noche', bpm: 88, vinyl: true,
+    els: [['bombo', 'k_kick', 4], ['caja', 'k_snare', 1], ['hats', 'k_hh', 1], ['bajo', 'i_upright', 3], ['piano', 'i_rhodes', 0], ['solista', 'i_tenorsax', 0]] },
+  { id: 'melodico', n: 'House melódico', d: 'Congas, marimba, cuerdas y un bajo cálido. Para el lado de Hermanos Rodríguez.', root: 'C#', scale: 'minor', prog: 'viaje', bpm: 120,
+    els: [['bombo', 'bd:3', 0], ['clap', 'cp', 0], ['hats', 'hh', 0], ['conga', 'k_conga', 0], ['bajo', 'warm', 0], ['arp', 'i_marimba', 2], ['cuerdas', 'i_strings', 0]] }
+];
