@@ -1,5 +1,5 @@
 /* /comunidad: efectos de puntos (halftone) en un solo color de tinta.
-   1. Fondo animado del hero: terreno de puntos con ruido fbm que fluye a la derecha, hueco para el título y reacción al cursor, al toque y un poco al scroll.
+   1. Fondo animado del hero: degradados grandes de puntos con ruido fbm que fluyen despacio, hueco suave para el título y reacción al cursor, al toque y un poco al scroll.
    2. Mini animaciones de puntos en tarjetas ([data-dots="nivel|secuenciador|grabando|ola|cabezal|rebote"]).
    3. Entrada escalonada (reveal) por sección, una sola vez.
    4. Resaltado al ritmo ([data-beat]), aviso flotante al unirse y antes y después ([data-ba]).
@@ -59,30 +59,45 @@
       cv.width = Math.round(W * p); cv.height = Math.round(H * p);
       ctx.setTransform(p, 0, 0, p, 0, 0);
     }
+    /* Degradados grandes y suaves: ruido fbm de baja frecuencia en pixeles (no estirado al ancho), normalizado por cuadro
+       con un mínimo y máximo que cambian despacio, para que siempre haya manchas amplias que van de puntos chicos a grandes. */
+    var F = null, mn = -1, mx2 = -1;
     function cuadro(t) {
       ctx.clearRect(0, 0, W, H);
-      var paso = W < 600 ? 8 : 9, rMax = paso * 0.4, cubos = nuevosCubos();
+      var movil = W < 600, paso = movil ? 8 : 9, rMax = paso * 0.42, cubos = nuevosCubos();
+      var SX = Math.max(W, 700), SY = Math.max(H, 760), tt = t + scrollFase;
+      var cols = Math.ceil(W / paso), filas = Math.ceil(H / paso), n = cols * filas;
+      if (!F || F.length !== n) F = new Float32Array(n);
+      var lo = 1, hi = 0, i = 0, x, y;
+      for (y = 0; y < filas; y++) for (x = 0; x < cols; x++, i++) {
+        var px = x * paso + paso / 2, py = y * paso + paso / 2;
+        var f = fbm(px / SX * 1.5 - tt * 0.05, py / SY * 1.2 + tt * 0.02);
+        F[i] = f; if (f < lo) lo = f; if (f > hi) hi = f;
+      }
+      if (mn < 0) { mn = lo; mx2 = hi; } else { mn += (lo - mn) * 0.05; mx2 += (hi - mx2) * 0.05; }
+      var rango = Math.max(0.05, mx2 - mn);
       cx += (mx - cx) * 0.12; cy += (my - cy) * 0.12;
       fuerza = dentro ? Math.min(1, fuerza + 0.08) : fuerza * 0.94;
-      var tt = t + scrollFase;
-      for (var y = paso / 2; y < H; y += paso) {
-        var ny = y / H, orilla = Math.min(1, ny * 6, (1 - ny) * 5);
-        if (orilla <= 0) continue;
-        var dy = (y - H * 0.46) / (H * 0.34);
-        for (var x = paso / 2; x < W; x += paso) {
-          var nx = x / W;
-          var f = fbm(nx * 3.2 - tt * 0.06, ny * 2.4 + tt * 0.02);
-          f = (f - 0.46 + Math.sin(nx * 5 + tt * 0.4) * 0.08) * 2 - (1 - ny) * 0.12;
-          var dx = (x - W * 0.5) / (W * 0.28), dd = Math.min(1, Math.sqrt(dx * dx + dy * dy));
-          var v = f * (0.08 + 0.92 * dd * dd) * orilla;
+      var hw = movil ? 0.5 : 0.3;
+      i = 0;
+      for (y = 0; y < filas; y++) {
+        var py2 = y * paso + paso / 2, ny = py2 / H;
+        var dy = (py2 - H * 0.46) / (H * 0.26);
+        for (x = 0; x < cols; x++, i++) {
+          var px2 = x * paso + paso / 2, nx = px2 / W;
+          var orilla = Math.min(1, ny * 4, (1 - ny) * 4, nx * 25, (1 - nx) * 25);
+          if (orilla <= 0) continue;
+          var fn = (F[i] - mn) / rango;
+          var v = (fn - 0.3 + Math.sin(px2 / SX * 3 + tt * 0.3) * 0.08) * 1.5 + ny * 0.15;
+          var dx = (px2 - W * 0.5) / (W * hw), dd = Math.min(1, Math.sqrt(dx * dx + dy * dy));
+          v *= (0.25 + 0.75 * dd * dd) * orilla;
           if (fuerza > 0.01) {
-            var ex = x - cx, ey = y - cy, dist = Math.sqrt(ex * ex + ey * ey);
+            var ex = px2 - cx, ey = py2 - cy, dist = Math.sqrt(ex * ex + ey * ey);
             if (dist < 180) { var q = 1 - dist / 180; v += 0.5 * fuerza * q * q * (3 - 2 * q); }
           }
-          if (v < 0.2) continue;
-          var r = Math.min(rMax, rMax * (v - 0.2) * 1.15);
-          if (r < 0.45) continue;
-          cubos[cubo(Math.min(1, 0.2 + v * 0.8))].push(x, y, r);
+          var k = (v - 0.06) / 0.94; if (k <= 0) continue; if (k > 1) k = 1; k = k * k * (3 - 2 * k);
+          var r = rMax * k; if (r < 0.45) continue;
+          cubos[cubo(0.18 + 0.5 * k)].push(px2, py2, r);
         }
       }
       pintar(ctx, cubos);
@@ -185,11 +200,12 @@
   (function () {
     var ws = d.querySelectorAll("[data-beat]"); if (!ws.length || reduce) return;
     var n = ws.length, k = 0, timer = 0, zona = ws[0].closest("p");
+    /* Despacio: cada palabra se queda prendida 1.6 s y al final de la vuelta hay una pausa */
     function tic() {
       for (var i = 0; i < n; i++) ws[i].classList.toggle("on", i === k);
-      k = (k + 1) % (n + 3); /* tres pasos de descanso al final de cada vuelta */
+      k = (k + 1) % (n + 1);
     }
-    function revisar() { if (!oculto && enVista && !timer) timer = setInterval(tic, 250); else if ((oculto || !enVista) && timer) { clearInterval(timer); timer = 0; } }
+    function revisar() { if (!oculto && enVista && !timer) { tic(); timer = setInterval(tic, 1600); } else if ((oculto || !enVista) && timer) { clearInterval(timer); timer = 0; } }
     var enVista = false;
     new IntersectionObserver(function (es) { enVista = es[0].isIntersecting; revisar(); }).observe(zona);
     redibujos.push(revisar);
