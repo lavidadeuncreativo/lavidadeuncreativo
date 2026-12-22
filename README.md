@@ -153,3 +153,12 @@
 - "Antes y después": la línea va y viene sola mientras se ve (7 s por vuelta); si la arrastras, se queda y retoma a los 4 s. Con "reducir movimiento" queda fija a la mitad.
 - Emulaciones: Figtree normal, 56 px entre nombres.
 - Nota de la Polaroid: "noche de taquitos".
+
+## Revisión de seguridad (22 dic 2026)
+
+- Encabezados en `vercel.json`: CSP por página (general, Bruma, Sintétiko Lab; CodeDaw trae la suya en su PR), HSTS, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` + `frame-ancestors 'none'`, `Permissions-Policy` con micrófono solo en Bruma (y CodeDaw en su PR), COOP. Sin cambios necesarios.
+- Sin scripts en línea ni `onclick=` en el HTML; los JSON-LD son bloques de datos y la CSP no los bloquea.
+- No hay scripts externos en el HTML. Lo único que se carga de fuera es la API de YouTube en Bruma (no admite SRI porque cambia sola) y lamejs en CodeDaw (limitado por CSP a sus dos URLs exactas).
+- `/api/suscribir`: solo acepta POST JSON chico desde el propio dominio o sus vistas previas, campo trampa `sitio`, límite de 5 intentos por IP cada 10 minutos y doble confirmación en Kit.
+- Nuevo: página `404.html` y `Disallow: /api/` en `robots.txt`. `/.well-known/security.txt` ya existía.
+
