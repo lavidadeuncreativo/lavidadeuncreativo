@@ -170,7 +170,7 @@ html.rv-on .sk [data-rv].in{opacity:1;animation:skUp .9s cubic-bezier(.22,1,.36,
 body.hm.sk{--bg:#ECEBE7;--card:#F8F7F4;--ink:#161616;--mut:#6B6A66;--ring:#DEDCD5;--g:#D9661A;--stamp:#FF8C32;--sans:"Figtree",system-ui,-apple-system,sans-serif;--serif:"Figtree",system-ui,-apple-system,sans-serif;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace;--mono:"Share Tech Mono",ui-monospace,Menlo,monospace;background:var(--bg);font-family:var(--sans);color:var(--ink)}
 body.sk ::selection{background:#FFD2A6}
 .sk em{font-style:normal;font-weight:inherit;color:var(--g)}
-.sk-h1,.sk .hm-sec h2,.sk .hm-faq h2,.sk .pol-tx h2{font-weight:650!important;letter-spacing:-.045em!important}
+.sk-h1,.sk h2{font-weight:650!important;letter-spacing:-.045em!important}
 .sk-h1{font-size:clamp(40px,5.4vw,76px)}
 .sk-k{font:400 13px/1 var(--tech);letter-spacing:.08em;color:var(--g);text-shadow:0 0 8px rgba(255,140,50,.45)}
 .marq-c,.steps span,.co b,.ba-pend p span{font-family:var(--tech)!important;font-weight:400!important}
@@ -201,8 +201,7 @@ body.hm.sk .hm-chip:active{transform:scale(.96)}
 .sk-pie a,.sk-pie button{color:var(--mut);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
 .sk-pie a:hover,.sk-pie button:hover{color:var(--ink)}
 .sk-pie nav{display:flex;flex-wrap:wrap;gap:6px 18px}
-.sk-pie .m{display:inline-flex;align-items:center;gap:8px}
-.sk-pie .m svg{width:18px;height:18px;border-radius:5px}
+.sk-pie .m svg{width:18px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:8px}
 
 /* ---------- Números en una tira de negativo ---------- */
 .sk-tira{width:100vw;margin-top:clamp(40px,7vh,64px)}
