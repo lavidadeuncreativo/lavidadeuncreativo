@@ -210,3 +210,42 @@
   })();
 })();
 
+
+/* Título del hero: el final cambia entre frases ("con look de rollo.", "con estilo retro.", ...).
+   Las letras salen y entran con desenfoque, y el ancho se ajusta suave para que el renglón no brinque.
+   Los lectores de pantalla leen el título fijo; con "reducir movimiento" no cambia. */
+(function () {
+  "use strict";
+  var em = document.querySelector(".rota");
+  if (!em) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var frases = (em.getAttribute("data-frases") || "").split("|").filter(Boolean);
+  if (frases.length < 2) return;
+  var v = em.querySelector(".rota-v"), n = 0;
+  function letras(t) {
+    v.textContent = "";
+    Array.prototype.forEach.call(t, function (c, k) {
+      var i = document.createElement("i"); i.textContent = c; i.style.setProperty("--k", k); v.appendChild(i);
+    });
+  }
+  function ancho() { return v.getBoundingClientRect().width; }
+  function fijar() { em.style.width = ""; em.style.width = ancho() + "px"; }
+  letras(frases[0]);
+  var listo = function () { fijar(); setTimeout(paso, 3200); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(listo); else listo();
+  window.addEventListener("resize", function () { em.style.transition = "none"; fijar(); void em.offsetWidth; em.style.transition = ""; });
+  function paso() {
+    if (document.hidden) { setTimeout(paso, 1500); return; }
+    v.classList.add("sale");
+    var sal = 450 + v.children.length * 22;
+    setTimeout(function () {
+      n = (n + 1) % frases.length;
+      v.classList.remove("sale"); v.classList.add("entra");
+      letras(frases[n]);
+      em.style.width = ancho() + "px";
+      void v.offsetWidth;
+      v.classList.remove("entra");
+      setTimeout(paso, 3400);
+    }, sal);
+  }
+})();

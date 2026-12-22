@@ -214,3 +214,11 @@ body.hm.sk .hm-chip:active{transform:scale(.96)}
 .cinta-g span{font:400 12px/1 var(--tech);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
 @keyframes cinta{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.cinta-t{animation:none}}
+
+/* ---------- Título: el final va cambiando de frase ---------- */
+.rota{display:inline-block;position:relative;vertical-align:bottom;white-space:nowrap;text-align:left;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.rota-v{display:inline-block}
+.rota-v i{display:inline-block;font-style:normal;white-space:pre;transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1),filter .45s ease;transition-delay:calc(var(--k) * 22ms)}
+.rota-v.sale i{opacity:0;transform:translateY(-.32em);filter:blur(6px)}
+.rota-v.entra i{opacity:0;transform:translateY(.36em);filter:blur(6px);transition:none}
+@media (prefers-reduced-motion:reduce){.rota{transition:none}.rota-v i{transition:none}}
