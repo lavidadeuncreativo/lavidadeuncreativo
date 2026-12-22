@@ -1,5 +1,5 @@
 /* /sintetiko: grano de película animado, entrada escalonada, selector de rollos, ajustes que se mueven solos,
-   fecha de desechable con el día de hoy y antes y después con deslizador ([data-ba]).
+   fecha de desechable con el día de hoy y antes y después con línea que se mueve sola y se puede arrastrar ([data-ba]).
    Pausa fuera de pantalla y con la pestaña oculta; con "reducir movimiento" todo queda quieto. Sin librerías. */
 (function () {
   "use strict";
@@ -108,30 +108,33 @@
     el.textContent = "'" + String(f.getFullYear()).slice(2) + " " + p(f.getMonth() + 1) + " " + p(f.getDate());
   });
 
-  /* ---------- Antes y después: se arrastra; la primera vez que aparece hace un barrido lento para que se note ---------- */
+  /* ---------- Antes y después: la línea se mueve sola de lado a lado mientras se ve en pantalla.
+     Si la persona la arrastra, se queda donde la dejó y retoma el movimiento a los 4 s sin tocarla.
+     Con "reducir movimiento" se queda quieta a la mitad. ---------- */
   $$("[data-ba]").forEach(function (ba) {
     var r = ba.querySelector("input[type=range]"); if (!r) return;
-    var tocado = false;
     function poner() { ba.style.setProperty("--p", r.value + "%"); }
-    r.addEventListener("input", function () { tocado = true; poner(); });
-    r.addEventListener("pointerdown", function () { tocado = true; });
+    var quieto = 0, visible = false, fase = 0, tPrev = 0, PERIODO = 7000, ESPERA = 4000;
+    function tocar() { quieto = Date.now(); }
+    r.addEventListener("input", function () { tocar(); poner(); });
+    r.addEventListener("pointerdown", tocar);
+    r.addEventListener("keydown", tocar);
     poner();
-    if (reduce || !("IntersectionObserver" in window)) return;
-    var io2 = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return;
-      io2.disconnect();
-      var pasos = [50, 76, 26, 50], dur = 3600, t0 = 0;
-      function suave(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
-      function cuadro(t) {
-        if (tocado) return;
-        if (!t0) t0 = t;
-        var k = Math.min(1, (t - t0) / dur), tramo = Math.min(2, Math.floor(k * 3)), f = suave(k * 3 - tramo);
-        r.value = (pasos[tramo] + (pasos[tramo + 1] - pasos[tramo]) * f).toFixed(1); poner();
-        if (k < 1) requestAnimationFrame(cuadro);
+    if (reduce) { r.value = 50; poner(); return; }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.2 }).observe(ba);
+    } else visible = true;
+    function cuadro(t) {
+      var dt = tPrev ? Math.min(64, t - tPrev) : 0; tPrev = t;
+      if (visible && !oculto && Date.now() - quieto > ESPERA) {
+        /* Al retomar, arranca desde donde quedó la línea */
+        if (quieto) { var v = (parseFloat(r.value) - 50) / 32; fase = Math.asin(Math.max(-1, Math.min(1, v))) / (2 * Math.PI) * PERIODO; quieto = 0; }
+        fase += dt;
+        r.value = (50 + 32 * Math.sin(2 * Math.PI * fase / PERIODO)).toFixed(1); poner();
       }
-      setTimeout(function () { requestAnimationFrame(cuadro); }, 700);
-    }, { threshold: 0.5 });
-    io2.observe(ba);
+      requestAnimationFrame(cuadro);
+    }
+    requestAnimationFrame(cuadro);
   });
 
   /* ---------- Revelado: las fotos aparecen como en la charola, una tras otra ---------- */

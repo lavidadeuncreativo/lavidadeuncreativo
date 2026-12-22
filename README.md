@@ -145,3 +145,11 @@
 - La flecha "Desliza" del hero baja a `#herramientas` en vez de al blog.
 - En la cinta "Últimas creaciones", Sintétiko Lab va a su landing `/sintetiko` (antes `/sintetiko-lab`).
 - La lista del blog no cambió.
+
+### Ajustes finales de /sintetiko (22 dic 2026)
+
+- Precarga (`assets/sintetiko-pre.js`): caen 4 Polaroids con fotos distintas al azar, una cada 0.34 s, se enciman con giros al azar y cada una se revela rápido; todo sale a los 2 s.
+- Orden: hero con carrusel → captura con funciones → "Todo lo del revelado" → "Antes y después" → Polaroid → emulaciones → pasos → FAQ → comunidad.
+- "Antes y después": la línea va y viene sola mientras se ve (7 s por vuelta); si la arrastras, se queda y retoma a los 4 s. Con "reducir movimiento" queda fija a la mitad.
+- Emulaciones: Figtree normal, 56 px entre nombres.
+- Nota de la Polaroid: "noche de taquitos".
