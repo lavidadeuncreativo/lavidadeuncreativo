@@ -127,3 +127,29 @@
 
 ## Preloader del inicio (dic 2026)
 - **Preloader** (`assets/preloader.js`): en el inicio dice "Humain made." en fondo blanco (#fff, igual que la página, así no hay destello) con "made." en el rojo de la marca. El del blog sigue en negro con "¿Tiempo para leer?". Si cambias el JS, sube el `?v=` en `index.html` y `blog/index.html`.
+
+## Landing de Sintétiko Lab (/sintetiko)
+- `sintetiko/index.html` + `assets/sintetiko.css` + `assets/sintetiko-landing.js`. Usa el sistema del sitio (header, footer, fondo, Instrument Serif, kicker mono, rojo de la marca, `.hm-chip`, `.hm-sec`, `.hm-faq`, `.hm-unete`); lo de rollo va solo dentro de las piezas del producto. El editor sigue en `/sintetiko-lab`, sin cambios: la landing solo lleva a él.
+- Toques del editor: fuga de luz sobre la captura, íconos reales de los 7 marcos y letra a mano (Caveat) en la Polaroid.
+- Los rollos y los marcos se copiaron de `sintetiko-lab/app.js` (LOOKS y FRAMES). Si agregas un look o un marco, cámbialo también aquí (emulaciones, preguntas y schema).
+- **Antes y después:** `sintetiko-combi-antes.jpg` es IMG_1902 (la original) y `sintetiko-combi-despues.jpg` es IMG_1969 (editada), recortadas igual para que coincidan. El deslizador hace un barrido lento la primera vez que aparece.
+- **Carrusel del hero:** 13 fotos de Isra editadas con Sintétiko Lab (`sintetiko-m-*.jpg`, 640 px de alto, sin EXIF). Se acomodan al azar en cada visita y se mueven de izquierda a derecha (el JS duplica la lista para que la vuelta no se note). Se detiene al pasar el mouse y queda quieto con "reducir movimiento".
+- **Precarga propia:** `assets/sintetiko-pre.js`: una foto instantánea en blanco donde se revela una de las fotos del carrusel (al azar), de lechosa a color. La de "Humain made." es solo del inicio.
+- **Captura con funciones:** puntos numerados con línea y etiqueta sobre la captura (`.cos`, posiciones en % de la imagen `sintetiko-lab-portada.jpg`); aparecen uno por uno. En celular solo los números y una lista abajo (`.co-ley`).
+- **Emulaciones disponibles:** una línea discreta con los 25 nombres que corre despacio. Se quitaron la tira de negativo, el selector de rollos y la fecha de desechable.
+- **Polaroid:** marco hecho con CSS alrededor de una foto real (`sintetiko-polaroid-tacos.jpg`).
+
+## Herramientas en el inicio (dic 2026)
+
+- Nueva sección "Herramientas gratis" (`#herramientas`) entre el hero y "Lo último en el blog": tarjetas de Sintétiko Lab (→ `/sintetiko`) y Bruma (→ `/bruma`). Estilos `.hm-tool*` al final de `home-v3.css`.
+- La flecha "Desliza" del hero baja a `#herramientas` en vez de al blog.
+- En la cinta "Últimas creaciones", Sintétiko Lab va a su landing `/sintetiko` (antes `/sintetiko-lab`).
+- La lista del blog no cambió.
+
+### Ajustes finales de /sintetiko (22 dic 2026)
+
+- Precarga (`assets/sintetiko-pre.js`): caen 4 Polaroids con fotos distintas al azar, una cada 0.34 s, se enciman con giros al azar y cada una se revela rápido; todo sale a los 2 s.
+- Orden: hero con carrusel → captura con funciones → "Todo lo del revelado" → "Antes y después" → Polaroid → emulaciones → pasos → FAQ → comunidad.
+- "Antes y después": la línea va y viene sola mientras se ve (7 s por vuelta); si la arrastras, se queda y retoma a los 4 s. Con "reducir movimiento" queda fija a la mitad.
+- Emulaciones: Figtree normal, 56 px entre nombres.
+- Nota de la Polaroid: "noche de taquitos".

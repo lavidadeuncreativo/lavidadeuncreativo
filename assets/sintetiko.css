@@ -1,0 +1,164 @@
+/* /sintetiko: landing de Sintétiko Lab con el sistema del sitio (header, footer, fondo, Instrument Serif, kicker mono,
+   rojo de la marca, botones .hm-chip y preguntas .hm-faq). Lo de rollo (grano, fuga de luz, tira de negativo, marcos,
+   fecha de desechable) va solo dentro de las piezas del producto. JS en assets/sintetiko-landing.js. */
+body.sk{--ring:color-mix(in srgb,var(--ink) 12%,transparent);--edge:#E8893A;--stamp:#FF8C32;--hand:"Caveat","Bradley Hand",cursive;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace}
+body.sk .hm-wrap{max-width:1080px}
+.sk em{font-family:var(--serif,"Instrument Serif",Georgia,serif);font-style:italic;font-weight:400;color:var(--g,#C8361F)}
+.sk-k{margin:0;font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
+
+/* ---------- Hero ---------- */
+.sk-hero{text-align:center;padding:clamp(40px,9vh,96px) 0 clamp(36px,6vh,56px);display:flex;flex-direction:column;align-items:center}
+.sk-h1{margin:16px 0 0;font-family:var(--serif,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(40px,5.2vw,74px);line-height:1;letter-spacing:-.025em;text-wrap:balance}
+@media (min-width:760px){.sk-h1{white-space:nowrap}}
+.ciclo{display:inline-block;transition:opacity .45s ease,transform .45s ease}
+.ciclo.fuera{opacity:0;transform:translateY(5px)}
+.sk-lead{margin:18px auto 0;max-width:640px;font-size:16px;line-height:1.6;color:var(--mut);text-wrap:balance}
+.sk-btns{justify-content:center;margin-top:24px}
+.sk .hm-chip{padding:11px 18px;font-size:14.5px}
+/* Carrusel del hero: fotos editadas en Sintétiko Lab, siempre en movimiento de izquierda a derecha, en orden al azar */
+.marq{width:100vw;margin-top:clamp(36px,6vh,56px)}
+.marq-c{margin:0 0 14px;font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.marq-v{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.marq-v::-webkit-scrollbar{display:none}
+.marq-t{display:flex;width:max-content;list-style:none;margin:0;padding:0}
+.marq-t li{flex:none;padding-right:12px}
+.marq-t img{display:block;height:clamp(190px,23vw,300px);width:auto;border-radius:14px;box-shadow:0 18px 40px -24px rgba(0,0,0,.45);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.marq-t li:hover img{transform:translateY(-4px)}
+.marq-v.on{overflow:hidden}
+.marq-v.on .marq-t{animation:marq var(--dur,90s) linear infinite;will-change:transform}
+.marq-v.on:hover .marq-t{animation-play-state:paused}
+@keyframes marq{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.sk-stat{list-style:none;margin:36px 0 0;padding:0;display:flex;justify-content:center;gap:clamp(18px,5vw,52px);flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.sk-stat b{display:block;font-family:var(--serif,"Instrument Serif",Georgia,serif);font-weight:400;font-size:30px;line-height:1;color:var(--ink);margin-bottom:4px}
+
+/* ---------- Captura del editor con grano y fuga de luz ---------- */
+.sk-shot{max-width:1000px;margin:0 auto}
+.sk-frame{position:relative;margin:0;transform:scale(var(--acerca,1));transform-origin:50% 0;border-radius:18px;overflow:hidden;border:1px solid var(--ring);box-shadow:0 30px 70px -36px rgba(0,0,0,.4);background:#fff}
+.sk-frame img{display:block;width:100%;height:auto}
+.sk-fuga{position:absolute;right:-8%;top:-30%;width:46%;height:90%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,120,40,.55),rgba(255,77,109,.18) 55%,rgba(255,211,110,0));filter:blur(28px);mix-blend-mode:screen;opacity:.5;pointer-events:none;animation:fuga 14s ease-in-out infinite alternate}
+@keyframes fuga{to{transform:translate(-6%,10%) scale(1.08);opacity:.32}}
+.sk-cap{margin:14px 0 0;font-size:13px;color:var(--mut);text-align:center}
+.sk-cap span{margin-right:10px;font:12px/1 var(--tech);letter-spacing:.1em;color:var(--edge)}
+.grano{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;mix-blend-mode:multiply}
+
+/* ---------- Funciones señaladas sobre la captura ---------- */
+.cos{position:absolute;inset:0;pointer-events:none}
+.co{position:absolute;width:0;height:0}
+.co b{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 10.5px/1 "IBM Plex Mono",ui-monospace,monospace;box-shadow:0 0 0 4px rgba(255,255,255,.85);transform:scale(0);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.co i{position:absolute;height:1px;width:34px;top:0;background:var(--ink);transform:scaleX(0);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.co em{position:absolute;top:0;white-space:nowrap;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--ink);font:500 12px/1 var(--sans,"Figtree",system-ui,sans-serif);font-style:normal;color:var(--ink);opacity:0;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+.co-der i{left:11px;transform-origin:0 50%}.co-der em{left:45px;transform:translate(-6px,-50%)}
+.co-izq i{right:11px;transform-origin:100% 50%}.co-izq em{right:45px;transform:translate(6px,-50%)}
+.co-arr i,.co-abj i{left:0;width:1px;height:30px}
+.co-arr i{bottom:11px;top:auto;transform:scaleY(0);transform-origin:50% 100%}.co-arr em{left:0;top:auto;bottom:41px;transform:translate(-50%,6px)}
+.co-abj i{top:11px;transform:scaleY(0);transform-origin:50% 0}.co-abj em{left:0;top:41px;transform:translate(-50%,-6px)}
+.cos.ver .co b{transform:scale(1)}
+.cos.ver .co i{transform:none}
+.cos.ver .co-der em,.cos.ver .co-izq em{opacity:1;transform:translate(0,-50%)}
+.cos.ver .co-arr em,.cos.ver .co-abj em{opacity:1;transform:translate(-50%,0)}
+.cos .co b,.cos .co i,.cos .co em{transition-delay:calc(var(--i) * 260ms)}
+.cos .co i{transition-delay:calc(var(--i) * 260ms + 120ms)}
+.cos .co em{transition-delay:calc(var(--i) * 260ms + 220ms)}
+.co-ley{display:none;list-style:none;margin:16px 0 0;padding:0;gap:8px 16px;flex-wrap:wrap;justify-content:center;font-size:13.5px;color:var(--mut)}
+.co-ley li{display:inline-flex;align-items:center;gap:7px}
+.co-ley b{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 10px/1 "IBM Plex Mono",ui-monospace,monospace}
+@media (max-width:820px){.co i,.co em{display:none}.co b{left:-9px;top:-9px;width:18px;height:18px;font-size:9.5px;box-shadow:0 0 0 3px rgba(255,255,255,.85)}.co-ley{display:flex}}
+
+/* ---------- Emulaciones disponibles: una línea discreta que corre despacio ---------- */
+.emu{margin:clamp(48px,8vh,72px) auto 0;text-align:center}
+.emu-k{margin:0 0 12px;font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.emu-v{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.emu-t{display:flex;width:max-content;animation:emu 120s linear infinite}
+.emu-t span{padding-right:0;font-family:Figtree,system-ui,sans-serif;font-weight:400;font-size:17px;letter-spacing:.01em;line-height:1.6;color:color-mix(in srgb,var(--ink) 60%,transparent);white-space:nowrap;word-spacing:normal}
+.emu-t span::after{content:none}
+.emu-t i{font-style:normal;margin-right:56px}
+.emu-t i:last-child{margin-right:56px}
+@keyframes emu{to{transform:translateX(-50%)}}
+
+/* ---------- Secciones ---------- */
+.sk-sec{margin:clamp(64px,10vh,104px) auto 0}
+.sk .hm-sec{margin-bottom:22px}
+
+/* Antes y después */
+.ba{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--ring);background:var(--card,#fff);--p:50%}
+.ba img{display:block;width:100%;height:auto}
+.ba .ba-d{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;clip-path:inset(0 0 0 var(--p))}
+.ba input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ba[data-ba]::after{content:"";position:absolute;top:0;bottom:0;left:var(--p);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);pointer-events:none}
+.ba-h{position:absolute;top:50%;left:var(--p);width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;z-index:2}
+.ba-h::before,.ba-h::after{content:"";position:absolute;top:50%;width:7px;height:7px;margin-top:-4px;border:solid var(--ink);border-width:0 0 2px 2px}
+.ba-h::before{left:11px;transform:rotate(45deg)}.ba-h::after{right:11px;transform:rotate(-135deg)}
+.ba:focus-within .ba-h{box-shadow:0 0 0 3px var(--g,#C8361F),0 6px 18px rgba(0,0,0,.25)}
+.ba-e{position:absolute;top:14px;left:14px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);font:12px/1 var(--tech);letter-spacing:.06em;pointer-events:none}
+.ba-e.d{left:auto;right:14px;color:var(--edge)}
+.ba-pend{aspect-ratio:16/8;display:grid;place-items:center;border-style:dashed;background:color-mix(in srgb,var(--ink) 2%,#fff)}
+.ba-pend .grano{opacity:.12}
+.ba-pend p{position:relative;display:grid;gap:8px;margin:0;text-align:center;font-size:14px;color:var(--mut)}
+.ba-pend p span{font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
+
+
+/* Revelado: la foto aparece como en la charola, de lavada y borrosa a nítida */
+html.rv-on .sk [data-revela] img{filter:sepia(.5) brightness(1.55) contrast(.55) blur(6px);transition:filter 1.8s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1)}
+html.rv-on .sk [data-revela].revelado img{filter:none}
+
+/* Qué trae */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.f{padding:12px 12px 20px;border-radius:18px;border:1px solid var(--ring);background:var(--card,#fff);display:grid;gap:8px;align-content:start;transition:border-color .2s}
+.f:hover{border-color:var(--ink)}
+.f h3{margin:8px 8px 0;font-size:16.5px;font-weight:700;letter-spacing:-.015em}
+.f p{margin:0 8px;font-size:14px;line-height:1.5;color:var(--mut)}
+.vis{position:relative;height:88px;border-radius:12px;overflow:hidden;background:color-mix(in srgb,var(--ink) 3%,#fff)}
+.v-int i{position:absolute;left:18px;right:18px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.v-int i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--int,70%);border-radius:2px;background:var(--ink);transition:width 2.4s cubic-bezier(.22,1,.36,1)}
+.v-int b{position:absolute;top:50%;left:calc(18px + (100% - 36px) * var(--intn,.7));width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);transition:left 2.4s cubic-bezier(.22,1,.36,1)}
+.v-dial{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.v-dial::before{content:"";position:absolute;left:-40%;right:-40%;top:28px;height:32px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--ink) 30%,transparent) 0 1.5px,transparent 1.5px 10px),repeating-linear-gradient(90deg,var(--ink) 0 1.5px,transparent 1.5px 50px);background-size:auto 16px,auto 32px;background-repeat:repeat-x;background-position:0 8px,0 0;animation:dial 14s ease-in-out infinite alternate}
+.v-dial i{position:absolute;left:50%;top:18px;bottom:18px;width:2px;margin-left:-1px;border-radius:2px;background:var(--g,#C8361F)}
+@keyframes dial{to{transform:translateX(60px)}}
+.v-grano{background:linear-gradient(120deg,#C9B89A,#8E7D66 55%,#5D5144)}
+.v-grano .grano{opacity:.5;mix-blend-mode:overlay}
+.v-grano i{position:absolute;right:-20px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,77,40,.9),rgba(255,140,50,0));filter:blur(8px);animation:halo 7s ease-in-out infinite alternate}
+@keyframes halo{to{transform:translate(-18px,10px);opacity:.6}}
+.v-marcos{display:flex;align-items:center;justify-content:space-around;padding:0 6px;color:var(--ink)}
+.v-marcos span{display:grid}
+.v-marcos svg{width:34px;height:28px}
+.v-marcos small{display:none}
+.v-crop{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 10px}
+.v-crop span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--ring);background:#fff;font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mut);transition:background .3s,color .3s,border-color .3s}
+.v-crop span.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.v-priv{display:flex;align-items:center;justify-content:center;gap:10px}
+.v-priv span{font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mut);letter-spacing:.02em}
+.v-priv i{width:8px;height:8px;border-radius:50%;background:#2FB05F;box-shadow:0 0 0 4px rgba(47,176,95,.18)}
+
+/* Polaroid con una foto real */
+.pola{margin:0;transform:rotate(-2.5deg)}
+.pola-f{padding:14px 14px 0;background:#F4F0E8;border-radius:4px;box-shadow:0 30px 60px -30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.08)}
+.pola-f img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.pola-f figcaption{padding:14px 6px 22px;font:500 30px/1 var(--hand);color:#2A3050;text-align:center}
+.pol{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.pol-tx h2{margin:12px 0 0;font-family:var(--serif,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(30px,3.6vw,44px);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+.pol-tx > p:not(.sk-k){margin:14px 0 0;font-size:15.5px;line-height:1.6;color:var(--mut);max-width:440px}
+
+/* Pasos */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps li{padding:20px 20px 22px;border-radius:18px;border:1px solid var(--ring);background:var(--card,#fff)}
+.steps span{font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--g,#C8361F)}
+.steps h3{margin:12px 0 6px;font-size:16.5px;font-weight:700;letter-spacing:-.015em}
+.steps p{margin:0;font-size:14px;line-height:1.5;color:var(--mut)}
+
+/* Cierre */
+.sk-fin{margin-top:clamp(64px,10vh,104px)}
+.sk-fin h2{font-size:clamp(34px,4.6vw,56px)}
+
+/* Entrada: solo con JS (html.rv-on) */
+@keyframes skUp{from{opacity:0;transform:translateY(12px);filter:blur(6px)}}
+html.rv-on .sk [data-rv]{opacity:0}
+html.rv-on .sk [data-rv].in{opacity:1;animation:skUp .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 90ms)}
+
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.pol{grid-template-columns:minmax(0,1fr);gap:32px}.pola{max-width:420px;margin:0 auto}.steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.sk-h1{font-size:clamp(36px,10vw,44px)}@media (min-width:760px){.sk-h1{white-space:nowrap}}
+.ciclo{display:inline-block;transition:opacity .45s ease,transform .45s ease}
+.ciclo.fuera{opacity:0;transform:translateY(5px)}
+.sk-lead{font-size:15.5px}.sk-stat{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sk .hm-chip{padding:10px 14px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){.sk *,.sk *::before,.sk *::after{animation:none!important;transition:none!important}html.rv-on .sk [data-rv]{opacity:1}}
