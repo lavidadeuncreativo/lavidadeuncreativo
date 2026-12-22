@@ -708,7 +708,7 @@ async function download(){
   btn.disabled=false;if(!ready)btn.textContent=DLT();
 }
 let zipLib=null;
-const loadZip=()=>zipLib||(zipLib=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipLib=null;rej()};document.head.appendChild(s)}));
+const loadZip=()=>zipLib||(zipLib=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='/sintetiko-lab/vendor/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipLib=null;rej()};document.head.appendChild(s)}));
 async function zipAll(){
   const btn=$('zipAll');if(!(await dlP)&&inClaude){say('Para bajar el zip, abre esta página en el navegador de tu compu');return}
   btn.disabled=true;

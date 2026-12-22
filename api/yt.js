@@ -1,6 +1,7 @@
 // Títulos de canciones de YouTube para la lista de Bruma (/bruma).
 // El navegador no puede pedirlos directo a YouTube, así que este endpoint los consulta y los guarda en caché un día.
 module.exports = async (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") { res.statusCode = 405; res.setHeader("Allow", "GET"); return res.end(); }
   const ids = String((req.query && req.query.ids) || "")
     .split(",")
     .filter(id => /^[\w-]{11}$/.test(id))

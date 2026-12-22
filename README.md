@@ -108,3 +108,12 @@
 - **Claridad** (Luz, `clar`): contraste local de los medios tonos contra una versión muy borrosa de la luz. **Viveza** (Color, `vib`): sube más los colores apagados que los saturados y cuida los tonos de piel.
 - "Borde negro" (el borde quemado de rollo) ahora se llama **Borde de rollo**, para no confundirlo con el Borde liso en negro.
 - Exportar: JPG al 96% en Completa y 4K, 92% en Instagram.
+
+## Seguridad
+- **Encabezados** (`vercel.json`): CSP por página (sin scripts en línea; solo YouTube en Bruma), HSTS de 2 años con subdominios, nosniff, X-Frame-Options DENY, Referrer-Policy, Cross-Origin-Opener-Policy same-origin, X-Permitted-Cross-Domain-Policies none y Permissions-Policy que apaga cámara, micrófono, ubicación, pagos, USB, etc. (Bruma sí puede usar el micrófono, porque reacciona al sonido) y `upgrade-insecure-requests`.
+- **Sin scripts de terceros en Sintétiko Lab:** JSZip 3.10.1 vive en `sintetiko-lab/vendor/` (con su licencia), ya no se carga de cdnjs.
+- **`api/suscribir.js`:** solo acepta POST con JSON desde lavidadeuncreativo.com o sus vistas previas de Vercel, cuerpo de máximo 2 KB, campo trampa contra bots y 5 intentos cada 10 minutos por IP (en memoria). La API key de Kit solo vive en Vercel (`KIT_API_KEY`, tipo Sensitive).
+- **`api/yt.js`:** solo GET, IDs validados con regex (máximo 50) y caché de un día.
+- **Pendiente (necesita tu sí):** regla de límite en el Firewall de Vercel para `/api/suscribir` y proteger `main` en GitHub contra force push y borrado.
+- **`.vercelignore`:** el README no se publica. **`/.well-known/security.txt`:** contacto para reportar fallas.
+- **GitHub:** secret scanning y push protection activos.
