@@ -158,7 +158,7 @@
 
 - `codedaw/estudio/`: el estudio tal cual vino en CodeDaw.zip (mismo orden de scripts, mismos MP3 en `s/`, `LICENSE-soundfont.txt`, mismas claves de localStorage). Solo se agregó `<base href="/codedaw/estudio/">` (con `trailingSlash:false` la URL queda sin diagonal y las rutas relativas como `s/piano.mp3` se romperían) y el favicon.
 - `vercel.json`: el estudio tiene su propia CSP (`'unsafe-eval'` porque `engine.js` arma los patrones con `new Function`, lamejs solo desde sus dos URLs exactas en jsDelivr y cdnjs, `blob:` para audio) y `microphone=(self)`. Los MP3 de `s/` salen como `audio/mpeg`.
-- `codedaw/index.html`: landing con el sistema del sitio (generada con un script; estilos en `assets/codedaw.css`, JS en `assets/codedaw-landing.js`). La sección de calificaciones de la landing original no se incluyó.
+- `codedaw/index.html`: la landing original del zip (hero, estructura y estilos de Isra). Cambios: su `<script>` en línea pasó a `codedaw/landing.js` por la CSP, rutas absolutas (`/codedaw/estudio`, `/codedaw/dots.js`, capturas en `/codedaw/`), metadatos para compartir, barra arriba con el logo y el enlace al sitio, pie con enlaces a términos y privacidad, y la sección de calificaciones escondida desde el HTML (`hidden`).
 - Logo: `codedaw/logo.svg` (marca de puntos + "CodeDaw" en Inter), `codedaw/marca.svg` (favicon), `favicon-32.png`, `apple-touch-icon.png`, `icono-512.png`. Propuesta pendiente de aprobación.
 - Artículo en borrador: `blog/codedaw-estudio-de-musica-gratis/` con `noindex`; no está en el índice del blog, RSS ni sitemap.
 - Inicio: CodeDaw en "Herramientas gratis" y en la cinta "Últimas creaciones".
