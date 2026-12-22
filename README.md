@@ -154,6 +154,14 @@
 - Emulaciones: Figtree normal, 56 px entre nombres.
 - Nota de la Polaroid: "noche de taquitos".
 
+## Revisión de seguridad (22 dic 2026)
+
+- Encabezados en `vercel.json`: CSP por página (general, Bruma, Sintétiko Lab; CodeDaw trae la suya en su PR), HSTS, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` + `frame-ancestors 'none'`, `Permissions-Policy` con micrófono solo en Bruma (y CodeDaw en su PR), COOP. Sin cambios necesarios.
+- Sin scripts en línea ni `onclick=` en el HTML; los JSON-LD son bloques de datos y la CSP no los bloquea.
+- No hay scripts externos en el HTML. Lo único que se carga de fuera es la API de YouTube en Bruma (no admite SRI porque cambia sola) y lamejs en CodeDaw (limitado por CSP a sus dos URLs exactas).
+- `/api/suscribir`: solo acepta POST JSON chico desde el propio dominio o sus vistas previas, campo trampa `sitio`, límite de 5 intentos por IP cada 10 minutos y doble confirmación en Kit.
+- Nuevo: página `404.html` con un juego del avión de papel (`assets/avion-404.js`: toca o espacio para volar, récord en `lvdc-avion-record`, con "reducir movimiento" espera a que toques "Jugar") y `Disallow: /api/` en `robots.txt`. `/.well-known/security.txt` ya existía.
+
 ## Legal y aviso de cookies (dic 2026)
 
 - `/terminos` y `/privacidad`: generadas con un script, estilos en `assets/legal.css`. Enlazadas desde el pie de todas las páginas que tienen pie (inicio, landings, blog, Entre vivos y muertos, Bruma) y desde la puerta de la comunidad (`assets/puerta.js`).
