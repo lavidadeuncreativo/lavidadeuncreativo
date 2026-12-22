@@ -116,21 +116,21 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 .fine summary::after{content:"+";color:var(--ter)}.fine[open] summary::after{content:"−"}
 .fine[open]{display:grid;gap:2px}
 @media(min-width:1024px) and (min-height:620px){
-  html,body{height:100%;overflow:hidden}
-  .shell{height:100%;max-width:1600px;margin:0 auto;padding:12px 16px}
-  .card{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
-  .main{min-height:0}
-  .col{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;padding:14px 20px 14px}
-  .song{min-height:0;overflow:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px}
-  #ed{margin-top:10px;height:clamp(210px,35vh,380px)}
-  .song .ovr{position:sticky;top:0;z-index:3;background:var(--bg);margin-bottom:0;padding-bottom:6px}
-  .song .sr{position:sticky;top:64px;z-index:3;background:var(--bg);padding-bottom:4px}
-  .ph{z-index:2}
-  #ed:empty{display:none}
-  .ed{height:100%;grid-template-rows:auto minmax(0,1fr);padding:12px 16px 12px;gap:10px}
-  .eg{min-height:0}
-  .ec{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:4px}
-  .side{min-height:0;overflow:auto;padding:16px 18px 20px;gap:18px}
+  html:has(body.fija),body.fija{height:100%;overflow:hidden}
+  body.fija .shell{height:100%;max-width:1600px;margin:0 auto;padding:12px 16px}
+  body.fija .card{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+  body.fija .main{min-height:0}
+  body.fija .col{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;padding:14px 20px 14px}
+  body.fija .song{min-height:0;overflow:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px}
+  body.fija #ed{margin-top:10px;height:clamp(210px,35vh,380px)}
+  body.fija .song .ovr{position:sticky;top:0;z-index:3;background:var(--bg);margin-bottom:0;padding-bottom:6px}
+  body.fija .song .sr{position:sticky;top:64px;z-index:3;background:var(--bg);padding-bottom:4px}
+  body.fija .ph{z-index:2}
+  body.fija #ed:empty{display:none}
+  body.fija .ed{height:100%;grid-template-rows:auto minmax(0,1fr);padding:12px 16px 12px;gap:10px}
+  body.fija .eg{min-height:0}
+  body.fija .ec{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+  body.fija .side{min-height:0;overflow:auto;padding:16px 18px 20px;gap:18px}
 }
 .col{padding:22px 26px 32px;min-width:0}
 .side{border-left:1px solid var(--hair);padding:22px 22px 32px;display:flex;flex-direction:column;gap:22px}
@@ -150,7 +150,7 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 .cw{position:relative;height:58px;border-radius:12px;background:var(--fill)}
 #ovw{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .sr{margin-bottom:4px}
-.secs{display:flex;gap:4px}
+.secs{display:flex;gap:0}.secs button{box-shadow:inset 3px 0 0 var(--bg)}
 .secs button{flex:var(--b) 1 0;min-width:0;padding:5px 8px;border:0;border-radius:9px;background:none;text-align:left;color:var(--sub);font-size:11.5px;line-height:1.25;overflow:hidden;display:flex;gap:6px;align-items:baseline}
 .secs button b{font-weight:500;color:var(--ink);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .secs button span{color:var(--ter);font-variant-numeric:tabular-nums}
@@ -179,6 +179,43 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 .tr.off .cells button[aria-pressed=true]{opacity:.14}
 .cells button[aria-pressed=true]:hover{opacity:.6}
 .tr.cur .cells button[aria-pressed=true]:hover{opacity:.85}
+.vista{font-size:12.5px;white-space:nowrap}
+.side>section>h2{cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.side>section>h2::after{content:"−";font-weight:400;color:var(--ter)}
+.side>section.plegada>h2::after{content:"+"}
+.side>section.plegada>:not(h2){display:none!important}
+.estilos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px}
+.estilos .lab{font-size:12px;color:var(--sub);margin-right:4px}
+.estilo{min-height:30px;padding:0 13px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font-size:12.5px;font-weight:500;white-space:nowrap}
+.estilo:hover{background:var(--fill2)}
+.estilo.on{background:var(--ink);color:var(--bg)}
+.estilos.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0 0 18px}
+.estilos.big .estilo{display:grid;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;white-space:normal;min-height:0}
+.estilos.big .estilo b{font-size:14px}.estilos.big .estilo small{font-size:12px;font-weight:400;color:var(--sub)}
+.tlbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 10px;padding:8px 10px 8px 12px;border-radius:14px;background:var(--fill);position:sticky;left:0}
+.tlt{font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.tlh{font-size:12px;color:var(--sub);flex:1;min-width:200px}
+.tlb{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.tlb [disabled]{opacity:.35}
+.tlb .zm{min-width:30px;border-radius:50%;background:var(--bg);color:var(--ink);font-size:16px;padding:0}
+.tlb [aria-pressed=false]{text-decoration:line-through;opacity:.6}
+.rul{margin:2px 0 4px}
+.ruler{position:relative;height:18px;border-bottom:1px solid var(--hair);cursor:pointer}
+.ruler span{position:absolute;bottom:2px;padding-left:3px;border-left:1px solid var(--hair);font-size:10.5px;line-height:1;color:var(--ter);font-variant-numeric:tabular-nums}
+.lane{position:relative;display:block!important;height:32px;border-radius:8px;background:radial-gradient(circle,var(--dot) 1px,transparent 1.4px) 0 50%/7px 7px repeat-x;cursor:cell;touch-action:pan-y}
+.blk{position:absolute;top:2px;bottom:2px;min-width:6px;border-radius:7px;background:radial-gradient(circle,var(--inv) 1.3px,transparent 1.7px) 0 0/6px 6px,var(--ink);opacity:.4;cursor:grab;touch-action:none}
+.tr.cur .blk{opacity:.85}.tr.off .blk{opacity:.14}
+.blk:hover{opacity:.7}.blk:active{cursor:grabbing}
+.blk.on{opacity:1!important;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.lclip .blk{background:linear-gradient(90deg,transparent 0 2px,var(--ink) 2px),var(--ink)}
+.bh{position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize}
+.bh.l{left:-4px}.bh.r{right:-4px}
+.bh::after{content:"";position:absolute;top:25%;bottom:25%;left:4px;width:2px;border-radius:2px;background:var(--bg);opacity:0}
+.blk:hover .bh::after,.blk.on .bh::after{opacity:.9}
+#arr.zoomed{overflow-x:auto}
+#arr.zoomed>.ar{width:calc(200px + (100% - 200px) * var(--zoom))}@media (max-width:640px){#arr.zoomed>.ar{width:calc(112px + (100% - 112px) * var(--zoom))}}
+#arr.zoomed .th{position:sticky;left:0;z-index:3;background:var(--bg)}
+@media (pointer:coarse){.bh{width:20px}.bh.l{left:-10px}.bh.r{right:-10px}.lane{height:40px}}
 .addr{margin-top:8px}
 .addr .th{padding-left:6px}
 .addr .hint{padding-left:2px}
@@ -360,7 +397,7 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
       <button class="pill glow" id="play" type="button" aria-pressed="false" title="Espacio"><svg class="pl" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8Z"/></svg><svg class="st" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg><span id="playL">Reproducir</span></button>
       <button class="ib" id="undo" type="button" aria-label="Deshacer" title="Deshacer (⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="ib" id="redo" type="button" aria-label="Rehacer" title="Rehacer (⇧⌘ Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-      <button class="ib thm" id="theme" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro" title="Modo oscuro"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button class="lnk vista" id="vista" type="button" title="Cambia entre ver todo en la página o el estudio fijo en la pantalla">Vista: completa</button><button class="ib thm" id="theme" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro" title="Modo oscuro"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
       <button class="pill" id="ex" type="button">Exportar</button>
     </div>
   </header>
@@ -610,11 +647,12 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 
 <script src="engine.js"></script>
 <script src="audio.js?v=3"></script>
-<script src="elements.js"></script>
+<script src="elements.js?v=2"></script>
+<script src="estilos.js?v=1"></script>
 <script src="instruments.js"></script>
 <script src="analysis.js"></script>
 <script src="dots.js"></script>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=11"></script>
 <script src="/assets/aviso.js?v=20261222a" data-modo="pastilla" defer></script>
 </body>
 </html>

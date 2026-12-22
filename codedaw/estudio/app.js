@@ -32,9 +32,40 @@ function newTrack(name) {
   return { v: 2, id: uid('t'), name, named: false, root: 'E', scale: 'hijaz', prog: 'ondas', bpm: 122, trans: true, vinyl: false, sections: defSections(), els: [], mix: defMix(), master: defMaster(), c: now, t: now, dirty: false, synced: false };
 }
 const parseSteps = s => [...s].map(c => c === 'x');
+const progOf = t => t.prog === 'azar' && t.progStr ? t.progStr : (PROGS.find(p => p[0] === t.prog) || PROGS[0])[2];
+// ---------- bloques en la línea de tiempo: cada sonido suena en sus bloques (at = compás donde empieza, len = cuántos compases) ----------
+function regsFromOn(t, on) {
+  const out = []; let a = 0;
+  for (const s of t.sections) { if (on.includes(s.id)) { const l = out[out.length - 1]; if (l && Math.abs(l.at + l.len - a) < 1e-6) l.len += s.bars; else out.push({ id: uid('r'), at: a, len: s.bars }); } a += s.bars; }
+  return out;
+}
+function secLayout() { const m = new Map(); let a = 0; for (const s of T.sections) { m.set(s.id, { a, b: s.bars }); a += s.bars; } return m; }
+// Cuando cambian las partes (mover, alargar, duplicar, borrar), los bloques se van con su parte.
+function remapRegs(old, src, fresh) {
+  const nw = secLayout();
+  for (const el of T.els) {
+    if (!el.regs) continue;
+    const pieces = [];
+    for (const [nid, n] of nw) {
+      const oid = old.has(nid) ? nid : src && src.get(nid), o = oid && old.get(oid); if (!o) continue;
+      for (const r of el.regs) {
+        const s0 = Math.max(r.at, o.a), s1 = Math.min(r.at + r.len, o.a + o.b); if (s1 - s0 < 1e-6) continue;
+        const todo = s0 <= o.a + 1e-6 && s1 >= o.a + o.b - 1e-6;
+        const st = n.a + (s0 - o.a), ln = todo ? n.b : Math.min(s1 - s0, Math.max(0, n.b - (s0 - o.a)));
+        if (ln > 1e-6) pieces.push({ rid: r.id + (src && src.get(nid) && !old.has(nid) ? '+' : ''), at: st, len: ln });
+      }
+    }
+    if (fresh) for (const sid of fresh) { const n = nw.get(sid), sc = T.sections.find(x => x.id === sid); if (n && sc && EL[el.type].on.includes(sc.type)) pieces.push({ rid: uid('r'), at: n.a, len: n.b }); }
+    pieces.sort((x, y) => x.at - y.at);
+    const out = [];
+    for (const p of pieces) { const l = out[out.length - 1]; if (l && l._rid === p.rid && Math.abs(l.at + l.len - p.at) < 1e-6) l.len += p.len; else out.push({ id: uid('r'), at: p.at, len: p.len, _rid: p.rid }); }
+    el.regs = out.map(r => ({ id: r.id, at: r.at, len: r.len }));
+  }
+}
 function newEl(type, t) {
   const d = EL[type];
   const e = { id: uid('e'), type, name: d.n, inst: d.snd.length ? d.snd[0][0] : '', v: 0, vol: 1, mute: false, oct: 0, fx: {}, notes: null, on: t.sections.filter(s => d.on.includes(s.type)).map(s => s.id) };
+  e.regs = regsFromOn(t, e.on);
   if (d.kind === 'drum') e.steps = parseSteps(d.steps[0]);
   if (d.kind === 'gen') { e.seed = (Math.random() * 1e9) | 0; e.vowel = 'a'; e.v = d.vars.length > 1 ? 1 : 0; }
   if (d.kind === 'code') e.expr = d.expr;
@@ -61,7 +92,9 @@ function fixTrack(t) {
   t.els = Array.isArray(t.els) ? t.els.filter(e => EL[e.type]) : [];
   for (const e of t.els) {
     const d = EL[e.type];
-    e.on = Array.isArray(e.on) ? e.on : []; e.fx = e.fx || {}; e.oct = e.oct || 0; e.vol = e.vol == null ? 1 : e.vol;
+    e.on = Array.isArray(e.on) ? e.on : [];
+    e.regs = Array.isArray(e.regs) ? e.regs.filter(r => r && isFinite(r.at) && isFinite(r.len) && r.len > 0).map(r => ({ id: String(r.id || uid('r')), at: Math.max(0, +r.at), len: +r.len })) : regsFromOn(t, e.on);
+    e.fx = e.fx || {}; e.oct = e.oct || 0; e.vol = e.vol == null ? 1 : e.vol;
     if ((d.kind === 'drum' || d.kind === 'sample') && !Array.isArray(e.steps)) e.steps = parseSteps(d.steps[0]);
     if (d.kind === 'sample') { e.clips = Array.isArray(e.clips) ? e.clips.filter(c => c && isFinite(c.at) && isFinite(c.off) && isFinite(c.len) && c.len > 0).map(c => ({ id: String(c.id || uid('c')), at: Math.max(0, +c.at), off: Math.max(0, +c.off), len: +c.len, fi: Math.max(0, +c.fi || 0), fo: Math.max(0, +c.fo || 0), g: c.g == null ? 1 : clamp(+c.g, 0, 2) })) : []; if (e.smode === 'clips' && !e.clips.length) e.smode = 'steps';
       e.sname = e.sname || 'audio' + Math.random().toString(36).slice(2, 7); e.smode = e.smode || 'steps'; e.every = e.every || 2; e.pitch = e.pitch || 0; e.begin = e.begin || 0; e.end = e.end == null ? 1 : e.end; e.voice = e.voice || 'normal'; e.harm = e.harm || 0; e.chop = e.chop || 0; e.stut = e.stut || 0; e.cseed = e.cseed || 1; e.tune = !!e.tune; }
@@ -70,7 +103,7 @@ function fixTrack(t) {
   t.mix = Object.assign(defMix(), t.mix || {}); t.master = Object.assign(defMaster(), t.master || {});
   if (!ROOTS.includes(t.root)) t.root = 'E';
   if (!SCALES.some(s => s[0] === t.scale)) t.scale = 'hijaz';
-  if (!PROGS.some(p => p[0] === t.prog)) t.prog = 'ondas';
+  if (!PROGS.some(p => p[0] === t.prog) && !(t.prog === 'azar' && /^<[-\d ]+>$/.test(t.progStr || ''))) t.prog = 'ondas';
   t.bpm = clamp(+t.bpm || 122, 60, 180);
   return t;
 }
@@ -154,7 +187,7 @@ const fxStr = el => fxFor(el).map(f => el.fx[f[0]] != null ? f[4](el.fx[f[0]]) :
 const trimDur = el => { const b = A.SAMPLES.get(el.sname); return b ? b.duration * Math.max(.01, el.end - el.begin) : 1; };
 function sampleSpeed(el, t) { let sp = Math.pow(2, (el.pitch || 0) / 12); if (el.smode === 'loop' && el.fit) sp *= trimDur(el) / (el.every * 240 / t.bpm); return r4(clamp(sp, .05, 8)); }
 function exprOf(el, t) {
-  const d = EL[el.type], prog = (PROGS.find(p => p[0] === t.prog) || PROGS[0])[2], sc = () => `.scale("${t.root}${d.oct + (el.oct || 0)}:${t.scale}")`;
+  const d = EL[el.type], prog = progOf(t), sc = () => `.scale("${t.root}${d.oct + (el.oct || 0)}:${t.scale}")`;
   if (d.kind === 'drum') return `${stepsStr(el.inst, el.steps)}${d.accent || ''}.gain(${d.gain})${d.fx || ''}${fxStr(el)}`;
   if (d.kind === 'mel') {
     const v = d.vars[clamp(el.v, 0, d.vars.length - 1)], pat = el.notes ? notesStr(el) : v[1];
@@ -215,7 +248,7 @@ function secAt(bar) { let a = 0; for (let i = 0; i < T.sections.length; i++) { c
 const secStart = id => { let a = 0; for (const s of T.sections) { if (s.id === id) return a; a += s.bars; } return 0; };
 function sweepAt(p) { if (!T.trans) return 0; const sc = secAt(Math.floor(p)); if (!sc || sc.s.type !== 'subida') return 0; const f = (p - sc.start) / sc.s.bars; return 72 * f * f; }
 const strumOf = el => { const d = EL[el.type]; if (d.kind !== 'mel') return 0; const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return v[3] || 0; };
-const elOn = (el, bar) => { const sc = secAt(bar); return !!sc && el.on.includes(sc.s.id); };
+const elOn = (el, b) => !!el.regs && el.regs.some(r => b >= r.at - 1e-9 && b < r.at + r.len - 1e-9);
 function songEvents(from, to, edge) {
   const out = [];
   clipEvents(from, to, edge, out);
@@ -223,7 +256,7 @@ function songEvents(from, to, edge) {
     const el = b.el;
     if (!b.play || !el || el.mute || b.muted || (solo.size && !solo.has(el.id))) continue;
     let evs; try { evs = b.play.q(from, to); } catch (e) { continue; }
-    const keep = evs.filter(ev => ev.b >= from - 1e-9 && ev.b < to - 1e-9 && elOn(el, Math.floor(ev.b + 1e-9))), st = strumOf(el);
+    const keep = evs.filter(ev => ev.b >= from - 1e-9 && ev.b < to - 1e-9 && elOn(el, ev.b + 1e-6)), st = strumOf(el);
     if (!st) { for (const ev of keep) out.push({ key: b.name, ev }); continue; }
     const g = new Map(), cpsS = T.bpm / 240;
     for (const ev of keep) { const k = Math.round(ev.b * 1e5); if (!g.has(k)) g.set(k, []); g.get(k).push(ev); }
@@ -382,13 +415,13 @@ function densities() {
   for (const b of R.blocks) { if (!b.el || !b.play) continue; let n = 0; try { n = b.play.q(0, 4).filter(e => e.b >= 0).length / 4; } catch (e) {} dens.set(b.el.id, n); }
   return dens;
 }
-const waveSig = () => CODE + JSON.stringify(T.sections) + JSON.stringify(T.els.map(e => e.clips || 0)) + T.els.map(e => e.on.join(',') + e.mute + volOf(e)).join('|') + JSON.stringify(T.mix) + T.vinyl;
+const waveSig = () => CODE + JSON.stringify(T.sections) + JSON.stringify(T.els.map(e => e.clips || 0)) + T.els.map(e => JSON.stringify(e.regs) + e.mute + volOf(e)).join('|') + JSON.stringify(T.mix) + T.vinyl;
 function energyBars() {
   const tb = total(), out = new Float32Array(tb), dn = densities();
   for (const el of T.els) {
     if (el.mute || (solo.size && !solo.has(el.id))) continue;
     const d = EL[el.type], w = (el.type === 'bombo' ? 1 : (KW[d.kind] || .5)) * Math.min(1.3, volOf(el)) * (.45 + .55 * Math.min(1, (dn.get(el.id) || 0) / 8));
-    let a = 0; for (const s of T.sections) { if (el.on.includes(s.id)) for (let k = 0; k < s.bars; k++) out[a + k] += w; a += s.bars; }
+    for (let k = 0; k < tb; k++) if (elOn(el, k + .5)) out[k] += w;
   }
   if (T.trans) { let a = 0; for (const s of T.sections) { if (s.type === 'subida') for (let k = 0; k < s.bars; k++) out[a + k] *= .5 + .5 * Math.pow((k + 1) / s.bars, 1.5); a += s.bars; } }
   let mx = 0; for (const v of out) mx = Math.max(mx, v);
@@ -399,10 +432,12 @@ const sndName = el => { const d = EL[el.type]; if (d.kind === 'sample') return e
 function renderArr() {
   const tb = total(), secs = T.sections, real = WAVE && WAVE.sig === waveSig();
   $('tlLen').textContent = `· ${mmss(tb * 240 / T.bpm)}`;
-  let h = `<div class="ar ovr"><div class="th lbl"><b>Forma</b><small>${real ? 'Audio real' : T.els.length ? 'Estimada' : ''}</small></div><div class="cw"><canvas id="ovw" role="img" aria-label="Forma de tu canción. Toca para escuchar desde ese punto"></canvas></div></div>`;
+  let h = tlbarHTML();
+  h += `<div class="ar ovr"><div class="th lbl"><b>Forma</b><small>${real ? 'Audio real' : T.els.length ? 'Estimada' : ''}</small></div><div class="cw"><canvas id="ovw" role="img" aria-label="Forma de tu canción. Toca para escuchar desde ese punto"></canvas></div></div>`;
   h += `<div class="ar sr"><div class="th lbl"><b>Partes</b><small>${tb} compases<span class="sechint"> · toca una para editarla</span></small><button class="lnk secadd" type="button" data-se="end" title="Agregar una parte al final de la canción">+ Parte</button></div><div class="secs">${secs.map(s => `<button type="button" data-sec="${s.id}" draggable="true" style="--b:${s.bars}" aria-pressed="${sel === s.id}" title="Editar ${esc(secName(s))}. Arrástrala para moverla"><b>${esc(secName(s))}</b><span>${s.bars}</span></button>`).join('')}</div></div>`;
-  h += T.els.map(el => `<div class="ar tr${el.id === cur ? ' cur' : ''}${el.mute ? ' off' : ''}" data-el="${el.id}"><div class="th"><button class="tn" type="button" data-a="pick" aria-pressed="${el.id === cur}"><b>${esc(el.name)}</b><small>${esc(sndName(el))}</small></button><canvas class="mt" data-k="${esc(el._k || '')}" aria-hidden="true"></canvas><button class="tg ms" type="button" data-a="mute" aria-pressed="${el.mute}" title="Silenciar" aria-label="Silenciar ${esc(el.name)}">M</button><button class="tg so" type="button" data-a="solo" aria-pressed="${solo.has(el.id)}" title="Solo" aria-label="Solo ${esc(el.name)}">S</button></div>${el.smode === 'clips' && EL[el.type].kind === 'sample' ? clipsRow(el, tb) : `<div class="cells">${secs.map(s => `<button type="button" data-sec="${s.id}" style="--b:${s.bars}" aria-pressed="${el.on.includes(s.id)}" aria-label="${esc(el.name)} en ${esc(secLabel(s.type))}"></button>`).join('')}</div>`}</div>`).join('');
-  h += `<div class="ar addr"><div class="th"><button class="pill ${T.els.length ? 'ghost' : ''} sm" id="addBtn" type="button">+ Agregar sonido</button></div><div class="cells"><span class="hint">${T.els.length ? 'Bloque negro = suena en esa parte. Tócalo para prenderlo o apagarlo.' : 'Todavía no hay sonidos'}</span></div></div>`;
+  h += rulerHTML(tb);
+  h += T.els.map(el => `<div class="ar tr${el.id === cur ? ' cur' : ''}${el.mute ? ' off' : ''}" data-el="${el.id}"><div class="th"><button class="tn" type="button" data-a="pick" aria-pressed="${el.id === cur}"><b>${esc(el.name)}</b><small>${esc(sndName(el))}</small></button><canvas class="mt" data-k="${esc(el._k || '')}" aria-hidden="true"></canvas><button class="tg ms" type="button" data-a="mute" aria-pressed="${el.mute}" title="Silenciar" aria-label="Silenciar ${esc(el.name)}">M</button><button class="tg so" type="button" data-a="solo" aria-pressed="${solo.has(el.id)}" title="Solo" aria-label="Solo ${esc(el.name)}">S</button></div>${laneHTML(el, tb)}</div>`).join('');
+  h += `<div class="ar addr"><div class="th"><button class="pill ${T.els.length ? 'ghost' : ''} sm" id="addBtn" type="button">+ Agregar sonido</button></div><div class="cells"><span class="hint">${T.els.length ? 'Cada bloque es donde suena ese sonido. Doble clic en un espacio vacío dibuja uno nuevo.' : 'Todavía no hay sonidos'}</span></div></div>`;
   const s = sel && secs.find(x => x.id === sel);
   if (s) {
     const i = secs.indexOf(s);
@@ -413,14 +448,14 @@ function renderArr() {
       <button class="lnk" type="button" data-se="dup">Duplicar</button><button class="lnk" type="button" data-se="add">+ Parte después</button><button class="lnk" type="button" data-se="del" ${secs.length < 2 ? 'disabled' : ''}>Quitar</button></div>`;
   }
   h += '<div class="ph" id="ph"></div>';
-  $('arr').innerHTML = h;
+  const ar = $('arr'); ar.innerHTML = h; ar.style.setProperty('--zoom', ZOOM); ar.classList.toggle('zoomed', ZOOM > 1);
   layoutArr();
 }
 function layoutArr() {
   const cv = $('ovw'); if (!cv) return;
   const r0 = cv.getBoundingClientRect(), ra = $('arr').getBoundingClientRect(), bs = [...$('arr').querySelectorAll('.secs button[data-sec]')];
   let a = 0;
-  GEO = { off: r0.left - ra.left, top: cv.closest('.ovr').offsetTop, w: r0.width, secs: bs.map((b, i) => { const r = b.getBoundingClientRect(), s = T.sections[i], g = { x0: r.left - r0.left, x1: r.right - r0.left, start: a, bars: s ? s.bars : 1 }; a += g.bars; return g; }) };
+  GEO = { off: r0.left - ra.left + $('arr').scrollLeft, top: cv.closest('.ovr').offsetTop, w: r0.width, secs: bs.map((b, i) => { const r = b.getBoundingClientRect(), s = T.sections[i], g = { x0: r.left - r0.left, x1: r.right - r0.left, start: a, bars: s ? s.bars : 1 }; a += g.bars; return g; }) };
   const ph = $('ph'); if (ph) ph.style.top = GEO.top + 'px';
   drawOvw();
   renderPH(L.on && ctx ? songPos(Math.max(0, cycAt(ctx.currentTime))) : seekBar != null ? seekBar : (sel ? secStart(sel) : 0));
@@ -478,11 +513,12 @@ function bindArr() {
     const s = T.sections.find(x => x.id === sel); if (!s) return;
     const i = T.sections.indexOf(s), op = se.dataset.se;
     if (op === 'type') change(() => { s.type = b.dataset.v; });
-    if (op === 'bars') change(() => { s.bars = +b.dataset.v; });
-    if (op === 'menos' || op === 'mas') change(() => { s.bars = clamp(s.bars + (op === 'mas' ? 1 : -1), 1, 64); });
-    if (op === 'left' || op === 'right') change(() => { const j = i + (op === 'left' ? -1 : 1); T.sections.splice(i, 1); T.sections.splice(j, 0, s); });
-    if (op === 'dup' || op === 'add') change(() => { const n = { id: uid('s'), type: op === 'dup' ? s.type : 'groove', bars: op === 'dup' ? s.bars : 16 }; if (op === 'dup' && s.name) n.name = s.name; T.sections.splice(i + 1, 0, n); for (const el of T.els) if (op === 'dup' ? el.on.includes(s.id) : EL[el.type].on.includes(n.type)) el.on.push(n.id); sel = n.id; });
-    if (op === 'del') change(() => { T.sections.splice(i, 1); for (const el of T.els) el.on = el.on.filter(x => x !== s.id); sel = null; });
+    const _o = secLayout();
+    if (op === 'bars') change(() => { s.bars = +b.dataset.v; remapRegs(_o); });
+    if (op === 'menos' || op === 'mas') change(() => { s.bars = clamp(s.bars + (op === 'mas' ? 1 : -1), 1, 64); remapRegs(_o); });
+    if (op === 'left' || op === 'right') change(() => { const j = i + (op === 'left' ? -1 : 1); T.sections.splice(i, 1); T.sections.splice(j, 0, s); remapRegs(_o); });
+    if (op === 'dup' || op === 'add') change(() => { const n = { id: uid('s'), type: op === 'dup' ? s.type : 'groove', bars: op === 'dup' ? s.bars : 16 }; if (op === 'dup' && s.name) n.name = s.name; T.sections.splice(i + 1, 0, n); for (const el of T.els) if (op === 'dup' ? el.on.includes(s.id) : EL[el.type].on.includes(n.type)) el.on.push(n.id); remapRegs(_o, op === 'dup' ? new Map([[n.id, s.id]]) : null, op === 'add' ? [n.id] : null); sel = n.id; });
+    if (op === 'del') change(() => { T.sections.splice(i, 1); for (const el of T.els) el.on = el.on.filter(x => x !== s.id); remapRegs(_o); sel = null; });
   });
   // Nombre propio para cada parte ("Coro", "Verso 2"...). Solo cambia lo que ves; el tipo decide cómo suena.
   box.addEventListener('change', e => {
@@ -508,14 +544,14 @@ function bindArr() {
     if (!drag) return; const b = e.target.closest && e.target.closest('.secs button[data-sec]'); e.preventDefault();
     const from = drag; drag = null; if (!b || b.dataset.sec === from) { renderArr(); return; }
     const r = b.getBoundingClientRect(), izq = e.clientX < r.left + r.width / 2, s = T.sections.find(x => x.id === from);
-    change(() => { T.sections.splice(T.sections.indexOf(s), 1); let j = T.sections.findIndex(x => x.id === b.dataset.sec); if (!izq) j++; T.sections.splice(j, 0, s); sel = s.id; });
+    const _o = secLayout(); change(() => { T.sections.splice(T.sections.indexOf(s), 1); let j = T.sections.findIndex(x => x.id === b.dataset.sec); if (!izq) j++; T.sections.splice(j, 0, s); remapRegs(_o); sel = s.id; });
     say(`${secName(s)} cambió de lugar`);
   });
   box.addEventListener('dragend', () => { drag = null; box.querySelectorAll('.secs button').forEach(x => x.classList.remove('arrastra', 'dl', 'dr')); });
 }
 function addSec() {
   let n;
-  change(() => { n = { id: uid('s'), type: 'groove', bars: 8 }; T.sections.push(n); for (const el of T.els) if (EL[el.type].on.includes(n.type)) el.on.push(n.id); sel = n.id; seekBar = null; });
+  const _o = secLayout(); change(() => { n = { id: uid('s'), type: 'groove', bars: 8 }; T.sections.push(n); for (const el of T.els) if (EL[el.type].on.includes(n.type)) el.on.push(n.id); remapRegs(_o, null, [n.id]); sel = n.id; seekBar = null; });
   say('Agregaste una parte al final: elige su tipo, su nombre y cuántos compases dura');
   const inp = document.querySelector('#arr input[data-se="name"]'); if (inp && matchMedia('(pointer:fine)').matches) inp.focus({ preventScroll: true });
 }
@@ -526,11 +562,53 @@ function ideasHTML(fresh) { return `<div class="ideas">${IDEAS.map(I => `<button
 function renderAdd() {
   const fresh = !T.els.length;
   $('start').innerHTML = fresh ? `<div class="start"><div class="steps3"><div><b>1</b><span><strong>Agrega sonidos</strong>Elige una idea de abajo o agrega uno por uno.</span></div><div><b>2</b><span><strong>Decide dónde suenan</strong>Prende o apaga los bloques en cada parte.</span></div><div><b>3</b><span><strong>Revisa y exporta</strong>Mira cómo suena en cada lugar y descarga.</span></div></div>
-    <div class="sh"><h3>Empieza con una idea</h3><p>Arranca con algo que ya suena y cámbialo todo a tu gusto.</p></div>${ideasHTML(true)}<div class="hb"><button class="pill ghost" type="button" data-open-add="1">O empieza desde cero</button><span class="hint">Recomendado: empieza por el bombo.</span></div></div>` : '';
+    <div class="sh"><h3>Arma un beat al azar</h3><p>Elige un estilo. Cada vez que lo tocas sale una canción distinta.</p></div>${estilosHTML(true)}<div class="sh"><h3>O empieza con una idea</h3><p>Arranca con algo que ya suena y cámbialo todo a tu gusto.</p></div>${ideasHTML(true)}<div class="hb"><button class="pill ghost" type="button" data-open-add="1">O empieza desde cero</button><span class="hint">Recomendado: empieza por el bombo.</span></div></div>` : '';
   $('add').innerHTML = GROUPS.map(([g, gn]) => `<div class="grp"><span>${gn}</span><div>${Object.entries(EL).filter(([, d]) => d.g === g).map(([k, d]) => `<button type="button" data-add="${k}">${esc(d.n)}<small>${esc(d.h || '')}</small></button>`).join('')}</div></div>`).join('') + (fresh ? '' : `<div class="grp"><span>Ideas</span><div>${IDEAS.map(I => `<button type="button" data-idea="${I.id}">${esc(I.n)}<small>Canción nueva · ${esc(I.d)}</small></button>`).join('')}</div></div>`);
 }
 function openAdd() { renderAdd(); const o = $('addOv'); o.classList.remove('closing'); o.classList.add('on'); const f = o.querySelector('[data-add]'); if (f) f.focus({ preventScroll: true }); }
 function closeAdd() { const o = $('addOv'); if (!o.classList.contains('on')) return; o.classList.add('closing'); setTimeout(() => o.classList.remove('on', 'closing'), 300); }
+// ---------- estilos al azar: cada toque arma una canción distinta dentro del estilo ----------
+const ESTILOS = window.SB_ESTILOS || [];
+function estilosHTML(big) { return `<div class="estilos${big ? ' big' : ''}">${big ? '' : '<span class="lab">Estilo al azar</span>'}${ESTILOS.map(E => `<button type="button" class="estilo${T.estilo === E.id ? ' on' : ''}" data-estilo="${E.id}" title="${esc(E.d)}"><b>${esc(E.n)}</b>${big ? `<small>${esc(E.d)}</small>` : ''}</button>`).join('')}</div>`; }
+function elDeSpec(t, x) {
+  const e = newEl(x.type, t), d = EL[x.type];
+  if (x.inst) e.inst = x.inst;
+  if (x.v != null && d.vars && d.vars.length) e.v = clamp(x.v, 0, d.vars.length - 1);
+  if (x.steps) e.steps = parseSteps(x.steps.replace(/\s/g, '').padEnd(16, '.').slice(0, 16));
+  if (x.notes) e.notes = x.notes.slice(0, 16);
+  if (x.vowel) e.vowel = x.vowel;
+  if (x.fx) e.fx = Object.assign({}, x.fx);
+  if (x.on) { e.on = t.sections.filter(s => x.on.includes(s.type)).map(s => s.id); e.regs = regsFromOn(t, e.on); }
+  return e;
+}
+function applyEstilo(id) {
+  const E = ESTILOS.find(x => x.id === id); if (!E) return;
+  const spec = E.gen(Math.random);
+  const build = t => {
+    Object.assign(t, { root: spec.root, scale: spec.scale, bpm: spec.bpm, vinyl: !!spec.vinyl, prog: 'azar', progStr: spec.prog, estilo: id });
+    t.els = t.els.filter(e => EL[e.type].kind === 'sample' && e.audio); // tus audios se quedan
+    for (const x of spec.els) t.els.push(elDeSpec(t, x));
+  };
+  const enSitio = !T.els.some(e => !(EL[e.type].kind === 'sample' && e.audio)) || !!T.estilo;
+  if (enSitio) change(() => { build(T); if (!T.named) T.name = E.n; cur = T.els[0] && T.els[0].id; });
+  else { const t = newTrack(E.n); build(t); store.tracks.push(t); setTrack(t); cur = t.els[0] && t.els[0].id; touch(); renderAll(); }
+  SELB = null; preloadInst(T); syncMix(); renderSide && renderSide();
+  say(`${E.n}: ${T.root} ${scaleLabel(T.scale).toLowerCase()}, ${T.bpm} bpm. Dale play, y si no te late, tócalo otra vez${enSitio && T.els.length ? ' (Deshacer regresa a la anterior)' : ''}`);
+}
+// el dado de cada sonido: otro patrón al azar, del estilo de la canción si tiene
+function rndEl(el) {
+  const E = ESTILOS.find(x => x.id === T.estilo), d = EL[el.type], Z = window.SB_AZAR;
+  let x = null;
+  if (E) for (let k = 0; k < 6 && !x; k++) x = E.gen(Math.random).els.find(y => y.type === el.type);
+  change(() => {
+    if (d.kind === 'drum') el.steps = parseSteps(x && x.steps ? x.steps.replace(/\s/g, '').padEnd(16, '.').slice(0, 16) : Z.adorna(Math.random, Z.pick(Math.random, d.steps), .12));
+    else if (x && x.notes) el.notes = x.notes.slice(0, 16);
+    else if (x && x.v != null && d.vars) el.v = clamp(x.v, 0, d.vars.length - 1);
+    else if (isRoll(el)) el.notes = Z.linea(Math.random, { pasos: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14], notas: [0, 2, 4, 1, -1, 7, 5], dens: .55, salto: 3 });
+    else if (d.vars) el.v = Math.floor(Math.random() * d.vars.length);
+  }, null, () => { renderEd(); renderArr(); renderCode(); });
+  say(`${el.name}: otra versión al azar`);
+}
 function applyIdea(id) {
   const I = IDEAS.find(x => x.id === id); if (!I) return;
   const build = t => { Object.assign(t, { root: I.root, scale: I.scale, prog: I.prog, bpm: I.bpm, vinyl: !!I.vinyl }); for (const [type, inst, v] of I.els) { const e = newEl(type, t), d = EL[type]; e.inst = inst; e.v = v; if (d.kind === 'drum') e.steps = parseSteps(d.steps[v]); t.els.push(e); } };
@@ -539,6 +617,7 @@ function applyIdea(id) {
   preloadInst(T); say(`${I.n}: dale play y cambia lo que quieras`);
 }
 function bindAdd() {
+  $('start').addEventListener('click', e => { const es = e.target.closest('[data-estilo]'); if (es) applyEstilo(es.dataset.estilo); });
   for (const id of ['add', 'start']) $(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.openAdd) { openAdd(); return; }
@@ -566,8 +645,8 @@ const clipEnd = c => c.at + c.len * CPS();
 const clipSnap = (el, bars) => el._free ? bars : Math.round(bars * 4) / 4;
 function clipsInit(el) {
   const buf = A.SAMPLES.get(el.sname); if (!buf || (el.clips && el.clips.length)) return;
-  const first = T.sections.find(s => el.on.includes(s.id)), off = el.begin * buf.duration;
-  el.clips = [{ id: uid('c'), at: first ? secStart(first.id) : 0, off, len: Math.max(.05, (el.end - el.begin) * buf.duration), fi: 0, fo: 0, g: 1 }];
+  const first = el.regs && el.regs[0], off = el.begin * buf.duration;
+  el.clips = [{ id: uid('c'), at: first ? first.at : 0, off, len: Math.max(.05, (el.end - el.begin) * buf.duration), fi: 0, fo: 0, g: 1 }];
   el._csel = el.clips[0].id;
 }
 function clipPos() { return L.on && ctx ? songPos(Math.max(0, cycAt(ctx.currentTime))) : seekBar != null ? seekBar : (sel ? secStart(sel) : 0); }
@@ -663,33 +742,129 @@ const CLIPOPS = {
   cfree(el) { el._free = !el._free; renderEd(); say(el._free ? 'Imán apagado: mueves los clips libres' : 'Imán prendido: los clips se pegan a los tiempos'); },
   czoom(el, b) { el._zoom = clamp(Math.round((el._zoom || 20) * (+b.dataset.v > 0 ? 1.6 : 1 / 1.6)), 6, 320); el._scrolled = null; renderEd(); }
 };
-function bindClipRow() {
-  // en la vista de la canción: arrastra un clip para moverlo, tócalo para editarlo abajo
+// ---------- línea de tiempo: bloques de cada sonido y clips de audio, como en Ableton o FL ----------
+// Toca un bloque para elegirlo; arrástralo para moverlo; sus orillas lo alargan o lo acortan.
+// Doble clic en un bloque lo corta ahí; doble clic en un espacio vacío dibuja un bloque nuevo.
+// Ctrl+E corta en el cabezal, Ctrl+D duplica, Supr borra, Ctrl+Z deshace.
+let SELB = null; // { el, r } bloque de patrón o { el, c } clip de audio
+let ZOOM = 1, IMAN = true;
+const isClipEl = el => EL[el.type].kind === 'sample' && el.smode === 'clips';
+const blkOf = (el, id) => isClipEl(el) ? el.clips.find(c => c.id === id) : el.regs.find(r => r.id === id);
+const blkAt = b => b.at, blkLen = (el, b) => isClipEl(el) ? b.len * CPS() : b.len;
+const snapB = (bars, fino) => !IMAN ? bars : fino ? Math.round(bars * 4) / 4 : Math.round(bars);
+function laneHTML(el, tb) {
+  const cps = CPS(), clips = isClipEl(el), list = clips ? (el.clips || []) : (el.regs || []);
+  return `<div class="cells lane${clips ? ' lclip' : ''}" data-lane="${el.id}">${list.map(b => { const len = clips ? b.len * cps : b.len, on = SELB && SELB.el === el.id && SELB.id === b.id;
+    return `<div class="blk${on ? ' on' : ''}" data-b="${b.id}" style="left:${b.at / tb * 100}%;width:${len / tb * 100}%" title="${clips ? 'Clip de audio' : esc(el.name)}: arrástralo, alárgalo desde sus orillas, doble clic para cortarlo"><i class="bh l"></i><i class="bh r"></i></div>`; }).join('')}</div>`;
+}
+function selBlk(el, id) {
+  SELB = id ? { el: el.id, id } : null;
+  if (el && isClipEl(el)) el._csel = id;
+  document.querySelectorAll('#arr .blk.on').forEach(x => x.classList.remove('on'));
+  if (SELB) { const d = document.querySelector(`#arr .lane[data-lane="${el.id}"] .blk[data-b="${id}"]`); if (d) d.classList.add('on'); }
+  tlbarState();
+}
+function tlbarState() { document.querySelectorAll('#arr [data-tl="dup"],#arr [data-tl="del"]').forEach(b => b.disabled = !SELB); }
+function selEl() { return SELB && T.els.find(e => e.id === SELB.el); }
+const reTL = () => { renderArr(); renderEd(); };
+function cortarEn(el, b, at) {
+  if (isClipEl(el)) return splitClip(el, b, at);
+  if (at - b.at < .25 || b.at + b.len - at < .25) return null;
+  const n = { id: uid('r'), at, len: b.at + b.len - at }; b.len = at - b.at; el.regs.splice(el.regs.indexOf(b) + 1, 0, n); return n;
+}
+const TLOPS = {
+  split() {
+    const p = clipPos(); let el = selEl(), b = el && blkOf(el, SELB.id);
+    if (!b || !(b.at < p && b.at + blkLen(el, b) > p)) { el = null; b = null; for (const e of T.els) { const lst = isClipEl(e) ? e.clips : e.regs; const h = (lst || []).find(x => x.at < p && x.at + blkLen(e, x) > p); if (h && (!el || e.id === cur)) { el = e; b = h; } } }
+    if (!b) { say('Pon el cabezal encima de un bloque para cortarlo: toca la línea donde quieras cortar'); return; }
+    let nb; change(() => { nb = cortarEn(el, b, p); }, null, reTL); if (nb) selBlk(el, nb.id);
+    say(nb ? `Cortaste ${el.name} en el compás ${(p + 1).toFixed(p % 1 ? 2 : 0)}` : 'Ahí está muy cerca de la orilla del bloque');
+  },
+  dup() {
+    const el = selEl(), b = el && blkOf(el, SELB.id); if (!b) return;
+    if (b.at + 2 * blkLen(el, b) > total() + 1e-6) { say('No cabe otra copia antes del final: alarga la canción con + Parte'); return; }
+    let n; change(() => { n = Object.assign({}, b, { id: uid(isClipEl(el) ? 'c' : 'r'), at: b.at + blkLen(el, b) }); (isClipEl(el) ? el.clips : el.regs).push(n); }, null, reTL); selBlk(el, n.id);
+    say('Duplicaste el bloque justo después');
+  },
+  del() {
+    const el = selEl(), b = el && blkOf(el, SELB.id); if (!b) return;
+    if (isClipEl(el) && el.clips.length < 2) { say('Es el único clip de este audio: para quitarlo, borra el sonido'); return; }
+    change(() => { if (isClipEl(el)) el.clips = el.clips.filter(x => x !== b); else el.regs = el.regs.filter(x => x !== b); }, null, reTL); SELB = null; tlbarState();
+    say('Borraste el bloque');
+  },
+  iman() { IMAN = !IMAN; renderArr(); say(IMAN ? 'Imán prendido: los bloques se pegan a los compases' : 'Imán apagado: mueves los bloques libres'); },
+  zin() { ZOOM = Math.min(8, ZOOM * 2); renderArr(); },
+  zout() { ZOOM = Math.max(1, ZOOM / 2); renderArr(); }
+};
+function tlbarHTML() {
+  return `<div class="tlbar"><b class="tlt">Línea de tiempo</b><span class="tlh">Arrastra los bloques, alárgalos desde sus orillas, doble clic para cortar o para dibujar uno nuevo</span>
+    <span class="tlb"><button class="pill sm" type="button" data-tl="split" title="Cortar en el cabezal (Ctrl+E)">Cortar</button><button class="lnk" type="button" data-tl="dup" title="Duplicar (Ctrl+D)" ${SELB ? '' : 'disabled'}>Duplicar</button><button class="lnk" type="button" data-tl="del" title="Borrar (Supr)" ${SELB ? '' : 'disabled'}>Borrar</button><button class="lnk" type="button" data-tl="iman" aria-pressed="${IMAN}" title="Pegar a los compases">Imán</button><button class="lnk zm" type="button" data-tl="zout" aria-label="Alejar" ${ZOOM <= 1 ? 'disabled' : ''}>−</button><button class="lnk zm" type="button" data-tl="zin" aria-label="Acercar" ${ZOOM >= 8 ? 'disabled' : ''}>+</button></span></div>${estilosHTML()}`;
+}
+function rulerHTML(tb) {
+  const step = tb / ZOOM > 64 ? 8 : tb / ZOOM > 24 ? 4 : tb / ZOOM > 10 ? 2 : 1; let h = '';
+  for (let b = 0; b < tb; b += step) h += `<span style="left:${b / tb * 100}%">${b + 1}</span>`;
+  return `<div class="ar rul"><div class="th lbl"><small>Compás</small></div><div class="ruler" data-ruler>${h}</div></div>`;
+}
+function bindLanes() {
   const box = $('arr'); let dr = null;
+  box.addEventListener('click', e => {
+    const t = e.target.closest('[data-tl]'); if (t && TLOPS[t.dataset.tl]) { TLOPS[t.dataset.tl](); return; }
+    const es = e.target.closest('[data-estilo]'); if (es) { applyEstilo(es.dataset.estilo); return; }
+    const ru = e.target.closest('[data-ruler]'); if (ru) { const r = ru.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / r.width * total(), 0, total() - .01)); return; }
+    const ln = e.target.closest('.lane'); if (!ln || e.target.closest('.blk')) return;
+    const el = T.els.find(x => x.id === ln.dataset.lane); if (!el) return;
+    const r = ln.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / r.width * total(), 0, total() - .01));
+    if (SELB) selBlk(el, null);
+    if (cur !== el.id) { cur = el.id; renderEd(); document.querySelectorAll('#arr .tr').forEach(x => x.classList.toggle('cur', x.dataset.el === cur)); }
+  });
+  box.addEventListener('dblclick', e => {
+    const ln = e.target.closest('.lane'); if (!ln) return;
+    const el = T.els.find(x => x.id === ln.dataset.lane); if (!el) return;
+    const r = ln.getBoundingClientRect(), at = snapB((e.clientX - r.left) / r.width * total(), isClipEl(el)), bd = e.target.closest('.blk');
+    if (bd) { const b = blkOf(el, bd.dataset.b); let nb; change(() => { nb = b && cortarEn(el, b, at); }, null, reTL); if (nb) selBlk(el, nb.id); say(nb ? 'Cortaste el bloque ahí' : 'Muy cerca de la orilla'); return; }
+    if (isClipEl(el)) { CLIPOPS.cadd(el); return; }
+    const a0 = Math.floor((e.clientX - r.left) / r.width * total()), sc = secAt(a0), len = sc ? Math.min(4, sc.start + sc.s.bars - a0) || 4 : 4;
+    let n; change(() => { n = { id: uid('r'), at: a0, len }; el.regs.push(n); el.regs.sort((x, y) => x.at - y.at); }, null, reTL); selBlk(el, n.id);
+    say(`Dibujaste un bloque de ${len} compases para ${el.name}`);
+  });
   box.addEventListener('pointerdown', e => {
-    const sp = e.target.closest('.clrow span[data-c]'); if (!sp || e.button > 0) return;
-    const row = sp.closest('.clrow'), el = T.els.find(x => x.id === row.dataset.clrow), c = el && el.clips.find(x => x.id === sp.dataset.c); if (!c) return;
+    const bd = e.target.closest('.lane .blk'); if (!bd || e.button > 0) return;
+    const ln = bd.closest('.lane'), el = T.els.find(x => x.id === ln.dataset.lane), b = el && blkOf(el, bd.dataset.b); if (!b) return;
     e.preventDefault();
-    dr = { el, c, sp, x0: e.clientX, at0: c.at, w: row.getBoundingClientRect().width || 1, tb: total(), moved: false, id: e.pointerId };
-    try { sp.setPointerCapture(e.pointerId); } catch (_) {}
+    selBlk(el, b.id);
+    if (cur !== el.id) { cur = el.id; renderEd(); document.querySelectorAll('#arr .tr').forEach(x => x.classList.toggle('cur', x.dataset.el === cur)); }
+    const h = e.target.classList, kind = h.contains('bh') ? (h.contains('l') ? 'l' : 'r') : 'm';
+    dr = { el, b, bd, kind, x0: e.clientX, o: Object.assign({}, b), w: ln.getBoundingClientRect().width || 1, tb: total(), moved: false, id: e.pointerId, buf: isClipEl(el) ? A.SAMPLES.get(el.sname) : null };
+    try { bd.setPointerCapture(e.pointerId); } catch (_) {}
   });
   box.addEventListener('pointermove', e => {
     if (!dr || e.pointerId !== dr.id) return;
     const dx = e.clientX - dr.x0; if (!dr.moved && Math.abs(dx) < 3) return; dr.moved = true;
-    dr.c.at = clamp(clipSnap(dr.el, dr.at0 + dx / dr.w * dr.tb), 0, dr.tb - .25); dr.sp.style.left = dr.c.at / dr.tb * 100 + '%';
+    const { el, b, o, tb, kind } = dr, clip = isClipEl(el), cps = CPS(), db = dx / dr.w * tb, fino = clip || e.altKey;
+    if (kind === 'm') b.at = clamp(snapB(o.at + db, fino), 0, Math.max(0, tb - blkLen(el, o)));
+    else if (!clip) {
+      if (kind === 'l') { const at = clamp(snapB(o.at + db, fino), 0, o.at + o.len - .25); b.len = o.len + (o.at - at); b.at = at; }
+      else b.len = clamp(snapB(o.at + o.len + db, fino) - o.at, .25, tb - o.at);
+    } else {
+      const dur = dr.buf ? dr.buf.duration : o.off + o.len;
+      if (kind === 'l') { let d = (snapB(o.at + db, true) - o.at) / cps; d = clamp(d, -o.off, o.len - .05); b.at = o.at + d * cps; b.off = o.off + d; b.len = o.len - d; }
+      else b.len = clamp((snapB(o.at + o.len * cps + db, true) - o.at) / cps, .05, dur - o.off);
+      b.fi = Math.min(b.fi || 0, b.len); b.fo = Math.min(b.fo || 0, b.len - b.fi);
+    }
+    dr.bd.style.left = b.at / tb * 100 + '%'; dr.bd.style.width = blkLen(el, b) / tb * 100 + '%';
   });
   const fin = e => {
     if (!dr || (e && e.pointerId !== dr.id)) return;
-    const { el, c, at0, moved } = dr; dr = null;
-    el._csel = c.id; if (cur !== el.id) cur = el.id;
-    if (!moved) { el._scrolled = null; renderArr(); renderEd(); return; }
-    const at = c.at; c.at = at0; el._scrolled = null;
-    change(() => { c.at = at; }, null, reClips);
+    const { el, b, o, moved } = dr; dr = null;
+    if (!moved) { if (isClipEl(el)) { el._scrolled = null; renderEd(); } return; }
+    const now = Object.assign({}, b); Object.assign(b, o);
+    change(() => Object.assign(b, now), null, reTL);
   };
   box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
+  box.addEventListener('scroll', () => layoutArr(), { passive: true });
 }
+
 function bindClips() {
-  bindClipRow();
   const box = $('ed');
   let dr = null;
   box.addEventListener('pointerdown', e => {
@@ -792,10 +967,10 @@ function edHTML(el) {
   const d = EL[el.type], gl = (GROUPS.find(g => g[0] === d.g) || ['', ''])[1];
   let main = '', side = '';
   if (d.snd.length > 1) main += `<div class="erow top"><span class="lab">Sonido</span><div class="seg">${d.snd.map(([k, n]) => `<button type="button" data-a="inst" data-v="${k}" aria-pressed="${el.inst === k}">${n}</button>`).join('')}</div></div>`;
-  if (d.kind === 'drum') main += `<div class="erow"><span class="lab">Patrón</span>${vr(`${el.v + 1} de ${d.steps.length}`)}</div>${stepsHTML(el, 'Pasos de ' + el.name)}`;
+  if (d.kind === 'drum') main += `<div class="erow"><span class="lab">Patrón</span>${vr(`${el.v + 1} de ${d.steps.length}`, '<button class="dice" type="button" data-a="rnd">Al azar</button>')}</div>${stepsHTML(el, 'Pasos de ' + el.name)}`;
   if (d.kind === 'mel' || d.kind === 'gen') {
     const v = d.vars[clamp(el.v, 0, d.vars.length - 1)];
-    main += `<div class="erow"><span class="lab">${d.kind === 'gen' ? 'Densidad' : 'Patrón'}</span>${vr(v[0], d.kind === 'gen' ? `<button class="dice" type="button" data-a="seed">Otra ${d.long ? 'frase' : 'melodía'}</button>` : '')}</div>`;
+    main += `<div class="erow"><span class="lab">${d.kind === 'gen' ? 'Densidad' : 'Patrón'}</span>${vr(v[0], d.kind === 'gen' ? `<button class="dice" type="button" data-a="seed">Otra ${d.long ? 'frase' : 'melodía'}</button>` : '<button class="dice" type="button" data-a="rnd">Al azar</button>')}</div>`;
     if (d.vowel) main += `<div class="erow"><span class="lab">Vocal</span><div class="seg">${['a', 'e', 'i', 'o', 'u'].map(x => `<button type="button" data-a="vowel" data-v="${x}" aria-pressed="${el.vowel === x}">${x}</button>`).join('')}</div></div>`;
     main += isRoll(el) ? rollHTML(el) : `<div class="roll"><canvas></canvas></div>${octHTML(el)}`;
   }
@@ -890,6 +1065,7 @@ function bindEd() {
     if (a === 'oct') change(() => { el.oct = clamp((el.oct || 0) + +b.dataset.v, -2, 2); }, null, re);
     if (a === 'clear') change(() => { el.notes = null; }, null, re);
     if (a === 'seed') change(() => { el.seed = (Math.random() * 1e9) | 0; el.notes = null; }, null, re);
+    if (a === 'rnd') { rndEl(el); return; }
     if (a === 'vowel') change(() => { el.vowel = b.dataset.v; }, null, re);
     if (a === 'fxreset') { openFx.delete(el.id); change(() => { el.fx = el.fx.pan != null ? { pan: el.fx.pan } : {}; }, null, re); }
     if (a === 'fxp') { const v = FXP.find(x => x[0] === b.dataset.v)[2]; change(() => { el.fx = Object.assign({}, v, el.fx.pan != null ? { pan: el.fx.pan } : {}); }, null, re); }
@@ -1130,7 +1306,7 @@ function paint(id, v) { const d = SL.find(x => x[0] === id), p = (v - d[2]) / (d
 function renderSide() {
   $('roots').innerHTML = ROOTS.map(r => `<button type="button" data-v="${r}" aria-pressed="${T.root === r}">${r}</button>`).join('');
   $('scale').innerHTML = SCALES.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${T.scale === k}">${n}</button>`).join('');
-  $('prog').innerHTML = PROGS.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${T.prog === k}">${n}</button>`).join('');
+  $('prog').innerHTML = PROGS.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${T.prog === k}">${n}</button>`).join('') + (T.progStr ? `<button type="button" data-v="azar" aria-pressed="${T.prog === 'azar'}">Del estilo</button>` : '');
   $('trans').checked = T.trans; $('vin').checked = T.vinyl; $('mOn').checked = T.master.on;
   $('mChar').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === T.master.char));
   paint('amt', T.master.amt); for (const k of ['rev', 'dly', 'low', 'high', 'filt']) paint(k, T.mix[k]);
@@ -1563,12 +1739,15 @@ function bindKeys() {
     if (inField) return;
     if (e.code === 'Space' && !mod) { e.preventDefault(); toggle(); return; }
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+    if (mod && e.key.toLowerCase() === 'e') { e.preventDefault(); TLOPS.split(); }
+    if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); TLOPS.dup(); }
+    if (!mod && (e.key === 'Delete' || e.key === 'Backspace') && SELB) { e.preventDefault(); TLOPS.del(); }
   });
 }
 function start0(data) {
   data = data || {};
   const th = lsGet(TMK, null); applyTheme(th || undefined);
-  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour(); bindHola(); bindClips();
+  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour(); bindHola(); bindClips(); bindLanes(); bindVista();
   $('play').addEventListener('click', toggle);
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo);
   $('more').addEventListener('click', e => { if (e.target.closest('.menu button') && e.target.id !== 'del') $('more').open = false; });
@@ -1595,6 +1774,22 @@ function leave() {
 }
 function tourAuto() {
   if (!lsGet(TOURK, false)) setTimeout(() => { if (tourI < 0 && document.visibilityState === 'visible' && !$('addOv').classList.contains('on') && !$('hola').classList.contains('on')) requestAnimationFrame(() => requestAnimationFrame(() => tourOpen(0))); }, still.matches ? 200 : 600);
+}
+// ---------- vista: completa (todo se ve, la página baja) o fija (el estudio llena la pantalla) y paneles plegables ----------
+function bindVista() {
+  const VK = 'codedaw-vista', PK = 'codedaw-plegados', b = $('vista');
+  const poner = v => { document.body.classList.toggle('fija', v === 'fija'); b.textContent = v === 'fija' ? 'Vista: fija' : 'Vista: completa'; requestAnimationFrame(() => { layoutArr(); drawDial(); }); };
+  poner(lsGet(VK, 'completa'));
+  b.addEventListener('click', () => { const v = document.body.classList.contains('fija') ? 'completa' : 'fija'; lsSet(VK, v); poner(v); say(v === 'fija' ? 'Vista fija: el estudio llena la pantalla y cada panel baja por su cuenta' : 'Vista completa: todo se ve y la página baja'); });
+  const secs = [...document.querySelectorAll('.side>section')], pl = lsGet(PK, []);
+  secs.forEach((sc, i) => {
+    const h = sc.querySelector('h2'); if (!h) return;
+    h.setAttribute('role', 'button'); h.tabIndex = 0;
+    const set = on => { sc.classList.toggle('plegada', on); h.setAttribute('aria-expanded', String(!on)); };
+    set(Array.isArray(pl) && pl.includes(i));
+    const tog = () => { set(!sc.classList.contains('plegada')); lsSet(PK, secs.map((x, j) => x.classList.contains('plegada') ? j : -1).filter(j => j >= 0)); if (!sc.classList.contains('plegada')) requestAnimationFrame(drawDial); };
+    h.addEventListener('click', tog); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+  });
 }
 // ---------- bienvenida: te saluda y te pregunta si sigues con una canción o empiezas otra ----------
 const vacia = t => !t.els.length && !t.named;
