@@ -1,7 +1,7 @@
 /* /sintetiko: landing de Sintétiko Lab con el sistema del sitio (header, footer, fondo, Instrument Serif, kicker mono,
    rojo de la marca, botones .hm-chip y preguntas .hm-faq). Lo de rollo (grano, fuga de luz, tira de negativo, marcos,
    fecha de desechable) va solo dentro de las piezas del producto. JS en assets/sintetiko-landing.js. */
-body.sk{--ring:color-mix(in srgb,var(--ink) 12%,transparent);--edge:#E8893A;--stamp:#FF8C32;--hand:"Caveat","Bradley Hand",cursive;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace}
+body.sk{--ring:color-mix(in srgb,var(--ink) 12%,transparent);--edge:#0EA5A4;--stamp:#1FD1B4;--hand:"Caveat","Bradley Hand",cursive;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace}
 body.sk .hm-wrap{max-width:1080px}
 .sk em{font-family:var(--serif,"Instrument Serif",Georgia,serif);font-style:italic;font-weight:400;color:var(--g,#C8361F)}
 .sk-k{margin:0;font:600 11.5px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
@@ -165,14 +165,14 @@ html.rv-on .sk [data-rv].in{opacity:1;animation:skUp .9s cubic-bezier(.22,1,.36,
 
 /* ================= Identidad propia de Sintétiko Lab =================
    Lo mismo que trae el editor: Figtree, gris cálido de laboratorio (#ECEBE7 / #F8F7F4), tinta #161616,
-   botones de píldora sin sombra dura, el naranja de la fecha de desechable (#D9661A con brillo) y la
+   botones de píldora sin sombra dura, el verde cian del logo (#3EE08F a #16B8E8) y la
    letra Share Tech Mono de esa fecha para etiquetas. Ya no usa el encabezado ni el pie del sitio. */
-body.hm.sk{--bg:#ECEBE7;--card:#F8F7F4;--ink:#161616;--mut:#6B6A66;--ring:#DEDCD5;--g:#D9661A;--stamp:#FF8C32;--sans:"Figtree",system-ui,-apple-system,sans-serif;--serif:"Figtree",system-ui,-apple-system,sans-serif;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace;--mono:"Share Tech Mono",ui-monospace,Menlo,monospace;background:var(--bg);font-family:var(--sans);color:var(--ink)}
-body.sk ::selection{background:#FFD2A6}
-.sk em{font-style:normal;font-weight:inherit;color:var(--g)}
+body.hm.sk{--bg:#ECEBE7;--card:#F8F7F4;--ink:#161616;--mut:#6B6A66;--ring:#DEDCD5;--g:#0B9A94;--stamp:#1FD1B4;--sans:"Figtree",system-ui,-apple-system,sans-serif;--serif:"Figtree",system-ui,-apple-system,sans-serif;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace;--mono:"Share Tech Mono",ui-monospace,Menlo,monospace;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+body.sk ::selection{background:#C4F2E6}
+.sk em{font-style:normal;font-weight:inherit;color:#0EA5A4}
 .sk-h1,.sk h2{font-weight:650!important;letter-spacing:-.045em!important}
 .sk-h1{font-size:clamp(40px,5.4vw,76px)}
-.sk-k{font:400 13px/1 var(--tech);letter-spacing:.08em;color:var(--g);text-shadow:0 0 8px rgba(255,140,50,.45)}
+.sk-k{font:400 13px/1 var(--tech);letter-spacing:.08em;color:var(--g);text-shadow:0 0 8px rgba(31,209,180,.35)}
 .marq-c,.steps span,.co b,.ba-pend p span{font-family:var(--tech)!important;font-weight:400!important}
 .sk .f{background:var(--card);border-color:var(--ring)}
 .sk .vis{background:#EFEEEA}
@@ -180,8 +180,8 @@ body.sk ::selection{background:#FFD2A6}
 /* Botones: píldora como en el editor */
 body.hm.sk .hm-chip{border:0;border-radius:999px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #CFCDC6;font-weight:560;transition:transform .3s cubic-bezier(.22,1,.36,1),background .2s}
 body.hm.sk a.hm-chip:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px var(--ink)}
-body.hm.sk .hm-chip.dark{background:var(--ink);color:#F8F7F4;box-shadow:0 10px 24px -12px rgba(217,102,26,.55)}
-body.hm.sk a.hm-chip.dark:hover{box-shadow:0 14px 30px -12px rgba(217,102,26,.7)}
+body.hm.sk .hm-chip.dark{background:var(--ink);color:#F8F7F4;box-shadow:0 10px 24px -12px rgba(20,184,166,.5)}
+body.hm.sk a.hm-chip.dark:hover{box-shadow:0 14px 30px -12px rgba(20,184,166,.65)}
 body.hm.sk .hm-chip:active{transform:scale(.96)}
 
 /* Barra de arriba propia */
@@ -189,7 +189,7 @@ body.hm.sk .hm-chip:active{transform:scale(.96)}
 .sk-tb a{color:var(--ink);text-decoration:none}
 .sk-logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-.03em}
 .sk-logo svg{width:26px;height:26px;display:block}
-.sk-logo small{font:400 12px/1 var(--tech);letter-spacing:.12em;color:var(--g);text-shadow:0 0 6px rgba(255,140,50,.45);padding:4px 6px 3px;border-radius:5px;background:#fff;transform:translateY(-1px)}
+.sk-logo small{font:400 12px/1 var(--tech);letter-spacing:.12em;color:var(--g);text-shadow:0 0 6px rgba(31,209,180,.35);padding:4px 6px 3px;border-radius:5px;background:#fff;transform:translateY(-1px)}
 .sk-tb-r{display:flex;align-items:center;gap:16px;font-size:13.5px}
 .sk-tb-r .por{color:var(--mut)}
 .sk-tb-r .por:hover{color:var(--ink)}
