@@ -1,0 +1,19 @@
+/* /terminos y /privacidad: páginas legales con el sistema del sitio */
+.lgl{max-width:760px;margin:0 auto;padding:clamp(36px,8vh,80px) 0 0}
+.lgl-k{margin:0;font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
+.lgl-head h1{margin:14px 0 0;font-family:var(--serif,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1;letter-spacing:-.025em}
+.lgl-fecha{margin:14px 0 0;font:500 13px/1.4 "IBM Plex Mono",ui-monospace,monospace;color:var(--mut)}
+.lgl-lead{margin:14px 0 0;font-size:17px;line-height:1.6;color:var(--mut)}
+.lgl-toc{margin:32px 0 0;padding:16px 20px;border:1px solid var(--ink);border-radius:16px;background:var(--card,#fff)}
+.lgl-toc p{margin:0 0 8px;font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.lgl-toc ol{margin:0;padding-left:1.3em;columns:2;column-gap:28px;font-size:14.5px;line-height:1.7}
+.lgl-toc a{color:var(--ink)}
+.lgl-body section{scroll-margin-top:90px;margin-top:40px}
+.lgl-body h2{margin:0 0 10px;font-size:22px;font-weight:700;letter-spacing:-.015em}
+.lgl-body p,.lgl-body li{font-size:16px;line-height:1.65}
+.lgl-body p{margin:0 0 12px}
+.lgl-body ul{margin:0 0 12px;padding-left:1.2em}
+.lgl-body li{margin:0 0 6px}
+.lgl-body a{color:var(--ink);text-decoration-color:var(--g,#C8361F);text-underline-offset:3px}
+.sf-legal a{color:inherit}
+@media (max-width:600px){.lgl-toc ol{columns:1}}
