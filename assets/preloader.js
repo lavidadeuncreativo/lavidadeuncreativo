@@ -1,4 +1,4 @@
-/* Preloader: "¿Vas a desperdiciar otro día?" en el inicio y "¿Tiempo para leer?" en el blog, palabra por palabra y una cortina que sube.
+/* Preloader: "Humain made." en blanco en el inicio y "¿Tiempo para leer?" en negro en el blog, palabra por palabra y una cortina que sube.
    Sale una vez por visita, dura menos de 3 s, se salta con clic o tecla y no aparece con "reducir movimiento". */
 (function () {
   "use strict";
@@ -8,21 +8,23 @@
   try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  /* Colores: inicio en blanco (como el fondo de la página, así no hay destello), blog en negro */
+  var bg = isBlog ? "#0f0f0e" : "#fff", ink = isBlog ? "#f4f1ea" : "#111", acc = isBlog ? "inherit" : "#C8361F", mut = isBlog ? "#8d8a83" : "#6b6b6b";
   html.classList.add("pl-on");
   var st = d.createElement("style");
   st.textContent =
     "html.pl-on body{visibility:hidden;overflow:hidden}" +
-    ".pl{visibility:visible;position:fixed;inset:0;z-index:2147483645;background:#0f0f0e;color:#f4f1ea;display:grid;place-items:center;padding:6vw;" +
+    ".pl{visibility:visible;position:fixed;inset:0;z-index:2147483645;background:" + bg + ";color:" + ink + ";display:grid;place-items:center;padding:6vw;" +
     "transition:transform 1s cubic-bezier(.76,0,.24,1);will-change:transform}" +
     ".pl.up{transform:translateY(-100%)}" +
     ".pl p{margin:0;white-space:nowrap;text-align:center;font:400 min(7.4vw,76px)/1 Figtree,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.04em}" +
-    ".pl p em{font-family:\"Instrument Serif\",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em}" +
+    ".pl p em{font-family:\"Instrument Serif\",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.02em;color:" + acc + "}" +
     ".pl .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em .02em .1em;margin:-.04em -.02em -.1em}" +
     ".pl .w>span{display:inline-block;transform:translateY(110%) rotate(4deg);filter:blur(8px);opacity:0;" +
     "transition:transform 1s cubic-bezier(.16,1,.3,1),filter .8s ease,opacity .5s ease}" +
     ".pl.go .w>span{transform:none;filter:none;opacity:1}" +
     ".pl.out .w>span{transform:translateY(-40%);opacity:0;filter:blur(6px);transition-duration:.6s}" +
-    ".pl small{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:500 12px/1 Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .6s .9s;color:#8d8a83}" +
+    ".pl small{position:absolute;bottom:28px;left:0;right:0;text-align:center;font:500 12px/1 Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .6s .9s;color:" + mut + "}" +
     ".pl.go small{opacity:1}";
   d.head.appendChild(st);
 
@@ -30,7 +32,7 @@
   try { en = localStorage.getItem("lang") === "en"; } catch (e) {}
   var words = isBlog
     ? (en ? [["Time", 0], ["to", 1], ["read?", 1]] : [["¿Tiempo", 0], ["para", 1], ["leer?", 1]])
-    : (en ? [["Wasting", 0], ["another", 1], ["day?", 1]] : [["¿Vas", 0], ["a", 0], ["desperdiciar", 0], ["otro", 1], ["día?", 1]]);
+    : [["Humain", 0], ["made.", 1]];
   var done = false, pl;
 
   function finish() {

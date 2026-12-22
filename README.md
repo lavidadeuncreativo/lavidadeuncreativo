@@ -124,3 +124,6 @@
 - "Lo último en el blog": dial tipo sundial (`assets/dial.js`). Se arma solo con la lista `<ol>` del HTML (máximo 10); el título corto sale de `data-corto` o, si no hay, de lo que va antes de los dos puntos. Gira con el scroll de la página: la sección queda fija (sticky) y cada 190 px de scroll (150 en celular) pasa al siguiente; no intercepta la rueda. Arrastre, clic y flechas mueven el scroll. Si la pantalla es muy baja para fijarlo, gira solo cada 4.5 s.
 - Portadas del dial: usa `data-portada` de cada artículo (su imagen para compartir de 1200x630); si no hay, la miniatura.
 - Después del blog: bloque "La comunidad" con su propio formulario (`form[data-kit]`) y "Preguntas frecuentes" con `<details>`. Las preguntas están también en el schema `FAQPage` del `<head>`: si cambias una, cámbiala en los dos lugares.
+
+## Preloader del inicio (dic 2026)
+- **Preloader** (`assets/preloader.js`): en el inicio dice "Humain made." en fondo blanco (#fff, igual que la página, así no hay destello) con "made." en el rojo de la marca. El del blog sigue en negro con "¿Tiempo para leer?". Si cambias el JS, sube el `?v=` en `index.html` y `blog/index.html`.
