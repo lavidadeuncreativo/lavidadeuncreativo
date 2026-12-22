@@ -20,7 +20,9 @@
         io.unobserve(e.target);
       });
     }, { threshold: 0.12 });
-    $$("[data-rv-grupo]").forEach(function (g) { io.observe(g); });
+    /* Espera a que se vaya la precarga, para que la entrada se vea */
+    var observar = function () { $$("[data-rv-grupo]").forEach(function (g) { io.observe(g); }); };
+    if (window.__skPreDone || !html.classList.contains("skp-on")) observar(); else window.addEventListener("sk:listo", observar, { once: true });
   }
 
   /* ---------- Grano de película: 4 cuadros de ruido que se alternan a 12 por segundo ---------- */
@@ -106,10 +108,71 @@
     el.textContent = "'" + String(f.getFullYear()).slice(2) + " " + p(f.getMonth() + 1) + " " + p(f.getDate());
   });
 
-  /* ---------- Antes y después ---------- */
+  /* ---------- Antes y después: se arrastra; la primera vez que aparece hace un barrido lento para que se note ---------- */
   $$("[data-ba]").forEach(function (ba) {
     var r = ba.querySelector("input[type=range]"); if (!r) return;
+    var tocado = false;
     function poner() { ba.style.setProperty("--p", r.value + "%"); }
-    r.addEventListener("input", poner); poner();
+    r.addEventListener("input", function () { tocado = true; poner(); });
+    r.addEventListener("pointerdown", function () { tocado = true; });
+    poner();
+    if (reduce || !("IntersectionObserver" in window)) return;
+    var io2 = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io2.disconnect();
+      var pasos = [50, 76, 26, 50], dur = 3600, t0 = 0;
+      function suave(x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+      function cuadro(t) {
+        if (tocado) return;
+        if (!t0) t0 = t;
+        var k = Math.min(1, (t - t0) / dur), tramo = Math.min(2, Math.floor(k * 3)), f = suave(k * 3 - tramo);
+        r.value = (pasos[tramo] + (pasos[tramo + 1] - pasos[tramo]) * f).toFixed(1); poner();
+        if (k < 1) requestAnimationFrame(cuadro);
+      }
+      setTimeout(function () { requestAnimationFrame(cuadro); }, 700);
+    }, { threshold: 0.5 });
+    io2.observe(ba);
   });
+
+  /* ---------- Revelado: las fotos aparecen como en la charola, una tras otra ---------- */
+  (function () {
+    var fs = $$("[data-revela]"); if (!fs.length) return;
+    if (reduce || !html.classList.contains("rv-on")) { fs.forEach(function (f) { f.classList.add("revelado"); }); return; }
+    var cola = 0, ultima = 0;
+    var io3 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io3.unobserve(e.target);
+        var ahora = Date.now(); if (ahora - ultima > 600) cola = 0; ultima = ahora;
+        setTimeout(function () { e.target.classList.add("revelado"); }, 250 + cola++ * 160);
+      });
+    }, { threshold: 0.25 });
+    fs.forEach(function (f) { io3.observe(f); });
+  })();
+
+  /* ---------- El nombre del rollo en el encabezado cambia despacio ---------- */
+  $$("[data-ciclo]").forEach(function (el) {
+    var nombres = el.getAttribute("data-ciclo").split("|"), i = 0;
+    if (reduce || nombres.length < 2) return;
+    setInterval(function () {
+      if (oculto) return;
+      el.classList.add("fuera");
+      setTimeout(function () { i = (i + 1) % nombres.length; el.textContent = nombres[i]; el.classList.toggle("fuera", false); }, 450);
+    }, 2600);
+  });
+
+  /* ---------- La captura del editor se acerca un poco al hacer scroll ---------- */
+  (function () {
+    var f = d.querySelector("[data-acerca]"); if (!f || reduce) return;
+    var pend = false;
+    function calc() {
+      pend = false;
+      var r = f.getBoundingClientRect(), vh = window.innerHeight;
+      var k = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.75)));
+      f.style.setProperty("--acerca", (0.94 + 0.06 * k).toFixed(4));
+    }
+    window.addEventListener("scroll", function () { if (!pend) { pend = true; requestAnimationFrame(calc); } }, { passive: true });
+    window.addEventListener("resize", calc);
+    calc();
+  })();
 })();

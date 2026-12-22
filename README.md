@@ -132,4 +132,6 @@
 - `sintetiko/index.html` + `assets/sintetiko.css` + `assets/sintetiko-landing.js`. Usa el sistema del sitio (header, footer, fondo, Instrument Serif, kicker mono, rojo de la marca, `.hm-chip`, `.hm-sec`, `.hm-faq`, `.hm-unete`); lo de rollo va solo dentro de las piezas del producto. El editor sigue en `/sintetiko-lab`, sin cambios: la landing solo lleva a él.
 - Toques del editor: grano y fuga de luz sobre la captura, tira de negativo con los 25 rollos, íconos reales de los 7 marcos, letra a mano (Caveat) y la fecha naranja de desechable (Share Tech Mono).
 - Los rollos, sus descripciones y los marcos se copiaron de `sintetiko-lab/app.js` (LOOKS y FRAMES). Si agregas un look o un marco, cámbialo también aquí (selector, tira, preguntas y schema).
-- **Pendiente:** el antes y después espera las fotos de Isra. El bloque `.ba-pend` tiene en un comentario el HTML listo (`[data-ba]` con dos imágenes del mismo tamaño y un deslizador).
+- **Antes y después:** `sintetiko-combi-antes.jpg` es IMG_1902 (la original) y `sintetiko-combi-despues.jpg` es IMG_1969 (editada), recortadas igual para que coincidan. El deslizador hace un barrido lento la primera vez que aparece.
+- **Galería:** fotos de Isra editadas con Sintétiko Lab (`sintetiko-g-*.jpg`, 1400 px, sin datos EXIF). Aparecen con efecto de revelado (`data-revela`).
+- **Precarga propia:** `assets/sintetiko-pre.js` (contador de cuadros de 21 a 24 sobre una tira de negativo y un destello cálido). La de "Humain made." es solo del inicio.
