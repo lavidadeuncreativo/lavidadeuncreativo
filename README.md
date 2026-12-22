@@ -95,3 +95,11 @@
 - **Exportar en 4K:** el lado largo queda en 3840 px (máximo 16 MP, el límite de los iPhone). Si la foto se agrandó, se le suma nitidez y se guarda en JPG al 95%.
 - **Grano nítido:** el grano se genera con un mosaico de ruido de 768 px que se repite al tamaño real de la foto (granos de ~1 px, un poco más en fotos de más de 2600 px). Antes se generaba a 1400 px y se estiraba, y en fotos de celular quedaba en manchas.
 - **Guardar en Fotos (celular):** al exportar se abre la hoja de compartir del teléfono con la foto; ahí "Guardar imagen" la deja en Fotos. Una página no puede escribir directo en la galería. Si el teléfono pide otro toque (tarda en revelar), el botón se queda listo con la foto ya revelada.
+
+## SEO, GEO y AEO (checklist por página)
+- `<title>` de 60 caracteres o menos y meta description de 110 a 160.
+- Open Graph completo: og:title, og:description, og:url, og:type, og:image de 1200×630 (con width, height y alt), og:locale es_MX y og:site_name. Twitter: summary_large_image con title, description, image e image:alt.
+- Artículos: article:published_time, article:modified_time y article:author.
+- JSON-LD de los artículos: BlogPosting (author Person con sameAs a Threads, Instagram y LinkedIn; publisher Organization "lavidadeuncreativo" con logo; image como ImageObject; dateModified; mainEntityOfPage), BreadcrumbList y FAQPage, que solo se pone si la página muestra esas preguntas. Las herramientas llevan WebApplication.
+- Un solo `<h1>` por página, imágenes con alt y con width/height, y la URL en sitemap.xml (con lastmod) y en llms.txt.
+- Para revisar todo de un jalón: el script de auditoría está descrito en el PR "SEO, GEO y AEO".
