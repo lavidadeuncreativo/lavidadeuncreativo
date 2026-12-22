@@ -104,3 +104,7 @@
 - JSON-LD de los artículos: BlogPosting (author Person con sameAs a Threads, Instagram y LinkedIn; publisher Organization "lavidadeuncreativo" con logo; image como ImageObject; dateModified; mainEntityOfPage), BreadcrumbList y FAQPage, que solo se pone si la página muestra esas preguntas. Las herramientas llevan WebApplication.
 - Un solo `<h1>` por página, imágenes con alt y con width/height, y la URL en sitemap.xml (con lastmod) y en llms.txt.
 - Para revisar todo de un jalón: el script de auditoría está descrito en el PR "SEO, GEO y AEO".
+- **Curva** (Luz, `S.curve` = [sombras, medios, luces] en 0 a 255): tres puntos que se arrastran arriba o abajo sobre una spline monótona (sin brincos). Curvas listas: Lineal, S suave, S fuerte, Clara, Oscura, Mate. Doble clic regresa a recta.
+- **Claridad** (Luz, `clar`): contraste local de los medios tonos contra una versión muy borrosa de la luz. **Viveza** (Color, `vib`): sube más los colores apagados que los saturados y cuida los tonos de piel.
+- "Borde negro" (el borde quemado de rollo) ahora se llama **Borde de rollo**, para no confundirlo con el Borde liso en negro.
+- Exportar: JPG al 96% en Completa y 4K, 92% en Instagram.

@@ -18,7 +18,7 @@
   var home = [wcol, tools, insp, zoom].filter(Boolean).map(function (el) { return [el, el.parentNode, el.nextSibling]; });
 
   var secs = document.querySelectorAll(".insp .g"), names = ["luz", "color", "efectos"];
-  secs.forEach(function (s, i) { if (names[i]) s.dataset.mt = names[i]; });
+  secs.forEach(function (s, i) { if (!s.dataset.mt && names[i]) s.dataset.mt = names[i]; }); // las secciones ya traen su pestaña
 
   var ICON = {
     looks: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',

@@ -35,8 +35,8 @@ const OLD=['orig','portra160','gold200','superia400','cine800t','desechable','po
 const CATS=[['all','Todos'],['fav','★ Favoritos'],['color','Color'],['diapo','Diapo'],['cine','Cine'],['bn','B/N'],['mine','Míos']];
 const SL=[
  ['k','Intensidad',0,100,100,'dial'],['ang','Enderezar',-45,45,0,'dial'],
- ['exp','Brillo',-100,100,0,'l'],['con','Contraste',-100,100,0,'l'],['hl','Luces',-100,100,0,'l'],['shd','Sombras',-100,100,0,'l'],
- ['temp','Temperatura',-100,100,0,'c'],['tint','Tinte',-100,100,0,'c'],['sat','Saturación',-100,100,0,'c'],['fade','Desvanecer',0,100,0,'c'],
+ ['exp','Brillo',-100,100,0,'l'],['con','Contraste',-100,100,0,'l'],['hl','Luces',-100,100,0,'l'],['shd','Sombras',-100,100,0,'l'],['clar','Claridad',-100,100,0,'l'],
+ ['temp','Temperatura',-100,100,0,'c'],['tint','Tinte',-100,100,0,'c'],['sat','Saturación',-100,100,0,'c'],['vib','Viveza',-100,100,0,'c'],['fade','Desvanecer',0,100,0,'c'],
  ['sharp','Nitidez',0,100,0,'e'],['grain','Grano',0,100,0,'e'],['vig','Viñeta',0,100,0,'e'],['leak','Fuga de luz',0,100,0,'e'],['hal','Halación',0,100,0,'e']
 ];
 const SLM=Object.fromEntries(SL.map(s=>[s[0],s]));
@@ -50,7 +50,7 @@ const FRAMES=[
  ['neg','Negativo','<rect x="3" y="4" width="34" height="24" rx="2" fill="#141414"/><g fill="#E9E5DB"><rect x="6" y="6" width="3" height="3" rx=".6"/><rect x="12" y="6" width="3" height="3" rx=".6"/><rect x="18" y="6" width="3" height="3" rx=".6"/><rect x="24" y="6" width="3" height="3" rx=".6"/><rect x="30" y="6" width="3" height="3" rx=".6"/><rect x="6" y="23" width="3" height="3" rx=".6"/><rect x="12" y="23" width="3" height="3" rx=".6"/><rect x="18" y="23" width="3" height="3" rx=".6"/><rect x="24" y="23" width="3" height="3" rx=".6"/><rect x="30" y="23" width="3" height="3" rx=".6"/></g><rect x="6" y="11" width="28" height="10" fill="#8a8a8a"/>'],
  ['medio','Formato 120','<rect x="7" y="3" width="26" height="26" rx="1" fill="#141414"/><rect x="10" y="6" width="20" height="20" fill="#8a8a8a"/><path d="M10 6h20v20H10z" fill="none" stroke="#141414" stroke-width="1.5" stroke-dasharray="1.5 1"/>'],
  ['slide','Diapositiva','<rect x="5" y="2" width="30" height="28" rx="3" fill="#E6E3DC" stroke="currentColor" stroke-opacity=".3"/><rect x="10" y="8" width="20" height="14" rx="2" fill="currentColor" opacity=".45"/>'],
- ['rough','Borde negro','<rect x="5" y="4" width="30" height="24" fill="#141414"/><path d="M8 7h24v18H8z" fill="#8a8a8a"/><path d="M8 7l2 1 1-1 2 1 2-1 1 1 3-1 2 1 2-1 3 1 2-1 2 1 2-1v2l-1 1 1 2-1 2 1 2-1 2 1 2-1 2 1 2v1l-2-1-2 1-3-1-2 1-2-1-3 1-2-1-2 1-2-1-2 1-2-1-2 1v-2l1-2-1-2 1-2-1-2 1-2-1-2z" fill="none" stroke="#141414" stroke-width="1.2"/>']
+ ['rough','Borde de rollo','<rect x="5" y="4" width="30" height="24" fill="#141414"/><path d="M8 7h24v18H8z" fill="#8a8a8a"/><path d="M8 7l2 1 1-1 2 1 2-1 1 1 3-1 2 1 2-1 3 1 2-1 2 1 2-1v2l-1 1 1 2-1 2 1 2-1 2 1 2-1 2 1 2v1l-2-1-2 1-3-1-2 1-2-1-3 1-2-1-2 1-2-1-2 1-2-1-2 1v-2l1-2-1-2 1-2-1-2 1-2-1-2z" fill="none" stroke="#141414" stroke-width="1.2"/>']
 ];
 const FCOL={white:'#FFFFFF',black:'#111111',cream:'#F1EBDD'};
 const FRN=Object.fromEntries(FRAMES.map(f=>[f[0],f[1]]));
@@ -58,7 +58,7 @@ const pad=n=>String(n).padStart(2,'0');
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const today=()=>{const d=new Date();return `'${String(d.getFullYear()).slice(2)} ${pad(d.getMonth()+1)} ${pad(d.getDate())}`};
 const todayHand=()=>{const d=new Date();return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`};
-const DEF=()=>({look:'orig',mine:null,...Object.fromEntries(SL.map(s=>[s[0],s[4]])),date:false,dateText:today(),frame:'none',fcol:'white',rad:0,size:'full',ar:'orig',crop:{x:0,y:0,w:1,h:1},rot:0,pNote:'',pPlace:'',pDate:todayHand()});
+const DEF=()=>({look:'orig',mine:null,...Object.fromEntries(SL.map(s=>[s[0],s[4]])),date:false,dateText:today(),frame:'none',fcol:'white',rad:0,curve:[64,128,192],size:'full',ar:'orig',crop:{x:0,y:0,w:1,h:1},rot:0,pNote:'',pPlace:'',pDate:todayHand()});
 const PERSONAL=['crop','rot','ang','ar','dateText','size','pNote','pPlace','pDate','mine'];
 const styleOf=s=>{const o={};for(const k in s)if(!PERSONAL.includes(k))o[k]=s[k];return o};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -110,7 +110,7 @@ function uLut(s){
 }
 function pixels(d,f,s){
   const k=s.k/100,fs=f.bw?0:(f.s??1),sh=f.sh||[0,0,0],hi=f.hi||[0,0,0],us=1+s.sat/100;
-  const [LR,LG,LB]=fLut(f),[UR,UG,UB]=uLut(s);
+  const [LR,LG,LB]=fLut(f),[UR,UG,UB]=uLut(s),vb=(s.vib||0)/100,CV=curveLut(s.curve);
   for(let i=0;i<d.length;i+=4){
     const r=d[i],g=d[i+1],b=d[i+2];
     let r1=LR[r],g1=LG[g],b1=LB[b],l=.299*r1+.587*g1+.114*b1;
@@ -119,8 +119,40 @@ function pixels(d,f,s){
     r1+=sh[0]*ws+hi[0]*wh;g1+=sh[1]*ws+hi[1]*wh;b1+=sh[2]*ws+hi[2]*wh;
     r1=UR[cl(r+(r1-r)*k)|0];g1=UG[cl(g+(g1-g)*k)|0];b1=UB[cl(b+(b1-b)*k)|0];
     if(us!==1){l=.299*r1+.587*g1+.114*b1;r1=l+(r1-l)*us;g1=l+(g1-l)*us;b1=l+(b1-l)*us}
+    if(vb){ // Viveza: sube más los colores apagados que los que ya están saturados, y cuida los tonos de piel
+      const mx=Math.max(r1,g1,b1),mn=Math.min(r1,g1,b1),st=(mx-mn)/255,skin=r1>g1&&g1>b1?.5:1;
+      const m=1+vb*(vb>0?(1-st)*skin:1);l=.299*r1+.587*g1+.114*b1;r1=l+(r1-l)*m;g1=l+(g1-l)*m;b1=l+(b1-l)*m}
+    if(CV){r1=CV[cl(r1)|0];g1=CV[cl(g1)|0];b1=CV[cl(b1)|0]}
     d[i]=r1;d[i+1]=g1;d[i+2]=b1;
   }
+}
+// Curva de tonos: pasa por (0,0), tus 3 puntos (sombras, medios, luces) y (255,255), sin brincos (spline monótona)
+let cvKey='',cvLut=null;
+function curveLut(c){
+  if(!c||(c[0]===64&&c[1]===128&&c[2]===192))return null;
+  const key=c.join(',');if(key===cvKey)return cvLut;
+  const X=[0,64,128,192,255],Y=[0,c[0],c[1],c[2],255],n=5,dx=[],m=[],sl=[];
+  for(let i=0;i<n-1;i++){dx[i]=X[i+1]-X[i];sl[i]=(Y[i+1]-Y[i])/dx[i]}
+  m[0]=sl[0];m[n-1]=sl[n-2];
+  for(let i=1;i<n-1;i++)m[i]=sl[i-1]*sl[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/sl[i-1]+(dx[i]+2*dx[i-1])/sl[i]);
+  const L=new Uint8ClampedArray(256);
+  for(let x=0;x<256;x++){let i=x>=192?3:x>=128?2:x>=64?1:0;const h=dx[i],t=(x-X[i])/h,t2=t*t,t3=t2*t;
+    L[x]=(2*t3-3*t2+1)*Y[i]+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*Y[i+1]+(t3-t2)*h*m[i+1]}
+  cvKey=key;cvLut=L;return L;
+}
+// Claridad: contraste local de los medios tonos, comparando cada pixel con una versión muy borrosa de su luz
+function clarity(d,w,h,amt){
+  const sw=Math.max(8,Math.round(w/28)),sh=Math.max(8,Math.round(h/28)),cv=document.createElement('canvas');cv.width=sw;cv.height=sh;
+  const sx=cv.getContext('2d',{willReadFrequently:true}),tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;
+  tmp.getContext('2d').putImageData(new ImageData(d,w,h),0,0);sx.imageSmoothingQuality='high';sx.drawImage(tmp,0,0,sw,sh);
+  const sd=sx.getImageData(0,0,sw,sh).data,SL2=new Float32Array(sw*sh);
+  for(let i=0,p=0;p<sw*sh;p++,i+=4)SL2[p]=.299*sd[i]+.587*sd[i+1]+.114*sd[i+2];
+  const a=amt*.9;
+  for(let y=0;y<h;y++){const fy=Math.min(sh-1.001,Math.max(0,(y+.5)*sh/h-.5)),y0=fy|0,ty=fy-y0;
+    for(let x=0;x<w;x++){const fx=Math.min(sw-1.001,Math.max(0,(x+.5)*sw/w-.5)),x0=fx|0,tx=fx-x0,q=y0*sw+x0;
+      const bl=(SL2[q]*(1-tx)+SL2[q+1]*tx)*(1-ty)+(SL2[q+sw]*(1-tx)+SL2[q+sw+1]*tx)*ty;
+      const i=(y*w+x)*4,L=.299*d[i]+.587*d[i+1]+.114*d[i+2],mid=1-Math.abs(L/127.5-1)**2,add=(L-bl)*a*mid;
+      d[i]+=add;d[i+1]+=add;d[i+2]+=add}}
 }
 let nz=null;
 // Grano: un mosaico de ruido fino que se repite al tamaño REAL de la foto (antes se estiraba y quedaba en manchas).
@@ -233,6 +265,7 @@ function develop(el,w,h,dst,wk,s,opt={}){
   if(opt.raw){dst.width=g.cw;dst.height=g.ch;dst.getContext('2d').drawImage(wk,0,0);return}
   const id=c.getImageData(0,0,g.cw,g.ch),f=FM[s.look]||F[0];pixels(id.data,f,s);
   if(opt.hist)drawHist(id.data);
+  if(Math.abs(s.clar||0)>.5)clarity(id.data,g.cw,g.ch,(s.clar||0)/100);
   const sh=(s.sharp||0)/100+(opt.up||0);if(sh>.005)sharpen(id,g.cw,g.ch,sh);
   c.putImageData(id,0,0);effects(c,g.cw,g.ch,f,s);
   if(opt.full){dst.width=g.cw;dst.height=g.ch;dst.getContext('2d').drawImage(wk,0,0);return}
@@ -518,6 +551,7 @@ function paint(id){
 }
 function sync(){
   SL.forEach(([id,,,,,gp])=>{if(gp!=='dial')paint(id)});
+  drawCurve();
   drawDial();
   $('date').checked=S.date;if(document.activeElement!==$('dateText'))$('dateText').value=S.dateText;
   document.querySelectorAll('#size button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sz===S.size));
@@ -645,7 +679,7 @@ async function saveFile(name,blob){const dl=await dlP;if(dl){await dl.save({file
 const safeName=n=>(String(n).replace(/[^\p{L}\p{N} ._-]/gu,'')||'foto');
 async function render1(rec,s){const im=rec===cur?src:await imgFrom(rec.blob),d=dimsFor(s,im.naturalWidth,im.naturalHeight),o=document.createElement('canvas'),up=d.w/im.naturalWidth;
   // En 4K, si la foto se agrandó, le sumamos nitidez para compensar el suavizado del agrandado
-  develop(im,d.w,d.h,o,document.createElement('canvas'),s,{up:s.size==='k4'&&up>1.05?Math.min(.45,.18*up):0});return new Promise(r=>o.toBlob(r,'image/jpeg',s.size==='k4'?.95:.92))}
+  develop(im,d.w,d.h,o,document.createElement('canvas'),s,{up:s.size==='k4'&&up>1.05?Math.min(.45,.18*up):0});return new Promise(r=>o.toBlob(r,'image/jpeg',s.size==='ig'?.92:.96))}
 // En celular, la foto se manda a la hoja de compartir del teléfono, donde "Guardar imagen" la deja en tus Fotos.
 // (Una página web no puede escribir directo en la galería.) Si el teléfono pide otro toque, el botón queda listo.
 const touchy=matchMedia('(hover:none) and (pointer:coarse)').matches,DLT=()=>touchy&&!inClaude?'Guardar en Fotos':'Descargar';
@@ -712,6 +746,39 @@ async function start(d){
   try{navigator.storage?.persist?.()}catch(e){}
   Promise.all([document.fonts?.load('40px "Share Tech Mono"'),document.fonts?.load('600 40px Caveat')]).then(schedule).catch(()=>{});
 }
+// ---------- Curva: 3 puntos (sombras, medios, luces) que se arrastran hacia arriba o abajo ----------
+const CPRE=[['lin','Lineal',[64,128,192]],['s','S suave',[54,128,202]],['ss','S fuerte',[40,128,216]],['clara','Clara',[80,152,210]],['osc','Oscura',[48,104,176]],['mate','Mate',[78,128,186]]];
+function drawCurve(){
+  const cv=$('curveC');if(!cv||!cv.clientWidth)return;
+  const dpr=Math.min(2,devicePixelRatio||1),W2=cv.clientWidth,H2=cv.clientHeight;cv.width=W2*dpr;cv.height=H2*dpr;
+  const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W2,H2);
+  const ink=getComputedStyle(cv).color,X=v=>v/255*W2,Y=v=>H2-v/255*H2;
+  c.strokeStyle='rgba(128,128,128,.25)';c.lineWidth=1;
+  for(let i=1;i<4;i++){c.beginPath();c.moveTo(X(i*64),0);c.lineTo(X(i*64),H2);c.moveTo(0,Y(i*64));c.lineTo(W2,Y(i*64));c.stroke()}
+  c.setLineDash([3,4]);c.beginPath();c.moveTo(0,H2);c.lineTo(W2,0);c.stroke();c.setLineDash([]);
+  const L=curveLut(S.curve);c.strokeStyle=ink;c.lineWidth=2;c.beginPath();
+  for(let x=0;x<256;x++){const y=L?L[x]:x;x?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y))}c.stroke();
+  (S.curve||[64,128,192]).forEach((v,i)=>{c.beginPath();c.arc(X((i+1)*64),Y(v),6,0,7);c.fillStyle=ink;c.fill();c.beginPath();c.arc(X((i+1)*64),Y(v),3,0,7);c.fillStyle=getComputedStyle(cv).backgroundColor||'#fff';c.fill()});
+  const on=CPRE.find(p=>p[2].join()===(S.curve||[]).join());
+  document.querySelectorAll('#cpre [data-cp]').forEach(b=>b.setAttribute('aria-pressed',!!on&&b.dataset.cp===on[0]));
+}
+function initCurve(){
+  const cv=$('curveC');if(!cv)return;
+  $('cpre').innerHTML=CPRE.map(([k,n])=>`<button type="button" data-cp="${k}">${n}</button>`).join('');
+  $('cpre').addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(!b)return;S.curve=[...CPRE.find(p=>p[0]===b.dataset.cp)[2]];sync();changed()});
+  let drag=null;
+  // Se agarra el punto más cercano a donde tocas (en horizontal) y se mueve arriba o abajo
+  cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width*255;
+    const i=Math.max(0,Math.min(2,Math.round(fx/64)-1));drag={i,y0:e.clientY,v0:S.curve[i],h:r.height};cv.setPointerCapture(e.pointerId);document.body.classList.add('tweak')});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const lo=drag.i?S.curve[drag.i-1]+4:2,hi=drag.i<2?S.curve[drag.i+1]-4:253;
+    const v=Math.round(Math.max(lo,Math.min(hi,drag.v0-(e.clientY-drag.y0)/drag.h*255)));if(v===S.curve[drag.i])return;
+    const nc=[...S.curve];nc[drag.i]=v;S.curve=nc;drawCurve();schedule()});
+  const end=()=>{if(!drag)return;drag=null;document.body.classList.remove('tweak');changed()};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('dblclick',()=>{S.curve=[64,128,192];sync();changed()});
+  new ResizeObserver(drawCurve).observe(cv);
+}
+initCurve();
 window.claude?.hot?.snapshot?.(()=>({id:cur?.id}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
