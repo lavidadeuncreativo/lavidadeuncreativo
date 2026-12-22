@@ -679,7 +679,15 @@ async function saveFile(name,blob){const dl=await dlP;if(dl){await dl.save({file
 const safeName=n=>(String(n).replace(/[^\p{L}\p{N} ._-]/gu,'')||'foto');
 async function render1(rec,s){const im=rec===cur?src:await imgFrom(rec.blob),d=dimsFor(s,im.naturalWidth,im.naturalHeight),o=document.createElement('canvas'),up=d.w/im.naturalWidth;
   // En 4K, si la foto se agrandó, le sumamos nitidez para compensar el suavizado del agrandado
-  develop(im,d.w,d.h,o,document.createElement('canvas'),s,{up:s.size==='k4'&&up>1.05?Math.min(.45,.18*up):0});return new Promise(r=>o.toBlob(r,'image/jpeg',s.size==='ig'?.92:.96))}
+  develop(im,d.w,d.h,o,document.createElement('canvas'),s,{up:s.size==='k4'&&up>1.05?Math.min(.45,.18*up):0});if(!PERMISO.completo)marcaAgua(o);return new Promise(r=>o.toBlob(r,'image/jpeg',s.size==='ig'?.92:.96))}
+// ---------- Club: la versión gratis sale con marca de agua; con cuenta (3 al mes) o Club, completa ----------
+let PERMISO={completo:true};
+async function pedirPermiso(){PERMISO=window.Club?await Club.permiso('sintetiko'):{completo:true};return PERMISO}
+function avisoClub(){if(PERMISO.completo){if(PERMISO.plan==='comunidad'&&PERMISO.restantes!==undefined)setTimeout(()=>say(PERMISO.restantes===1?'Te queda 1 descarga completa este mes':`Te quedan ${PERMISO.restantes} descargas completas este mes`),1600);return}setTimeout(()=>say('Salió con marca de agua. Entra gratis en lavidadeuncreativo.com/club para bajarla limpia'),1600)}
+function marcaAgua(o){const c=o.getContext('2d'),w=o.width,h=o.height,f=Math.max(14,Math.round(Math.min(w,h)*.035)),txt='Sintétiko Lab · lavidadeuncreativo.com/club';
+  c.save();c.font=`600 ${f}px Figtree, system-ui, sans-serif`;c.textBaseline='bottom';c.textAlign='right';const pad=Math.round(f*.9),tw=c.measureText(txt).width;
+  c.fillStyle='rgba(0,0,0,.38)';c.fillRect(w-tw-pad*2,h-f*1.6-pad,tw+pad*2,f*1.6+pad);c.fillStyle='rgba(255,255,255,.92)';c.fillText(txt,w-pad,h-pad*.8);
+  c.globalAlpha=.12;c.translate(w/2,h/2);c.rotate(-Math.PI/7);c.textAlign='center';c.textBaseline='middle';c.font=`700 ${f*2.2}px Figtree, system-ui, sans-serif`;c.fillStyle='#fff';c.fillText('Sintétiko Lab',0,0);c.restore()}
 // En celular, la foto se manda a la hoja de compartir del teléfono, donde "Guardar imagen" la deja en tus Fotos.
 // (Una página web no puede escribir directo en la galería.) Si el teléfono pide otro toque, el botón queda listo.
 const touchy=matchMedia('(hover:none) and (pointer:coarse)').matches,DLT=()=>touchy&&!inClaude?'Guardar en Fotos':'Descargar';
@@ -700,7 +708,8 @@ async function download(){
   btn.disabled=true;btn.textContent='Revelando…';
   try{
     await new Promise(r=>setTimeout(r,30));
-    const blob=await render1(cur||{},S);if(!blob)throw 0;
+    await pedirPermiso();
+    const blob=await render1(cur||{},S);if(!blob)throw 0;avisoClub();
     const fn=safeName(cur?.name||'foto')+'-sintetiko-lab.jpg';
     if(touchy&&!inClaude){btn.disabled=false;btn.textContent=DLT();if(await shareToPhotos(blob,fn))return}
     try{if(await saveFile(fn,blob)){say('Foto descargada');closeExport()}else fallback(blob)}catch(e){if(e?.code==='rate_limited')say('Espera un momento y vuelve a intentar');else if(e?.code!=='declined')fallback(blob)}
@@ -713,7 +722,7 @@ async function zipAll(){
   const btn=$('zipAll');if(!(await dlP)&&inClaude){say('Para bajar el zip, abre esta página en el navegador de tu compu');return}
   btn.disabled=true;
   try{
-    const JSZip=await loadZip(),zip=new JSZip(),names=new Set();
+    const JSZip=await loadZip(),zip=new JSZip(),names=new Set();await pedirPermiso();
     for(let i=0;i<lib.length;i++){
       const r=lib[i];btn.textContent=`Revelando ${i+1} de ${lib.length}…`;
       const s=r===cur?S:{...migrate(r.S),size:S.size},b=await render1(r,s);if(!b)continue;
@@ -721,7 +730,7 @@ async function zipAll(){
     }
     btn.textContent='Armando el zip…';
     const z=await zip.generateAsync({type:'blob'});
-    try{if(await saveFile('sintetiko-lab.zip',z)){say('Zip descargado');closeExport()}}catch(e){if(e?.code==='rate_limited')say('Espera un momento y vuelve a intentar');else if(e?.code!=='declined')say('No se pudo guardar el zip aquí')}
+    try{if(await saveFile('sintetiko-lab.zip',z)){say('Zip descargado');closeExport();avisoClub()}}catch(e){if(e?.code==='rate_limited')say('Espera un momento y vuelve a intentar');else if(e?.code!=='declined')say('No se pudo guardar el zip aquí')}
   }catch(e){say('No pude armar el zip. Revisa tu conexión e intenta de nuevo')}
   btn.disabled=false;btn.textContent=`Todas en .zip (${lib.length})`;
 }

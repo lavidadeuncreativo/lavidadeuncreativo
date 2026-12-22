@@ -165,3 +165,16 @@
 - Efectos de la landing (`codedaw/fx.css`, `codedaw/fx.js`): página toda blanca; logo hecho de código (canvas: la matriz de puntos de "CodeDaw" con caracteres que cambian y se "decodifican" al aparecer), arriba y a todo lo ancho al final con un halo suave; números que cuentan; captura del estudio con cabezal en loop y tiempo, y 9 funciones que se señalan al bajar (lista numerada en celular); onda de puntos en el fondo del hero que sigue el micro solo si la persona toca "Activa el micro" (el audio no sale del navegador). `vercel.json` da `microphone=(self)` también a `/codedaw` para eso. Todo quieto con "reducir movimiento".
 - Las capturas `codedaw/estudio-*.jpg` están recortadas limpias y sin la línea fija del cabezal (la pone `fx.js`).
 
+## Club (suscripciones, dic 2026, vista previa)
+
+Planes: Gratis (todo, pero Sintétiko Lab con marca de agua y CodeDaw con los primeros 30 s), Comunidad (cuenta gratis con correo: 3 descargas completas al mes), Club $99 MXN/mes, Club anual $990 MXN, Fundador $49 MXN/mes para los primeros 50. Página: `/club` (generada con un script; estilos `assets/club.css`, JS `assets/club-pagina.js`).
+
+Cómo funciona:
+- Cuentas con Supabase Auth: enlace por correo, sin contraseña (`/api/club/entrar`). La sesión vive en el navegador (`lvdc-club-sesion`, `assets/club.js`).
+- Antes de cada descarga, Sintétiko Lab y CodeDaw llaman `Club.permiso()`. El servidor (`/api/club/exportar` → función `club_exportar` en Supabase) decide si sale completa y la cuenta. Sin cuenta o si algo falla, sale la versión gratis. Ojo: las herramientas exportan en el navegador, así que alguien que modifique el código de la página podría saltarse la marca de agua; el servidor sí controla el conteo y el plan.
+- Suscripciones con Mercado Pago (preapproval): `/api/club/suscribir` crea la suscripción con el precio del servidor y manda a pagar; `/api/club/webhook` recibe los avisos (firma validada), consulta el estado a Mercado Pago y lo guarda en Supabase; `/api/club/cancelar` cancela.
+- Candado: solo se aceptan tokens de prueba de Mercado Pago (`TEST-`). Para cobrar de verdad hay que poner `CLUB_COBRO_REAL=si` además del token de producción.
+- Base de datos: `supabase/migrations/20261222_club.sql` (tablas `suscripciones` y `exportaciones`, RLS, funciones `club_exportar` y `club_fundadores`). La carpeta `supabase/` y `docs/` no se publican (`.vercelignore`).
+- Variables en Vercel: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` (y `CLUB_COBRO_REAL` solo al salir a producción).
+- Borrador legal: `docs/club-legal-borrador.md`.
+
