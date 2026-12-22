@@ -2,9 +2,10 @@
    Los títulos salen en arco desde un eje en la orilla izquierda, con una regla de marcas que gira con ellos,
    y la tarjeta de la derecha muestra la portada del artículo que queda frente a la aguja.
    Se arma con la lista <ol> que ya está en el HTML (si falla el JS, se ve la lista normal).
-   Se mueve: arrastrando (mouse hacia arriba/abajo, dedo hacia los lados), con clic en un título, con las flechas
-   del teclado y solo, cada pocos segundos, mientras está en pantalla. NO usa la rueda del mouse, así la página
-   siempre sigue bajando normal. Con "reducir movimiento" no se mueve solo y los cambios son directos. */
+   Gira con el scroll de la página: la sección se queda fija (sticky) mientras bajas y cada tramo de scroll pasa al
+   siguiente artículo; al llegar al último, la página sigue normal. No intercepta la rueda, así que nunca se atora.
+   También responde a arrastre, clic en un título y flechas del teclado (todo eso mueve el scroll de la página).
+   Si la pantalla es muy baja para fijarlo, queda sin fijar: se mueve arrastrando y solo cada 4.5 s. */
 (function () {
   "use strict";
   var sec = document.querySelector(".hm-dial-sec");
@@ -56,13 +57,16 @@
   raiz.appendChild(dial); raiz.appendChild(lado); raiz.appendChild(vivo);
   ol.closest(".hm-reads-box").parentNode.insertBefore(raiz, ol.closest(".hm-reads-box"));
   sec.classList.add("dial-on");
+  var pin = el("div", "dl-pin");
+  while (sec.firstChild) pin.appendChild(sec.firstChild);
+  sec.appendChild(pin);
 
   // Precarga de portadas (para que el cambio no espere a la red)
   var nat = {};
   items.forEach(function (it) { if (!it.img) return; var im = new Image(); im.onload = function () { nat[it.img] = [im.naturalWidth, im.naturalHeight]; }; im.src = it.img; });
 
   // ---------- Geometría ----------
-  var G = {};
+  var G = {}, n = items.length;
   function geometria() {
     var chico = window.innerWidth <= 860;
     G.R = chico ? 190 : 300;          // radio donde empiezan los títulos
@@ -77,10 +81,30 @@
     ticks.forEach(function (tk, k) { tk.style.transform = "rotate(" + (k * 3) + "deg) translateX(" + rt + "px)"; });
     its.forEach(function (a, i) { a.style.transform = "rotate(" + (i * G.step) + "deg) translate(" + G.R + "px,-50%)"; });
     G.arc = G.R * G.step * Math.PI / 180; // pixeles de arrastre por título
+    G.tramo = chico ? 150 : 190;               // pixeles de scroll por artículo
+    sec.style.height = "";
+    G.top = Math.max(12, (window.innerHeight - pin.offsetHeight) / 2);
+    G.fijo = pin.offsetHeight <= window.innerHeight - 24;
+    sec.classList.toggle("dl-fijo", G.fijo);
+    pin.style.top = G.fijo ? G.top + "px" : "";
+    if (G.fijo) sec.style.height = (pin.offsetHeight + (n - 1) * G.tramo) + "px";
+  }
+  // En modo fijo, la posición del dial sale del scroll de la página
+  function inicioSec() { return sec.getBoundingClientRect().top + window.scrollY - G.top; }
+  function scrollPara(i) { return inicioSec() + limitar(i) * G.tramo; }
+  function irScroll(i) {
+    if (!G.fijo) return ir(i);
+    window.scrollTo({ top: scrollPara(Math.round(i)), behavior: quieto ? "auto" : "smooth" });
+  }
+  function alScroll() {
+    if (!G.fijo || arrastre) return;
+    var p = (window.scrollY - inicioSec()) / G.tramo;
+    meta = limitar(p);
+    if (!raf) raf = requestAnimationFrame(animar);
   }
 
   // ---------- Estado y movimiento ----------
-  var n = items.length, pos = 0, meta = 0, activo = -1, raf = 0, arrastre = null, ultimoCambio = 0;
+  var pos = 0, meta = 0, activo = -1, raf = 0, arrastre = null, ultimoCambio = 0;
   function limitar(v) { return Math.max(0, Math.min(n - 1, v)); }
   function pintar() {
     arm.style.transform = "rotate(" + (-pos * G.step) + "deg)";
@@ -161,7 +185,7 @@
   function soltar() {
     if (!arrastre) return;
     var v = arrastre.v; arrastre = null; dial.classList.remove("arrastra");
-    if (movido) ir(Math.round(pos + v * 160)); // un "flick" sigue de largo y se acomoda en el título más cercano
+    if (movido) { var dest = Math.round(limitar(pos + v * 160)); pos = meta = dest; irScroll(dest); } // un "flick" sigue de largo y se acomoda en el título más cercano
   }
   window.addEventListener("pointerup", soltar);
   window.addEventListener("pointercancel", soltar);
@@ -170,17 +194,17 @@
     if (movido) { e.preventDefault(); movido = false; return; }
     if (!a) return;
     var i = +a.getAttribute("data-i");
-    if (i !== activo) { e.preventDefault(); pausa(); ir(i); }
+    if (i !== activo) { e.preventDefault(); pausa(); irScroll(i); }
   });
   dial.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
   // ---------- Teclado ----------
   raiz.addEventListener("keydown", function (e) {
     var k = e.key;
-    if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); pausa(); ir(Math.round(meta) + 1); }
-    else if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); pausa(); ir(Math.round(meta) - 1); }
-    else if (k === "Home") { e.preventDefault(); pausa(); ir(0); }
-    else if (k === "End") { e.preventDefault(); pausa(); ir(n - 1); }
+    if (k === "ArrowDown" || k === "ArrowRight") { e.preventDefault(); pausa(); irScroll(Math.round(meta) + 1); }
+    else if (k === "ArrowUp" || k === "ArrowLeft") { e.preventDefault(); pausa(); irScroll(Math.round(meta) - 1); }
+    else if (k === "Home") { e.preventDefault(); pausa(); irScroll(0); }
+    else if (k === "End") { e.preventDefault(); pausa(); irScroll(n - 1); }
     else if (k === "Enter" && e.target === raiz) { location.href = items[activo].href; }
   });
 
@@ -188,7 +212,7 @@
   var visible = false, encima = false, quietoHasta = 0, reloj = 0;
   function pausa() { quietoHasta = performance.now() + 9000; }
   function solo() {
-    if (quieto || !visible || encima || arrastre || document.hidden || performance.now() < quietoHasta) return;
+    if (quieto || G.fijo || !visible || encima || arrastre || document.hidden || performance.now() < quietoHasta) return;
     ir(activo >= n - 1 ? 0 : activo + 1);
   }
   raiz.addEventListener("mouseenter", function () { encima = true; });
@@ -200,10 +224,11 @@
   } else visible = true;
   if (!quieto) reloj = setInterval(solo, 4500);
 
-  geometria(); pintar();
+  geometria(); pintar(); alScroll();
+  window.addEventListener("scroll", alScroll, { passive: true });
   var rs = 0;
   window.addEventListener("resize", function () {
     clearTimeout(rs);
-    rs = setTimeout(function () { geometria(); var i = activo; activo = -1; elegir(i); pintar(); }, 120);
+    rs = setTimeout(function () { geometria(); var i = activo; activo = -1; elegir(i); pintar(); alScroll(); }, 120);
   });
 })();

@@ -185,3 +185,7 @@ html.fondo-dark .lg-antojo{filter:brightness(0) invert(1)}
 .dl-ayuda{margin:14px 0 0;font-size:12.5px;color:var(--mut)}
 @media (max-width:860px){.dl{grid-template-columns:minmax(0,1fr);gap:8px}.dl-dial{height:340px}.dl-card{max-width:560px}}
 @media (prefers-reduced-motion:reduce){.dl-slat{transition:none}.dl-capa{transition:none}}
+.hm-dial-sec.dl-fijo .dl-pin{position:sticky}
+.hm-dial-sec.dl-fijo .dl-ayuda{display:none}
+@media (max-width:860px){.dl-dial{height:300px}}
+@media (max-width:860px) and (max-height:780px){.dl-dial{height:236px}.dl-img{aspect-ratio:16/9}.dl-cap{margin-top:10px}.dl-cap b{font-size:15.5px}}
