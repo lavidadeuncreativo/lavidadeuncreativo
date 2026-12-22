@@ -683,7 +683,7 @@ async function render1(rec,s){const im=rec===cur?src:await imgFrom(rec.blob),d=d
 // ---------- Club: la versión gratis sale con marca de agua; con cuenta (3 al mes) o Club, completa ----------
 let PERMISO={completo:true};
 async function pedirPermiso(){PERMISO=window.Club?await Club.permiso('sintetiko'):{completo:true};return PERMISO}
-function avisoClub(){if(PERMISO.completo){if(PERMISO.plan==='comunidad'&&PERMISO.restantes!==undefined)setTimeout(()=>say(PERMISO.restantes===1?'Te queda 1 descarga completa este mes':`Te quedan ${PERMISO.restantes} descargas completas este mes`),1600);return}setTimeout(()=>say('Salió con marca de agua. Entra gratis en lavidadeuncreativo.com/club para bajarla limpia'),1600)}
+function avisoClub(){if(PERMISO.completo){if(PERMISO.restantes!==undefined)setTimeout(()=>say(PERMISO.restantes===1?'Te queda 1 descarga completa este mes':`Te quedan ${PERMISO.restantes} descargas completas este mes`),1600);return}setTimeout(()=>say('Salió con marca de agua. Entra gratis en lavidadeuncreativo.com/club para bajarla limpia'),1600)}
 function marcaAgua(o){const c=o.getContext('2d'),w=o.width,h=o.height,f=Math.max(14,Math.round(Math.min(w,h)*.035)),txt='Sintétiko Lab · lavidadeuncreativo.com/club';
   c.save();c.font=`600 ${f}px Figtree, system-ui, sans-serif`;c.textBaseline='bottom';c.textAlign='right';const pad=Math.round(f*.9),tw=c.measureText(txt).width;
   c.fillStyle='rgba(0,0,0,.38)';c.fillRect(w-tw-pad*2,h-f*1.6-pad,tw+pad*2,f*1.6+pad);c.fillStyle='rgba(255,255,255,.92)';c.fillText(txt,w-pad,h-pad*.8);

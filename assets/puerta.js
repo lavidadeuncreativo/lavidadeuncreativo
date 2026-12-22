@@ -45,7 +45,7 @@
       '<input id="pt-e" type="email" name="email" placeholder="tu@correo.com" autocomplete="email" inputmode="email" required>' +
       '<input class="pt-hp" type="text" name="sitio" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<button type="submit">Unirme y entrar</button><div class="pt-msg" role="status" aria-live="polite">Gratis. Sin spam. Te sales cuando quieras.</div></form>' +
-      '<p class="pt-foot"><a href="/">← Regresar al inicio</a></p></div>';
+      '<p class="pt-foot">Al unirte aceptas el <a href="/privacidad">aviso de privacidad</a>. <a href="/">← Regresar al inicio</a></p></div>';
     bg.querySelector("h2").textContent = "Entra a " + nombre;
     document.body.appendChild(bg);
     var f = bg.querySelector("form"), em = f.querySelector("#pt-e"), tr = f.querySelector('[name="sitio"]'), btn = f.querySelector("button"), msg = f.querySelector(".pt-msg");

@@ -24,7 +24,7 @@
   var st = d.createElement("style");
   st.textContent =
     "html.skp-on body{overflow:hidden}" +
-    ".skp{position:fixed;inset:0;z-index:2147483645;background:#fff;display:grid;place-items:center;transition:opacity .5s ease}" +
+    ".skp{position:fixed;inset:0;z-index:2147483645;background:#ECEBE7;display:grid;place-items:center;transition:opacity .5s ease}" +
     ".skp.fuera{opacity:0;pointer-events:none}" +
     ".skp-m{position:relative;width:min(200px,50vw);aspect-ratio:.84}" +
     ".skp-c{position:absolute;inset:0;padding:9px 9px 0;background:#F4F0E8;border-radius:3px;" +

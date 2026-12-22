@@ -154,6 +154,21 @@
 - Emulaciones: Figtree normal, 56 px entre nombres.
 - Nota de la Polaroid: "noche de taquitos".
 
+## Revisión de seguridad (22 dic 2026)
+
+- Encabezados en `vercel.json`: CSP por página (general, Bruma, Sintétiko Lab; CodeDaw trae la suya en su PR), HSTS, `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` + `frame-ancestors 'none'`, `Permissions-Policy` con micrófono solo en Bruma (y CodeDaw en su PR), COOP. Sin cambios necesarios.
+- Sin scripts en línea ni `onclick=` en el HTML; los JSON-LD son bloques de datos y la CSP no los bloquea.
+- No hay scripts externos en el HTML. Lo único que se carga de fuera es la API de YouTube en Bruma (no admite SRI porque cambia sola) y lamejs en CodeDaw (limitado por CSP a sus dos URLs exactas).
+- `/api/suscribir`: solo acepta POST JSON chico desde el propio dominio o sus vistas previas, campo trampa `sitio`, límite de 5 intentos por IP cada 10 minutos y doble confirmación en Kit.
+- Nuevo: página `404.html` con un juego del avión de papel (`assets/avion-404.js`: toca o espacio para volar, récord en `lvdc-avion-record`, con "reducir movimiento" espera a que toques "Jugar") y `Disallow: /api/` en `robots.txt`. `/.well-known/security.txt` ya existía.
+
+## Legal y aviso de cookies (dic 2026)
+
+- `/terminos` y `/privacidad`: generadas con un script, estilos en `assets/legal.css`. Enlazadas desde el pie de todas las páginas que tienen pie (inicio, landings, blog, Entre vivos y muertos, Bruma) y desde la puerta de la comunidad (`assets/puerta.js`).
+- `assets/aviso.js`: aviso de cookies informativo en todas las páginas. El sitio no pone cookies propias ni de rastreo (Vercel Web Analytics no usa cookies), así que solo dice "Entendido" y enlaza a privacidad y términos. Sale una vez (clave `lvdc-aviso`). En Bruma y Sintétiko Lab sale como pastilla (`data-modo="pastilla"`).
+- Lo que se guarda en el navegador (lo que describe el aviso de privacidad): `lvdc-comunidad`, `lang`, `lvdc-apariencia`, `ldc-desk-pos`, `pl-seen*`, `apoyo-lvdc`, `lvdc-aviso`, `bruma`, `bruma-visit`, `evym-keys`, `sl-hint-orig`, `sintetiko-tema`, `cuarto-oscuro-*` y la base IndexedDB `cuarto-oscuro` (Sintétiko Lab). CodeDaw agrega `sintetiko-beats-v1`, `sintetiko-beats-tema`, `codedaw-recorrido-v1`, `sintetiko-v2` y la base IndexedDB `codedaw`.
+- Si se agrega rastreo con cookies (píxeles, anuncios), el aviso tiene que pasar a pedir permiso antes de cargarlo.
+
 ## CodeDaw (/codedaw y /codedaw/estudio, dic 2026)
 
 - `codedaw/estudio/`: el estudio tal cual vino en CodeDaw.zip (mismo orden de scripts, mismos MP3 en `s/`, `LICENSE-soundfont.txt`, mismas claves de localStorage). Solo se agregó `<base href="/codedaw/estudio/">` (con `trailingSlash:false` la URL queda sin diagonal y las rutas relativas como `s/piano.mp3` se romperían) y el favicon.

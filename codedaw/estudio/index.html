@@ -541,7 +541,14 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 <style>
 #tour{position:fixed;inset:0;z-index:38}
 #tHole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px color-mix(in srgb,var(--page) 72%,transparent);transition:all .35s var(--ease);pointer-events:none}
-#tCard{position:fixed;display:grid;gap:8px;padding:18px 18px 14px;border-radius:18px;background:var(--bg);box-shadow:0 24px 60px -24px rgba(0,0,0,.35),0 0 0 1px var(--hair);transition:top .35s var(--ease),left .35s var(--ease)}
+#tCard{position:fixed;display:grid;gap:8px;padding:18px 18px 14px;border-radius:18px;background:var(--bg);box-shadow:0 24px 60px -24px rgba(0,0,0,.35),0 0 0 1px var(--hair);transition:opacity .25s var(--ease),transform .25s var(--ease)}
+#tCard.fuera{opacity:0;transform:translateY(6px);pointer-events:none}
+#tour{animation:tourIn .3s var(--ease)}
+@keyframes tourIn{from{opacity:0}}
+#tour.nuevo #tHole,#tour.nuevo #tCard{transition:none}
+#tour.sin #tCard{text-align:center}#tour.sin #tCard .tf{justify-content:center}
+@media (max-width:600px){#tCard .tf{flex-wrap:wrap}#tN{width:100%;margin:0 0 2px}}
+@media (prefers-reduced-motion:reduce){#tour,#tHole,#tCard{animation:none!important;transition:none!important}}
 #tCard h3{font-size:17px}
 #tCard p{margin:0;font-size:13.5px;color:var(--sub)}
 #tCard .tf{display:flex;align-items:center;gap:8px;margin-top:6px}
@@ -557,5 +564,6 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 <script src="dots.js"></script>
 <script src="/assets/club.js?v=2"></script>
 <script src="app.js?v=4"></script>
+<script src="/assets/aviso.js?v=20261222a" data-modo="pastilla" defer></script>
 </body>
 </html>

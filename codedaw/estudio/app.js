@@ -1189,7 +1189,7 @@ function bindEx() {
 async function bufPermitido() {
   const p = window.Club ? await window.Club.permiso('codedaw') : { completo: true };
   if (p.completo) {
-    if (p.plan === 'comunidad' && p.restantes !== undefined) setTimeout(() => say(p.restantes === 1 ? 'Te queda 1 descarga completa este mes' : `Te quedan ${p.restantes} descargas completas este mes`), 1800);
+    if (p.restantes !== undefined) setTimeout(() => say(p.restantes === 1 ? 'Te queda 1 descarga completa este mes' : `Te quedan ${p.restantes} descargas completas este mes`), 1800);
     return exRes.buf;
   }
   setTimeout(() => say('Se bajaron los primeros 30 s. Entra gratis en lavidadeuncreativo.com/club para bajarla completa'), 1800);
@@ -1244,7 +1244,7 @@ function zip(name, data) {
 
 // ---------- recorrido guiado ----------
 const TOUR = [
-  ['#trName', 'Bienvenido a CodeDaw', 'Aquí haces canciones completas en el navegador, todo en una sola pantalla. Te enseño lo básico en un minuto; puedes salir cuando quieras.'],
+  [null, 'Bienvenido a CodeDaw', 'Aquí haces canciones completas en el navegador, todo en una sola pantalla. Te enseño lo básico en un minuto; puedes salir cuando quieras.'],
   ['.ideas', 'Empieza con una idea o desde cero', 'Cada idea arma algo que ya suena: hipnótico, reggaetón alternativo, boom bap o house melódico. Luego cambias todo a tu gusto.'],
   ['#roots', 'Elige tu tonalidad', 'La tónica y la escala deciden cómo suenan el bajo, los acordes y las melodías. Si las cambias, todo se transpone solo.'],
   ['#arr', 'Tu canción, completa', 'Arriba ves la forma de tu canción: tócala para escuchar desde ese punto. Cada fila es un elemento y cada columna una parte; toca los bloques para decidir qué suena dónde.'],
@@ -1254,36 +1254,72 @@ const TOUR = [
   ['#revBtn', 'Revisa tu master', 'Te dice cómo va a sonar en celular, laptop, audífonos, bocina, carro y club, y te deja escucharlo así antes de publicar.'],
   ['#ex', 'Exporta', 'Descarga tu canción masterizada en MP3 para compartir o en WAV para subirla a plataformas con tu distribuidora.']
 ];
-let tourI = -1;
-function tourOpen(i) {
-  tourI = i;
-  let step = TOUR[i], tgt = step && document.querySelector(step[0]);
-  while (step && (!tgt || !tgt.offsetParent)) { i++; tourI = i; step = TOUR[i]; tgt = step && document.querySelector(step[0]); }
-  if (!step) { tourClose(true); return; }
-  const tv = $('tour'); tv.hidden = false;
-  tgt.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
-  $('tT').textContent = step[1]; $('tP').textContent = step[2]; $('tN').textContent = `${i + 1} de ${TOUR.length}`;
-  $('tBack').disabled = i === 0; $('tNext').textContent = i === TOUR.length - 1 ? 'Listo' : 'Siguiente';
-  setTimeout(() => tourPlace(tgt), still.matches ? 0 : 380);
-  $('tNext').focus({ preventScroll: true });
+let tourI = -1, tourBusy = 0, tourTok = 0;
+// Un paso visible: el primero (bienvenida) va al centro, sin objetivo. Los que no se ven en esta pantalla se saltan
+// en la dirección en la que vas, así "Atrás" nunca te regresa hacia adelante.
+function tourTgt(i) { const st = TOUR[i]; if (!st || !st[0]) return null; const t = document.querySelector(st[0]); return t && t.offsetParent && t.getBoundingClientRect().width > 0 ? t : false; }
+function tourOpen(i, dir) {
+  dir = dir || 1;
+  while (i >= 0 && i < TOUR.length && tourTgt(i) === false) i += dir;
+  if (i < 0) i = 0;
+  if (i >= TOUR.length) { tourClose(true); return; }
+  const primera = tourI < 0, tok = ++tourTok, tv = $('tour'), card = $('tCard'), hole = $('tHole'), tgt = tourTgt(i), st = TOUR[i];
+  tourI = i; tourBusy = performance.now() + 450;
+  tv.hidden = false; tv.classList.toggle('sin', !tgt);
+  card.classList.add('fuera');
+  if (primera) { tv.classList.add('nuevo'); hole.style.cssText = ''; card.style.cssText = ''; }
+  const poner = () => {
+    if (tok !== tourTok || tourI < 0) return;
+    $('tT').textContent = st[1]; $('tP').textContent = st[2]; $('tN').textContent = `${i + 1} de ${TOUR.length}`;
+    $('tBack').disabled = i === 0; $('tNext').textContent = i === TOUR.length - 1 ? 'Listo' : 'Siguiente';
+    tourPlace(tgt);
+    requestAnimationFrame(() => { if (tok !== tourTok) return; tv.classList.remove('nuevo'); card.classList.remove('fuera'); $('tNext').focus({ preventScroll: true }); });
+  };
+  if (!tgt) { setTimeout(poner, primera ? 0 : 180); return; }
+  const r = tgt.getBoundingClientRect(), dentro = r.top >= 70 && r.bottom <= innerHeight - 40;
+  if (!dentro) tgt.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' });
+  // Espera a que el scroll termine (la posición deja de moverse) antes de mostrar la tarjeta.
+  let last = null, quietos = 0, t0 = performance.now();
+  (function esperar() {
+    if (tok !== tourTok) return;
+    const y = tgt.getBoundingClientRect().top;
+    quietos = last !== null && Math.abs(y - last) < .5 ? quietos + 1 : 0; last = y;
+    if (quietos >= 3 || performance.now() - t0 > 900) poner(); else requestAnimationFrame(esperar);
+  })();
 }
 function tourPlace(tgt) {
   if (tourI < 0) return;
-  const r = tgt.getBoundingClientRect(), pad = 8, hole = $('tHole'), card = $('tCard');
-  Object.assign(hole.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: Math.min(r.height, innerHeight * .6) + pad * 2 + 'px' });
-  const cw = Math.min(340, innerWidth - 24), below = r.top + Math.min(r.height, innerHeight * .6) + pad + 14, ch = card.offsetHeight || 170;
-  let top = below + ch < innerHeight ? below : Math.max(12, r.top - pad - 14 - ch);
-  let left = clamp(r.left, 12, innerWidth - cw - 12);
-  Object.assign(card.style, { left: left + 'px', top: top + 'px', width: cw + 'px' });
+  const hole = $('tHole'), card = $('tCard'), cw = Math.min(360, innerWidth - 24);
+  card.style.width = cw + 'px';
+  const ch = card.offsetHeight || 180;
+  if (!tgt) {
+    Object.assign(hole.style, { left: innerWidth / 2 + 'px', top: innerHeight / 2 + 'px', width: '0px', height: '0px' });
+    Object.assign(card.style, { left: (innerWidth - cw) / 2 + 'px', top: Math.max(12, (innerHeight - ch) / 2) + 'px' });
+    return;
+  }
+  const r = tgt.getBoundingClientRect(), pad = 8, h = Math.min(r.height, innerHeight * .6);
+  Object.assign(hole.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: h + pad * 2 + 'px' });
+  const below = r.top + h + pad + 14;
+  let top = below + ch < innerHeight - 12 ? below : r.top - pad - 14 - ch;
+  if (top < 12) top = Math.max(12, innerHeight - ch - 12); // ni arriba ni abajo: hasta abajo, sin tapar la orilla
+  const left = innerWidth < 600 ? (innerWidth - cw) / 2 : clamp(r.left, 12, innerWidth - cw - 12);
+  Object.assign(card.style, { left: left + 'px', top: top + 'px' });
 }
-function tourClose(done) { tourI = -1; $('tour').hidden = true; if (done) lsSet(TOURK, true); }
+function tourClose(done) { tourI = -1; tourTok++; $('tour').hidden = true; $('tour').classList.remove('sin', 'nuevo'); if (done) lsSet(TOURK, true); }
+function tourStep(d) {
+  if (tourI < 0 || performance.now() < tourBusy) return; // evita que un doble clic o una tecla se salte un paso
+  if (d > 0 && tourI >= TOUR.length - 1) { tourClose(true); say('Listo. Puedes ver el recorrido otra vez desde arriba.'); return; }
+  if (d < 0 && tourI === 0) return;
+  tourOpen(tourI + d, d);
+}
 function bindTour() {
-  $('tNext').addEventListener('click', () => { if (tourI >= TOUR.length - 1) { tourClose(true); say('Listo. Puedes ver el recorrido otra vez desde arriba.'); } else tourOpen(tourI + 1); });
-  $('tBack').addEventListener('click', () => { if (tourI > 0) tourOpen(tourI - 1); });
+  $('tNext').addEventListener('click', () => tourStep(1));
+  $('tBack').addEventListener('click', () => tourStep(-1));
   $('tSkip').addEventListener('click', () => tourClose(true));
   $('tourBtn').addEventListener('click', () => { if (mode === 'code') closeCode(); tourOpen(0); });
-  addEventListener('resize', () => { if (tourI >= 0) { const t = document.querySelector(TOUR[tourI][0]); if (t) tourPlace(t); } });
-  addEventListener('scroll', () => { if (tourI >= 0) { const t = document.querySelector(TOUR[tourI][0]); if (t) tourPlace(t); } }, { passive: true });
+  let raf = 0;
+  const re = () => { if (tourI < 0 || raf) return; raf = requestAnimationFrame(() => { raf = 0; if (tourI >= 0 && !$('tCard').classList.contains('fuera')) tourPlace(tourTgt(tourI) || null); }); };
+  addEventListener('resize', re); addEventListener('scroll', re, { passive: true });
 }
 
 // ---------- guardar en la cuenta ----------
@@ -1347,7 +1383,8 @@ function bindKeys() {
   document.addEventListener('keydown', e => {
     const mod = e.metaKey || e.ctrlKey, inField = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range';
     if (e.key === 'Escape') { if (tourI >= 0) { tourClose(true); return; } if ($('ov').classList.contains('on')) { closeEx(); return; } if (mode === 'code') { closeCode(); return; } if ($('addOv').classList.contains('on')) { closeAdd(); return; } }
-    if (tourI >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); $(e.key === 'ArrowRight' ? 'tNext' : 'tBack').click(); return; }
+    if (tourI >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); tourStep(e.key === 'ArrowRight' ? 1 : -1); return; }
+    if (tourI >= 0) return; // mientras está el recorrido, las teclas no tocan el estudio
     if (inField) return;
     if (e.code === 'Space' && !mod) { e.preventDefault(); toggle(); return; }
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
@@ -1379,7 +1416,7 @@ function leave() {
   if (!counted || !booted || !pl.isConnected || pl.classList.contains('out')) return;
   pl.classList.add('out'); document.body.classList.add('ready'); setTimeout(() => pl.remove(), 700);
   requestAnimationFrame(() => { drawDial(); applyTheme(); });
-  if (!lsGet(TOURK, false)) setTimeout(() => tourOpen(0), 1200);
+  if (!lsGet(TOURK, false)) setTimeout(() => { if (tourI < 0 && document.visibilityState === 'visible' && !$('addOv').classList.contains('on')) requestAnimationFrame(() => requestAnimationFrame(() => tourOpen(0))); }, still.matches ? 300 : 1100);
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start0); else start0(hot && hot.data ? hot.data : {});
