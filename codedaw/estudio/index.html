@@ -414,6 +414,20 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 .ov{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;background:color-mix(in srgb,var(--page) 70%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:auto}
 .ov.on{display:grid;animation:up .35s var(--ease) both}
 .ov.closing{opacity:0;transition:opacity .3s}
+.holw{width:min(560px,100%);border-radius:22px;background:var(--bg);box-shadow:0 30px 80px -30px rgba(0,0,0,.35),0 0 0 1px var(--hair);padding:28px;display:grid;gap:10px}
+.holw .hk{margin:0;font-size:13px;color:var(--sub)}
+.holw h2{font-size:clamp(24px,4vw,30px);font-weight:500;letter-spacing:-.035em;line-height:1.1}
+.holw .hs{margin:0;font-size:14px;color:var(--sub)}
+.hacc{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hacc .pill{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlist{display:grid;gap:2px;margin-top:12px}
+.hlist:empty{display:none}
+.hlist .lt{font-size:12px;color:var(--ter);margin:0 0 4px}
+.hlist button{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:none;color:var(--ink);text-align:left;font-size:14px}
+.hlist button:hover,.hlist button:focus-visible{background:var(--fill)}
+.hlist button b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hlist button span{flex:none;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+@media (max-width:600px){.holw{padding:22px}.hacc .pill{width:100%}}
 .exw{position:relative;width:min(1000px,100%);border-radius:22px;background:var(--bg);box-shadow:0 30px 80px -30px rgba(0,0,0,.35);padding:26px;display:grid;grid-template-columns:320px minmax(0,1fr);gap:28px}
 .exL{display:grid;gap:14px;align-content:start;justify-items:center;text-align:center}
 .holo{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--fill)}
@@ -524,6 +538,15 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
     </div>
   </div>
 </div>
+<div class="ov" id="hola" role="dialog" aria-modal="true" aria-labelledby="holaT">
+  <div class="holw">
+    <p class="hk" id="holaK"></p>
+    <h2 id="holaT">¿Qué hacemos hoy?</h2>
+    <p class="hs" id="holaS"></p>
+    <div class="hacc"><button class="pill" id="holaSeguir" type="button"></button><button class="pill ghost" id="holaNueva" type="button">Crear una canción nueva</button></div>
+    <div id="holaLista" class="hlist"></div>
+  </div>
+</div>
 <div class="ov" id="addOv" role="dialog" aria-modal="true" aria-labelledby="addT">
   <div class="cw2 addw">
     <div class="cbar"><div><h2 id="addT" style="font-size:18px;color:var(--ink)">¿Qué quieres agregar?</h2><span>Cada sonido entra solo en las partes donde suele ir. Luego lo mueves como quieras.</span></div><button class="lnk" id="addX" type="button">Cerrar</button></div>
@@ -557,12 +580,12 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 <div id="tour" hidden role="dialog" aria-modal="true" aria-labelledby="tT"><div id="tHole"></div><div id="tCard"><h3 id="tT"></h3><p id="tP"></p><div class="tf"><span id="tN"></span><button class="lnk" id="tSkip" type="button">Saltar</button><button class="pill ghost" id="tBack" type="button">Atrás</button><button class="pill" id="tNext" type="button">Siguiente</button></div></div></div>
 
 <script src="engine.js"></script>
-<script src="audio.js"></script>
+<script src="audio.js?v=2"></script>
 <script src="elements.js"></script>
 <script src="instruments.js"></script>
 <script src="analysis.js"></script>
 <script src="dots.js"></script>
-<script src="app.js?v=4"></script>
+<script src="app.js?v=5"></script>
 <script src="/assets/aviso.js?v=20261222a" data-modo="pastilla" defer></script>
 </body>
 </html>

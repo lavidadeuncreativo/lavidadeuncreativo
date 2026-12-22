@@ -230,7 +230,7 @@ function songEvents(from, to) {
     let a = 0;
     T.sections.forEach((s, i) => {
       const nx = T.sections[i + 1];
-      if (i > 0 && (s.type === 'groove' || s.type === 'drop') && a >= from && a < to) out.push({ key: '__fx', ev: { b: a, e: a + 1, v: { s: 'crash', gain: .3 }, l: [] } });
+      if (i > 0 && (s.type === 'groove' || s.type === 'drop') && a >= from && a < to) out.push({ key: '__fx', ev: { b: a, e: a + 1, v: { s: 'k_crash', gain: .2, hpf: 700, room: .25 }, l: [] } }); // platillo real y suave: el sintetizado sonaba a campana
       if (nx && (nx.type === 'drop' || nx.type === 'groove') && (s.type === 'subida' || s.type === 'break') && s.bars >= 2) { const r0 = a + s.bars - 2; if (r0 >= from && r0 < to) out.push({ key: '__fx', ev: { b: r0, e: r0 + 2, v: { s: 'riser', gain: .45 }, l: [] } }); }
       a += s.bars;
     });
@@ -550,6 +550,7 @@ const instName = s => s && s.startsWith('i_') ? s.slice(2) : s && s.startsWith('
 function preloadInst(t, only) {
   const names = new Set();
   for (const el of (only ? [only] : t.els)) { const n = instName(el.inst); if (n) names.add(n); }
+  if (!only && t.trans) names.add('kit'); // el platillo de los cambios de parte
   return Promise.all([...names].map(n => A.loadInst(n).catch(e => { console.warn(e); say('No se pudo cargar un instrumento. Revisa tu conexión.'); })));
 }
 
@@ -1364,6 +1365,7 @@ function snap() { try { window.claude && window.claude.hot && window.claude.hot.
 function bindKeys() {
   document.addEventListener('keydown', e => {
     const mod = e.metaKey || e.ctrlKey, inField = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range';
+    if ($('hola').classList.contains('on')) { if (e.key === 'Escape') { e.preventDefault(); $('hola').click(); } return; }
     if (e.key === 'Escape') { if (tourI >= 0) { tourClose(true); return; } if ($('ov').classList.contains('on')) { closeEx(); return; } if (mode === 'code') { closeCode(); return; } if ($('addOv').classList.contains('on')) { closeAdd(); return; } }
     if (tourI >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); tourStep(e.key === 'ArrowRight' ? 1 : -1); return; }
     if (tourI >= 0) return; // mientras está el recorrido, las teclas no tocan el estudio
@@ -1375,7 +1377,7 @@ function bindKeys() {
 function start0(data) {
   data = data || {};
   const th = lsGet(TMK, null); applyTheme(th || undefined);
-  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour();
+  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour(); bindHola();
   $('play').addEventListener('click', toggle);
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo);
   $('more').addEventListener('click', e => { if (e.target.closest('.menu button') && e.target.id !== 'del') $('more').open = false; });
@@ -1398,7 +1400,57 @@ function leave() {
   if (!counted || !booted || !pl.isConnected || pl.classList.contains('out')) return;
   pl.classList.add('out'); document.body.classList.add('ready'); setTimeout(() => pl.remove(), 700);
   requestAnimationFrame(() => { drawDial(); applyTheme(); });
-  if (!lsGet(TOURK, false)) setTimeout(() => { if (tourI < 0 && document.visibilityState === 'visible' && !$('addOv').classList.contains('on')) requestAnimationFrame(() => requestAnimationFrame(() => tourOpen(0))); }, still.matches ? 300 : 1100);
+  setTimeout(holaOpen, still.matches ? 0 : 450);
+}
+function tourAuto() {
+  if (!lsGet(TOURK, false)) setTimeout(() => { if (tourI < 0 && document.visibilityState === 'visible' && !$('addOv').classList.contains('on') && !$('hola').classList.contains('on')) requestAnimationFrame(() => requestAnimationFrame(() => tourOpen(0))); }, still.matches ? 200 : 600);
+}
+// ---------- bienvenida: te saluda y te pregunta si sigues con una canción o empiezas otra ----------
+const vacia = t => !t.els.length && !t.named;
+function hace(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  try {
+    const rt = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+    if (m < 1) return 'ahora';
+    if (m < 60) return rt.format(-m, 'minute');
+    if (m < 1440) return rt.format(-Math.round(m / 60), 'hour');
+    return rt.format(-Math.round(m / 1440), 'day');
+  } catch (e) { return ''; }
+}
+function holaOpen() {
+  const ov = $('hola'); if (!ov || ov.classList.contains('on')) return;
+  const h = new Date().getHours(), saludo = h < 6 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const llenas = store.tracks.filter(t => !vacia(t)).sort((a, b) => (b.t || 0) - (a.t || 0)), ult = llenas[0];
+  $('holaK').textContent = saludo + (llenas.length ? '. Qué gusto verte de vuelta.' : '. Te doy la bienvenida a CodeDaw.');
+  $('holaT').textContent = llenas.length ? '¿Qué hacemos hoy?' : '¿Hacemos tu primera canción?';
+  $('holaS').textContent = llenas.length ? 'Sigue donde te quedaste o empieza algo nuevo. Tus canciones se guardan en este navegador.' : 'Empieza con una idea que ya suena o desde cero. Todo se guarda solo en este navegador.';
+  const seguir = $('holaSeguir');
+  seguir.hidden = !ult; if (ult) { seguir.textContent = `Seguir con ${ult.name}`; seguir.dataset.id = ult.id; }
+  $('holaNueva').textContent = llenas.length ? 'Crear una canción nueva' : 'Empezar mi canción';
+  $('holaNueva').className = 'pill' + (ult ? ' ghost' : '');
+  const otras = llenas.slice(ult ? 1 : 0, 7);
+  $('holaLista').innerHTML = otras.length ? `<p class="lt">Tus otras canciones</p>` + otras.map(t => { const b = t.sections.reduce((a, x) => a + x.bars, 0); return `<button type="button" data-id="${t.id}"><b>${esc(t.name)}</b><span>${mmss(b * 240 / t.bpm)} · ${esc(hace(t.t || t.c))}</span></button>`; }).join('') : '';
+  ov.classList.add('on');
+  setTimeout(() => (ult ? seguir : $('holaNueva')).focus({ preventScroll: true }), 60);
+}
+function holaClose() {
+  const ov = $('hola'); if (!ov.classList.contains('on')) return;
+  ov.classList.add('closing'); setTimeout(() => { ov.classList.remove('on', 'closing'); tourAuto(); }, still.matches ? 0 : 280);
+}
+function holaElegir(id) {
+  if (id === 'nueva') {
+    if (vacia(T)) { say('Tu canción nueva está lista'); }
+    else { const libre = store.tracks.find(vacia); const t = libre || newTrack(`Canción ${store.tracks.length + 1}`); if (!libre) store.tracks.push(t); setTrack(t); say('Canción nueva, en blanco: empieza con una idea o agrega un sonido'); }
+  } else {
+    const t = store.tracks.find(x => x.id === id); if (t && t !== T) setTrack(t); if (t) say(`Abriste ${t.name}`);
+  }
+  holaClose();
+}
+function bindHola() {
+  $('holaSeguir').addEventListener('click', e => holaElegir(e.currentTarget.dataset.id));
+  $('holaNueva').addEventListener('click', () => holaElegir('nueva'));
+  $('holaLista').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) holaElegir(b.dataset.id); });
+  $('hola').addEventListener('click', e => { if (e.target.id === 'hola') holaElegir($('holaSeguir').hidden ? 'nueva' : $('holaSeguir').dataset.id); });
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start0); else start0(hot && hot.data ? hot.data : {});

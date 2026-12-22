@@ -165,7 +165,7 @@ const DRUM = {
   },
   crash(e, t, c, o) {
     const ctx = e.ctx, end = t + (c.decay != null ? c.decay : 1.8), g = Gn(ctx, 0), nz = noise(ctx, t, end + .02), hp = bq(ctx, 'highpass', 3500, .7), m = tap(e, 1.7, t, end + .02, 2);
-    nz.connect(hp); hp.connect(g); m.connect(g); perc(g, t, .002, .35, end); g.connect(o); return end + .02;
+    nz.connect(hp); hp.connect(g); m.connect(Gn(ctx, .25)).connect(g); perc(g, t, .002, .35, end); g.connect(o); return end + .02;
   },
   snap(e, t, c, o) {
     const ctx = e.ctx, end = t + .06, nz = noise(ctx, t, end + .02), f = bq(ctx, 'bandpass', 2600, 3), g = Gn(ctx, 0);
