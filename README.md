@@ -120,5 +120,5 @@
 
 ## Inicio limpio (dic 2026)
 - Hero: nombre, promesa y un solo campo de correo para la comunidad. Las redes e "Invítame algo" viven en el footer.
-- "Lo que he creado": muro de logos sobre una cuadrícula de puntos (Sintétiko Lab, Bruma, EVYM, Antojo, Los Muertos). Los puntos de color están en el HTML; los estilos en `home-v3.css` (`.hm-muro`, `.hm-logos`, `.lg-*`). Para cambiar un logo de texto por uno real, reemplaza el `<span class="lg ...">` por un `<img class="lg">`.
+- "Lo que he creado": sección a todo lo ancho, solo logos (Sintétiko Lab, Bruma, EVYM, Antojo, Los Muertos) sobre un halftone animado como el de Bruma (`assets/halftone.js`, se pausa fuera de pantalla). Estilos en `home-v3.css` (`.hm-creado`, `.hm-logos`, `.lg-*`). Para cambiar un logo de texto por uno real, reemplaza el `<span class="lg ...">` por un `<img class="lg">`.
 - "Lo último que hice": 3 artículos (`MAX` en `assets/lista.js`).

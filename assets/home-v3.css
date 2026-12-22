@@ -123,23 +123,6 @@ html.fondo-dark .hm-join-box{background:#171717}
 .hm-join-solo .hm-club-proof{display:inline-block;margin-left:6px;color:var(--ink);font-weight:600}
 .hm-join-solo .hm-club-proof[hidden]{display:none}
 
-.hm-creado{margin-top:clamp(24px,6vh,64px)}
-.hm-muro{position:relative;overflow:hidden;border-radius:28px;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);
-  background-color:color-mix(in srgb,var(--ink) 3.5%,var(--bg,#fff));
-  background-image:radial-gradient(color-mix(in srgb,var(--ink) 13%,transparent) 2.2px,transparent 2.6px);background-size:28px 28px;background-position:0 0}
-.hm-puntos{position:absolute;inset:0;pointer-events:none}
-.hm-puntos i{position:absolute;width:6px;height:6px;border-radius:1.5px;opacity:.95;animation:hmPunto 7s ease-in-out infinite}
-@keyframes hmPunto{0%,100%{opacity:.95}50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){.hm-puntos i{animation:none}}
-.hm-logos{position:relative;list-style:none;margin:0;padding:clamp(28px,5vw,56px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
-.hm-logos li{grid-column:span 2}
-.hm-logos li:nth-child(4){grid-column:2 / span 2}
-.hm-logos a{height:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px 14px;text-align:center;text-decoration:none;color:var(--ink);border-radius:20px;
-  background:color-mix(in srgb,var(--bg,#fff) 82%,transparent);border:1px solid transparent;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
-  transition:transform .35s cubic-bezier(.2,1.3,.4,1),border-color .2s,box-shadow .3s}
-.hm-logos a:hover,.hm-logos a:focus-visible{transform:translateY(-3px);border-color:color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:0 14px 34px -18px rgba(0,0,0,.35)}
-.hm-logos small{font-size:13px;line-height:1.35;color:var(--mut);max-width:220px}
-.hm-logos small em{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#1f7a3d;background:color-mix(in srgb,#2fb05f 16%,transparent);padding:2px 7px;border-radius:999px;display:table;margin:0 auto 6px}
 .lg{display:inline-flex;align-items:center;gap:8px;line-height:1;white-space:nowrap}
 .lg-sint{font:800 30px/1 Figtree,system-ui,sans-serif;letter-spacing:-.045em}
 .lg-sint b{font:700 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;padding:4px 6px;border-radius:6px;background:var(--ink);color:var(--bg,#fff)}
@@ -152,6 +135,24 @@ html.fondo-dark .hm-join-box{background:#171717}
 html.fondo-dark .lg-mezcal img{filter:invert(1) brightness(1.6)}
 html.fondo-dark .lg-antojo{filter:brightness(1.5)}
 .sf-btn{display:block;margin:0;padding:0;border:0;background:none;font:inherit;color:#fff;font-weight:600;font-size:15px;cursor:pointer;text-align:left}.sf-btn:hover{text-decoration:underline;text-underline-offset:4px}
-@media (max-width:860px){.hm-logos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:18px}.hm-logos li,.hm-logos li:nth-child(4){grid-column:auto}.hm-logos li:last-child{grid-column:1 / -1}.hm-logos a{min-height:132px;padding:18px 10px}}
-@media (max-width:420px){.lg-sint{font-size:24px}.lg-bruma{font-size:28px}.lg-evym{font-size:22px}.lg-mezcal{font-size:26px}.lg-mezcal img{width:28px;height:28px}.lg-antojo{height:38px}.hm-logos small{font-size:12px}}
-@media (max-width:560px){.hm-hero{padding-bottom:8px}.hm-creado{margin-top:28px}}
+@media (max-width:560px){.hm-hero{padding-bottom:8px}}
+
+/* "Lo que he creado" a todo lo ancho: solo logos sobre un halftone animado como el de Bruma (assets/halftone.js) */
+html{overflow-x:clip}
+.hm-creado{position:relative;width:100vw;margin:clamp(24px,6vh,64px) calc(50% - 50vw) 0;padding:clamp(72px,12vh,128px) 20px;text-align:center;overflow:hidden}
+.hm-ht{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.hm-creado-in{position:relative;max-width:1100px;margin:0 auto}
+.hm-creado h2{margin:0;font-family:var(--serif,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(34px,4.4vw,56px);line-height:1;letter-spacing:-.02em}
+.hm-creado-in>p{margin:10px 0 0;color:var(--mut);font-size:15px}
+.hm-logos{list-style:none;margin:clamp(40px,7vh,72px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:44px clamp(32px,4.6vw,72px)}
+.hm-logos li{position:relative}.hm-logos a{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:var(--ink);transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+.hm-logos a:hover,.hm-logos a:focus-visible{transform:translateY(-4px) scale(1.04)}
+.hm-logos small{position:absolute;top:calc(100% + 10px);left:50%;translate:-50% 0;font-size:12.5px;color:var(--mut);opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;white-space:nowrap;pointer-events:none}
+.hm-logos a:hover small,.hm-logos a:focus-visible small{opacity:1;transform:none}
+@media (hover:none){.hm-logos small{position:static;translate:none;opacity:1;transform:none;white-space:normal;max-width:160px;font-size:12px;line-height:1.35}}
+.lg-sint{font-size:clamp(30px,3.2vw,40px)}.lg-bruma{font-size:clamp(34px,3.6vw,46px)}.lg-evym{font-size:clamp(26px,2.8vw,34px)}.lg-mezcal{font-size:clamp(32px,3.4vw,44px)}.lg-mezcal img{width:1.05em;height:1.05em}
+.lg-antojo{height:clamp(44px,4.6vw,60px)}
+@media (max-width:560px){.hm-creado{padding:64px 16px}.hm-logos{display:grid;grid-template-columns:1fr 1fr;gap:36px 16px}.hm-logos li:last-child{grid-column:1 / -1}.lg-sint{font-size:26px}.lg-bruma{font-size:30px}.lg-evym{font-size:24px}.lg-mezcal{font-size:30px}.lg-antojo{height:42px}}
+html.fondo-dark .lg-antojo{filter:brightness(0) invert(1)}
+html.fondo-dark .lg-evym b{color:#ff5a63}
+@media (max-width:560px){.hm-ht{opacity:.6}}
