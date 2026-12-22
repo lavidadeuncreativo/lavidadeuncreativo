@@ -88,10 +88,11 @@
 - Es un candado amable, no seguridad.
 
 ## Sintétiko Lab: marcos, nitidez y 4K
-- **Borde liso** (antes "Borde blanco"): color Blanco, Negro o Crema (`S.fcol`).
+- **Color del borde** (`S.fcol`): Blanco, Negro o Crema en Borde liso, Polaroid e Instax (en Polaroid negra la letra a mano sale clara).
 - **Esquinas** (`S.rad`, 0 a 100): redondea la foto dentro del Borde liso, Polaroid e Instax. Sin borde no se redondea, porque el JPG no tiene transparencia.
 - **Quitar el marco:** tocar el marco que está puesto lo quita, o el botón "Quitar marco".
-- **Nitidez** (Efectos, `sharp`): máscara de enfoque de 3x3 que se aplica antes del grano y la viñeta, para no afilar el grano. Realza el detalle que hay; no lo inventa.
+- **Nitidez** (Efectos, `sharp`): máscara de enfoque solo sobre la luz (sin halos de color) y con umbral, para no realzar el ruido de la foto; se aplica antes del grano. Realza el detalle que hay; no lo inventa.
+- **Súper HD con IA (pendiente):** en el navegador se probó ESRGAN slim con TensorFlow.js y no convenció (artefactos y minutos por foto en celular). La opción buena es Real-ESRGAN en un servidor (por ejemplo Replicate) con una función en `api/`.
 - **Exportar en 4K:** el lado largo queda en 3840 px (máximo 16 MP, el límite de los iPhone). Si la foto se agrandó, se le suma nitidez y se guarda en JPG al 95%.
 - **Grano nítido:** el grano se genera con un mosaico de ruido de 768 px que se repite al tamaño real de la foto (granos de ~1 px, un poco más en fotos de más de 2600 px). Antes se generaba a 1400 px y se estiraba, y en fotos de celular quedaba en manchas.
 - **Guardar en Fotos (celular):** al exportar se abre la hoja de compartir del teléfono con la foto; ahí "Guardar imagen" la deja en Fotos. Una página no puede escribir directo en la galería. Si el teléfono pide otro toque (tarda en revelar), el botón se queda listo con la foto ya revelada.

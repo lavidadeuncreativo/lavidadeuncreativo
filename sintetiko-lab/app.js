@@ -184,7 +184,7 @@ function rng(seed){let s=seed>>>0||1;return()=>(s=(s*1664525+1013904223)>>>0)/42
 const pads=(w,h,fr)=>{const m=Math.min(w,h);return{white:[m*.045,m*.045,m*.045],polaroid:[m*.06,m*.06,m*.26],instax:[m*.06,m*.08,m*.2],neg:[m*.05,m*.15,m*.15],medio:[m*.09,m*.09,m*.13],slide:[m*.16,m*.16,m*.16],rough:[m*.05,m*.05,m*.05]}[fr]||[0,0,0]};
 function handText(o,s,x,y,wd,bh){
   if(!s.pNote&&!s.pPlace&&!s.pDate)return;
-  o.save();o.translate(x,y);o.rotate(-.012);o.fillStyle='rgba(38,44,78,.92)';o.textBaseline='alphabetic';o.textAlign='left';
+  o.save();o.translate(x,y);o.rotate(-.012);o.fillStyle=s.fcol==='black'?'rgba(242,238,230,.92)':'rgba(38,44,78,.92)';o.textBaseline='alphabetic';o.textAlign='left';
   if(s.pNote){o.font=`600 ${bh*.3}px Caveat, "Bradley Hand", cursive`;o.fillText(s.pNote,0,bh*.42,wd)}
   const sub=[s.pPlace,s.pDate].filter(Boolean).join(' · ');
   if(sub){o.font=`500 ${bh*(s.pNote?.2:.28)}px Caveat, "Bradley Hand", cursive`;o.fillText(sub,s.pNote?bh*.04:0,s.pNote?bh*.74:bh*.5,wd)}
@@ -219,7 +219,7 @@ function compose(dst,wk,cw,ch,s){
     o.fillStyle='rgba(60,58,54,.75)';o.font=`600 ${p[1]*.2}px Figtree, sans-serif`;o.textBaseline='middle';o.textAlign='center';o.fillText('SINTÉTIKO LAB',W/2,p[1]*.5);
     o.font=`${p[2]*.18}px "Share Tech Mono", monospace`;o.fillText(`${(FM[s.look]||F[0]).n.toUpperCase()}  ·  ${today().slice(1)}`,W/2,H-p[2]*.5);return;
   }
-  o.fillStyle=fr==='polaroid'?'#F5F2EA':fr==='instax'?'#FAFAF7':(FCOL[s.fcol]||FCOL.white);o.fillRect(0,0,W,H);
+  o.fillStyle=s.fcol==='black'||s.fcol==='cream'?FCOL[s.fcol]:fr==='polaroid'?'#F5F2EA':fr==='instax'?'#FAFAF7':'#FFFFFF';o.fillRect(0,0,W,H);
   const rr=['white','polaroid','instax'].includes(fr)?Math.min(cw,ch)*.16*((s.rad||0)/100):0; // sin borde no hay esquinas redondas: el JPG no tiene transparencia
   if(fr==='polaroid'||fr==='instax'){o.fillStyle='rgba(0,0,0,.06)';if(rr>.5&&o.roundRect){o.beginPath();o.roundRect(px-1,py-1,cw+2,ch+2,rr+1);o.fill()}else o.fillRect(px-1,py-1,cw+2,ch+2)}
   if(rr>.5&&o.roundRect){o.save();o.beginPath();o.roundRect(px,py,cw,ch,rr);o.clip();o.drawImage(wk,px,py);o.restore()}
@@ -239,13 +239,15 @@ function develop(el,w,h,dst,wk,s,opt={}){
   compose(dst,wk,g.cw,g.ch,s);
 }
 // Nitidez: realza bordes con una máscara de enfoque de 3x3 (no inventa detalle, resalta el que hay)
+// Nitidez limpia: solo sobre la luz (sin halos de color) y con un umbral, para no realzar el ruido de la foto.
 function sharpen(id,w,h,amt){
-  const d=id.data,src=new Uint8ClampedArray(d),a=Math.min(1.6,amt*1.1),k=1+4*a,row=w*4;
-  for(let y=1;y<h-1;y++){let i=(y*w+1)*4;
-    for(let x=1;x<w-1;x++,i+=4){
-      d[i]=k*src[i]-a*(src[i-4]+src[i+4]+src[i-row]+src[i+row]);
-      d[i+1]=k*src[i+1]-a*(src[i-3]+src[i+5]+src[i+1-row]+src[i+1+row]);
-      d[i+2]=k*src[i+2]-a*(src[i-2]+src[i+6]+src[i+2-row]+src[i+2+row]);
+  const d=id.data,n=w*h,L=new Float32Array(n),a=Math.min(1.5,amt*1.2),T=3+amt*3;
+  for(let p=0,i=0;p<n;p++,i+=4)L[p]=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+  for(let y=1;y<h-1;y++){let p=y*w+1,i=p*4;
+    for(let x=1;x<w-1;x++,p++,i+=4){
+      const bl=(L[p-1]+L[p+1]+L[p-w]+L[p+w]+L[p-w-1]+L[p-w+1]+L[p+w-1]+L[p+w+1]+L[p]*2)/10,df=L[p]-bl;
+      if(df>-T&&df<T)continue;
+      const add=a*(df>0?df-T:df+T)*1.6;d[i]+=add;d[i+1]+=add;d[i+2]+=add;
     }}
 }
 function drawHist(d){
@@ -522,7 +524,7 @@ function sync(){
   document.querySelectorAll('#crops [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.ar));
   document.querySelectorAll('#frames [data-fr]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fr===S.frame));
   const fo=$('fopt'),round=['white','polaroid','instax'].includes(S.frame);fo.hidden=!round;
-  $('fcolRow').hidden=S.frame!=='white';fo.querySelectorAll('[data-fc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fc===(S.fcol||'white')));
+  $('fcolRow').hidden=!round;fo.querySelectorAll('[data-fc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fc===(S.fcol||'white')));
   $('s-rad').value=S.rad||0;$('o-rad').textContent=S.rad||0;$('frNone').hidden=S.frame==='none';
   const ph=S.frame==='polaroid'||S.frame==='instax',pt2=$('ptext');if(pt2.hidden===ph){pt2.hidden=!ph;if(ph)replay(pt2)}
   for(const k of['pNote','pPlace','pDate'])if(document.activeElement!==$(k))$(k).value=S[k]||'';
