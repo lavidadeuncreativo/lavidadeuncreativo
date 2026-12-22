@@ -119,6 +119,8 @@
 - **GitHub:** secret scanning y push protection activos.
 
 ## Inicio limpio (dic 2026)
-- Hero: nombre, promesa y un solo campo de correo para la comunidad. Las redes e "Invítame algo" viven en el footer.
-- "Lo que he creado": muro de logos sobre una cuadrícula de puntos (Sintétiko Lab, Bruma, EVYM, Antojo, Los Muertos). Los puntos de color están en el HTML; los estilos en `home-v3.css` (`.hm-muro`, `.hm-logos`, `.lg-*`). Para cambiar un logo de texto por uno real, reemplaza el `<span class="lg ...">` por un `<img class="lg">`.
-- "Lo último que hice": 3 artículos (`MAX` en `assets/lista.js`).
+- Hero: nombre, promesa, un solo campo de correo, la cinta "Últimas creaciones" y "Desliza" con la flecha brincando. Las redes e "Invítame algo" viven en el footer.
+- "Últimas creaciones": cinta de logos que se mueve sola (CSS, `.hm-cinta` en `home-v3.css`), se detiene con el mouse encima y respeta "reducir movimiento". Los logos van en un solo color (`var(--ink)`): negro en claro y blanco en oscuro. La lista va dos veces en el HTML (la segunda con `aria-hidden`) para que la vuelta sea continua; si cambias un logo, cámbialo en las dos.
+- "Lo último en el blog": dial tipo sundial (`assets/dial.js`). Se arma solo con la lista `<ol>` del HTML (máximo 10); el título corto sale de `data-corto` o, si no hay, de lo que va antes de los dos puntos. Gira con el scroll de la página: la sección queda fija (sticky) y cada 190 px de scroll (150 en celular) pasa al siguiente; no intercepta la rueda. Arrastre, clic y flechas mueven el scroll. Si la pantalla es muy baja para fijarlo, gira solo cada 4.5 s.
+- Portadas del dial: usa `data-portada` de cada artículo (su imagen para compartir de 1200x630); si no hay, la miniatura.
+- Después del blog: bloque "La comunidad" con su propio formulario (`form[data-kit]`) y "Preguntas frecuentes" con `<details>`. Las preguntas están también en el schema `FAQPage` del `<head>`: si cambias una, cámbiala en los dos lugares.
