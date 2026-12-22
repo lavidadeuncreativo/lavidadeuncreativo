@@ -3,7 +3,6 @@
 > Sitio de Israel Granados (Isra), especialista en automatización de marketing en la Ciudad de México. Publica guías fáciles de IA, marketing, ventas y tecnología, cosas personales y el archivo de casos Entre vivos y muertos. Todo en español de México.
 
 - Inicio: https://lavidadeuncreativo.com/
-- Comunidad (newsletter gratis: herramientas nuevas, guías paso a paso y lo que Isra prueba con IA): https://lavidadeuncreativo.com/comunidad
 - Blog: https://lavidadeuncreativo.com/blog
 - Archivo Entre vivos y muertos: https://lavidadeuncreativo.com/entrevivosymuertos
 - Bruma (herramienta gratis: fondo en movimiento con música, ruido blanco, lluvia, mar y temporizador para concentrarte): https://lavidadeuncreativo.com/bruma
