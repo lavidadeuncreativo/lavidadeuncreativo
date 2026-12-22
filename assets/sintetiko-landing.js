@@ -169,6 +169,17 @@
     $$("img", t).forEach(function (im) { if (!im.complete) im.addEventListener("load", vel, { once: true }); });
   });
 
+  /* ---------- Funciones señaladas sobre la captura: aparecen una por una ---------- */
+  $$("[data-cos]").forEach(function (f) {
+    var cos = f.querySelector(".cos"); if (!cos) return;
+    if (reduce || !("IntersectionObserver" in window)) { cos.classList.add("ver"); return; }
+    var io4 = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io4.disconnect(); setTimeout(function () { cos.classList.add("ver"); }, 300);
+    }, { threshold: 0.45 });
+    io4.observe(f);
+  });
+
   /* ---------- El nombre del rollo en el encabezado cambia despacio ---------- */
   $$("[data-ciclo]").forEach(function (el) {
     var nombres = el.getAttribute("data-ciclo").split("|"), i = 0;

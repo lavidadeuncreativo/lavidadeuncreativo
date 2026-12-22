@@ -130,8 +130,11 @@
 
 ## Landing de Sintétiko Lab (/sintetiko)
 - `sintetiko/index.html` + `assets/sintetiko.css` + `assets/sintetiko-landing.js`. Usa el sistema del sitio (header, footer, fondo, Instrument Serif, kicker mono, rojo de la marca, `.hm-chip`, `.hm-sec`, `.hm-faq`, `.hm-unete`); lo de rollo va solo dentro de las piezas del producto. El editor sigue en `/sintetiko-lab`, sin cambios: la landing solo lleva a él.
-- Toques del editor: grano y fuga de luz sobre la captura, tira de negativo con los 25 rollos, íconos reales de los 7 marcos, letra a mano (Caveat) y la fecha naranja de desechable (Share Tech Mono).
-- Los rollos, sus descripciones y los marcos se copiaron de `sintetiko-lab/app.js` (LOOKS y FRAMES). Si agregas un look o un marco, cámbialo también aquí (selector, tira, preguntas y schema).
+- Toques del editor: fuga de luz sobre la captura, íconos reales de los 7 marcos y letra a mano (Caveat) en la Polaroid.
+- Los rollos y los marcos se copiaron de `sintetiko-lab/app.js` (LOOKS y FRAMES). Si agregas un look o un marco, cámbialo también aquí (emulaciones, preguntas y schema).
 - **Antes y después:** `sintetiko-combi-antes.jpg` es IMG_1902 (la original) y `sintetiko-combi-despues.jpg` es IMG_1969 (editada), recortadas igual para que coincidan. El deslizador hace un barrido lento la primera vez que aparece.
 - **Carrusel del hero:** 13 fotos de Isra editadas con Sintétiko Lab (`sintetiko-m-*.jpg`, 640 px de alto, sin EXIF). Se acomodan al azar en cada visita y se mueven de izquierda a derecha (el JS duplica la lista para que la vuelta no se note). Se detiene al pasar el mouse y queda quieto con "reducir movimiento".
-- **Precarga propia:** `assets/sintetiko-pre.js` (contador de cuadros de 21 a 24 sobre una tira de negativo y un destello cálido). La de "Humain made." es solo del inicio.
+- **Precarga propia:** `assets/sintetiko-pre.js`: una foto instantánea en blanco donde se revela una de las fotos del carrusel (al azar), de lechosa a color. La de "Humain made." es solo del inicio.
+- **Captura con funciones:** puntos numerados con línea y etiqueta sobre la captura (`.cos`, posiciones en % de la imagen `sintetiko-lab-portada.jpg`); aparecen uno por uno. En celular solo los números y una lista abajo (`.co-ley`).
+- **Emulaciones disponibles:** una línea discreta con los 25 nombres que corre despacio. Se quitaron la tira de negativo, el selector de rollos y la fecha de desechable.
+- **Polaroid:** marco hecho con CSS alrededor de una foto real (`sintetiko-polaroid-tacos.jpg`).
