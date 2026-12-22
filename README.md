@@ -117,3 +117,8 @@
 - **Pendiente (necesita tu sí):** regla de límite en el Firewall de Vercel para `/api/suscribir` y proteger `main` en GitHub contra force push y borrado.
 - **`.vercelignore`:** el README no se publica. **`/.well-known/security.txt`:** contacto para reportar fallas.
 - **GitHub:** secret scanning y push protection activos.
+
+## Inicio limpio (dic 2026)
+- Hero: nombre, promesa y un solo campo de correo para la comunidad. Las redes e "Invítame algo" viven en el footer.
+- "Lo que he creado": muro de logos sobre una cuadrícula de puntos (Sintétiko Lab, Bruma, EVYM, Antojo, Los Muertos). Los puntos de color están en el HTML; los estilos en `home-v3.css` (`.hm-muro`, `.hm-logos`, `.lg-*`). Para cambiar un logo de texto por uno real, reemplaza el `<span class="lg ...">` por un `<img class="lg">`.
+- "Lo último que hice": 3 artículos (`MAX` en `assets/lista.js`).

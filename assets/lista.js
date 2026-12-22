@@ -1,15 +1,15 @@
-/* "Lo último que hice" en el inicio: máximo 8 artículos, y en compu la lista avanza con el scroll de la página.
+/* "Lo último que hice" en el inicio: máximo 3 artículos, y en compu la lista avanza con el scroll de la página.
    La sección se queda fija (sticky) mientras bajas y la lista sube al mismo ritmo; al terminar, la página sigue normal.
    Ya no hay una caja con su propio scroll, así que el mouse nunca se queda "atorado" ahí.
-   En celular, o con "reducir movimiento", se ven los 8 completos, uno debajo del otro. */
+   En celular, o con "reducir movimiento", se ven los 3 completos, uno debajo del otro. */
 (function () {
   "use strict";
-  var MAX = 8;
+  var MAX = 3;
   var sec = document.querySelector(".hm-reads"), box = sec && sec.querySelector(".hm-reads-box"), ol = box && box.querySelector("ol");
   if (!ol) return;
   Array.prototype.slice.call(ol.children, MAX).forEach(function (li) { li.remove(); });
   var more = sec.querySelector(".hm-reads-more");
-  if (more) more.innerHTML = 'Los 8 más recientes · <a href="/blog">ver todos en el blog →</a>';
+  if (more) more.innerHTML = 'Lo más reciente · <a href="/blog">ver todos en el blog →</a>';
 
   var pin = document.createElement("div");
   pin.className = "hm-pin";
