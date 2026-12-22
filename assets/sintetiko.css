@@ -1,10 +1,10 @@
 /* /sintetiko: landing de Sintétiko Lab con el sistema del sitio (header, footer, fondo, Instrument Serif, kicker mono,
    rojo de la marca, botones .hm-chip y preguntas .hm-faq). Lo de rollo (grano, fuga de luz, tira de negativo, marcos,
    fecha de desechable) va solo dentro de las piezas del producto. JS en assets/sintetiko-landing.js. */
-body.sk{--ring:color-mix(in srgb,var(--ink) 12%,transparent);--edge:#E8893A;--stamp:#FF8C32;--hand:"Caveat","Bradley Hand",cursive;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace}
+body.sk{--ring:color-mix(in srgb,var(--ink) 12%,transparent);--edge:#0EA5A4;--stamp:#1FD1B4;--hand:"Caveat","Bradley Hand",cursive;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace}
 body.sk .hm-wrap{max-width:1080px}
 .sk em{font-family:var(--serif,"Instrument Serif",Georgia,serif);font-style:italic;font-weight:400;color:var(--g,#C8361F)}
-.sk-k{margin:0;font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
+.sk-k{margin:0;font:600 11.5px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
 
 /* ---------- Hero ---------- */
 .sk-hero{text-align:center;padding:clamp(40px,9vh,96px) 0 clamp(36px,6vh,56px);display:flex;flex-direction:column;align-items:center}
@@ -17,7 +17,7 @@ body.sk .hm-wrap{max-width:1080px}
 .sk .hm-chip{padding:11px 18px;font-size:14.5px}
 /* Carrusel del hero: fotos editadas en Sintétiko Lab, siempre en movimiento de izquierda a derecha, en orden al azar */
 .marq{width:100vw;margin-top:clamp(36px,6vh,56px)}
-.marq-c{margin:0 0 14px;font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.marq-c{margin:0 0 14px;font:600 11px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .marq-v{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 .marq-v::-webkit-scrollbar{display:none}
 .marq-t{display:flex;width:max-content;list-style:none;margin:0;padding:0}
@@ -44,7 +44,7 @@ body.sk .hm-wrap{max-width:1080px}
 /* ---------- Funciones señaladas sobre la captura ---------- */
 .cos{position:absolute;inset:0;pointer-events:none}
 .co{position:absolute;width:0;height:0}
-.co b{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 10.5px/1 "IBM Plex Mono",ui-monospace,monospace;box-shadow:0 0 0 4px rgba(255,255,255,.85);transform:scale(0);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.co b{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 10.5px/1 "Share Tech Mono",ui-monospace,monospace;box-shadow:0 0 0 4px rgba(255,255,255,.85);transform:scale(0);transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
 .co i{position:absolute;height:1px;width:34px;top:0;background:var(--ink);transform:scaleX(0);transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .co em{position:absolute;top:0;white-space:nowrap;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--ink);font:500 12px/1 var(--sans,"Figtree",system-ui,sans-serif);font-style:normal;color:var(--ink);opacity:0;transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1)}
 .co-der i{left:11px;transform-origin:0 50%}.co-der em{left:45px;transform:translate(-6px,-50%)}
@@ -61,12 +61,12 @@ body.sk .hm-wrap{max-width:1080px}
 .cos .co em{transition-delay:calc(var(--i) * 260ms + 220ms)}
 .co-ley{display:none;list-style:none;margin:16px 0 0;padding:0;gap:8px 16px;flex-wrap:wrap;justify-content:center;font-size:13.5px;color:var(--mut)}
 .co-ley li{display:inline-flex;align-items:center;gap:7px}
-.co-ley b{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 10px/1 "IBM Plex Mono",ui-monospace,monospace}
+.co-ley b{width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:600 10px/1 "Share Tech Mono",ui-monospace,monospace}
 @media (max-width:820px){.co i,.co em{display:none}.co b{left:-9px;top:-9px;width:18px;height:18px;font-size:9.5px;box-shadow:0 0 0 3px rgba(255,255,255,.85)}.co-ley{display:flex}}
 
 /* ---------- Emulaciones disponibles: una línea discreta que corre despacio ---------- */
 .emu{margin:clamp(48px,8vh,72px) auto 0;text-align:center}
-.emu-k{margin:0 0 12px;font:600 11px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.emu-k{margin:0 0 12px;font:600 11px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .emu-v{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .emu-t{display:flex;width:max-content;animation:emu 120s linear infinite}
 .emu-t span{padding-right:0;font-family:Figtree,system-ui,sans-serif;font-weight:400;font-size:17px;letter-spacing:.01em;line-height:1.6;color:color-mix(in srgb,var(--ink) 60%,transparent);white-space:nowrap;word-spacing:normal}
@@ -94,7 +94,7 @@ body.sk .hm-wrap{max-width:1080px}
 .ba-pend{aspect-ratio:16/8;display:grid;place-items:center;border-style:dashed;background:color-mix(in srgb,var(--ink) 2%,#fff)}
 .ba-pend .grano{opacity:.12}
 .ba-pend p{position:relative;display:grid;gap:8px;margin:0;text-align:center;font-size:14px;color:var(--mut)}
-.ba-pend p span{font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
+.ba-pend p span{font:600 11.5px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g,#C8361F)}
 
 
 /* Revelado: la foto aparece como en la charola, de lavada y borrosa a nítida */
@@ -124,10 +124,10 @@ html.rv-on .sk [data-revela].revelado img{filter:none}
 .v-marcos svg{width:34px;height:28px}
 .v-marcos small{display:none}
 .v-crop{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 10px}
-.v-crop span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--ring);background:#fff;font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mut);transition:background .3s,color .3s,border-color .3s}
+.v-crop span{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:30px;padding:0 9px;border-radius:8px;border:1px solid var(--ring);background:#fff;font:500 12px/1 "Share Tech Mono",ui-monospace,monospace;color:var(--mut);transition:background .3s,color .3s,border-color .3s}
 .v-crop span.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .v-priv{display:flex;align-items:center;justify-content:center;gap:10px}
-.v-priv span{font:500 12px/1 "IBM Plex Mono",ui-monospace,monospace;color:var(--mut);letter-spacing:.02em}
+.v-priv span{font:500 12px/1 "Share Tech Mono",ui-monospace,monospace;color:var(--mut);letter-spacing:.02em}
 .v-priv i{width:8px;height:8px;border-radius:50%;background:#2FB05F;box-shadow:0 0 0 4px rgba(47,176,95,.18)}
 
 /* Polaroid con una foto real */
@@ -142,7 +142,7 @@ html.rv-on .sk [data-revela].revelado img{filter:none}
 /* Pasos */
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .steps li{padding:20px 20px 22px;border-radius:18px;border:1px solid var(--ring);background:var(--card,#fff)}
-.steps span{font:600 11.5px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--g,#C8361F)}
+.steps span{font:600 11.5px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.1em;color:var(--g,#C8361F)}
 .steps h3{margin:12px 0 6px;font-size:16.5px;font-weight:700;letter-spacing:-.015em}
 .steps p{margin:0;font-size:14px;line-height:1.5;color:var(--mut)}
 
@@ -162,3 +162,63 @@ html.rv-on .sk [data-rv].in{opacity:1;animation:skUp .9s cubic-bezier(.22,1,.36,
 .ciclo.fuera{opacity:0;transform:translateY(5px)}
 .sk-lead{font-size:15.5px}.sk-stat{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sk .hm-chip{padding:10px 14px;font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){.sk *,.sk *::before,.sk *::after{animation:none!important;transition:none!important}html.rv-on .sk [data-rv]{opacity:1}}
+
+/* ================= Identidad propia de Sintétiko Lab =================
+   Lo mismo que trae el editor: Figtree, gris cálido de laboratorio (#ECEBE7 / #F8F7F4), tinta #161616,
+   botones de píldora sin sombra dura, el verde cian del logo (#3EE08F a #16B8E8) y la
+   letra Share Tech Mono de esa fecha para etiquetas. Ya no usa el encabezado ni el pie del sitio. */
+body.hm.sk{--bg:#ECEBE7;--card:#F8F7F4;--ink:#161616;--mut:#6B6A66;--ring:#DEDCD5;--g:#0B9A94;--stamp:#1FD1B4;--sans:"Figtree",system-ui,-apple-system,sans-serif;--serif:"Figtree",system-ui,-apple-system,sans-serif;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace;--mono:"Share Tech Mono",ui-monospace,Menlo,monospace;background:var(--bg);font-family:var(--sans);color:var(--ink)}
+body.sk ::selection{background:#C4F2E6}
+.sk em{font-style:normal;font-weight:inherit;color:#0EA5A4}
+.sk-h1,.sk h2{font-weight:650!important;letter-spacing:-.045em!important}
+.sk-h1{font-size:clamp(40px,5.4vw,76px)}
+.sk-k{font:400 13px/1 var(--tech);letter-spacing:.08em;color:var(--g);text-shadow:0 0 8px rgba(31,209,180,.35)}
+.marq-c,.steps span,.co b,.ba-pend p span{font-family:var(--tech)!important;font-weight:400!important}
+.sk .f{background:var(--card);border-color:var(--ring)}
+.sk .vis{background:#EFEEEA}
+.sk .co em{background:var(--card);border-color:var(--ring)}
+/* Botones: píldora como en el editor */
+body.hm.sk .hm-chip{border:0;border-radius:999px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px #CFCDC6;font-weight:560;transition:transform .3s cubic-bezier(.22,1,.36,1),background .2s}
+body.hm.sk a.hm-chip:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px var(--ink)}
+body.hm.sk .hm-chip.dark{background:var(--ink);color:#F8F7F4;box-shadow:0 10px 24px -12px rgba(20,184,166,.5)}
+body.hm.sk a.hm-chip.dark:hover{box-shadow:0 14px 30px -12px rgba(20,184,166,.65)}
+body.hm.sk .hm-chip:active{transform:scale(.96)}
+
+/* Barra de arriba propia */
+.sk-tb{position:relative;z-index:5;max-width:1180px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sk-tb a{color:var(--ink);text-decoration:none}
+.sk-logo{display:inline-flex;align-items:center;gap:10px;font-weight:650;font-size:17px;letter-spacing:-.03em}
+.sk-logo svg{width:26px;height:26px;display:block}
+.sk-logo small{font:400 12px/1 var(--tech);letter-spacing:.12em;color:var(--g);text-shadow:0 0 6px rgba(31,209,180,.35);padding:4px 6px 3px;border-radius:5px;background:#fff;transform:translateY(-1px)}
+.sk-tb-r{display:flex;align-items:center;gap:16px;font-size:13.5px}
+.sk-tb-r .por{color:var(--mut)}
+.sk-tb-r .por:hover{color:var(--ink)}
+.sk-tb-r .abrir{min-height:36px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;background:var(--ink);color:#F8F7F4!important;font-weight:560}
+@media (max-width:560px){.sk-tb{padding:14px 16px}.sk-tb-r .por{display:none}}
+
+/* Pie propio */
+.sk-pie{max-width:1180px;margin:40px auto 24px;padding:18px 24px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);border-top:1px solid var(--ring)}
+.sk-pie a,.sk-pie button{color:var(--mut);text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.sk-pie a:hover,.sk-pie button:hover{color:var(--ink)}
+.sk-pie nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.sk-pie .m svg{width:18px;height:18px;vertical-align:-4px;margin-right:8px}
+
+/* ---------- Números: cinta sutil que se mueve lento ---------- */
+.sk-cinta{width:100vw;margin-top:clamp(28px,5vh,44px);overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.cinta-t{display:flex;width:max-content;animation:cinta 60s linear infinite}
+.sk-cinta:hover .cinta-t{animation-play-state:paused}
+.cinta-g{display:flex;list-style:none;margin:0;padding:0}
+.cinta-g li{display:flex;align-items:baseline;gap:10px;padding:0 34px;white-space:nowrap;position:relative}
+.cinta-g li::after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:linear-gradient(135deg,#3EE08F,#16B8E8);opacity:.7}
+.cinta-g b{font:600 26px/1 var(--sans);letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
+.cinta-g span{font:400 12px/1 var(--tech);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+@keyframes cinta{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.cinta-t{animation:none}}
+
+/* ---------- Título: el final va cambiando de frase ---------- */
+.rota{display:inline-block;position:relative;vertical-align:bottom;white-space:nowrap;text-align:left;transition:width .7s cubic-bezier(.22,1,.36,1)}
+.rota-v{display:inline-block}
+.rota-v i{display:inline-block;font-style:normal;white-space:pre;transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1),filter .45s ease;transition-delay:calc(var(--k) * 22ms)}
+.rota-v.sale i{opacity:0;transform:translateY(-.32em);filter:blur(6px)}
+.rota-v.entra i{opacity:0;transform:translateY(.36em);filter:blur(6px);transition:none}
+@media (prefers-reduced-motion:reduce){.rota{transition:none}.rota-v i{transition:none}}

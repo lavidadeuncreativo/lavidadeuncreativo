@@ -6,6 +6,9 @@
 <title>Sintétiko Lab · lavidadeuncreativo</title>
 <meta name="description" content="Sintétiko Lab: editor de fotos gratis en el navegador con looks de rollos de película como Portra, Gold, CineStill y Tri-X. Tus fotos no salen de tu equipo.">
 <link rel="canonical" href="https://lavidadeuncreativo.com/sintetiko-lab">
+<link rel="icon" href="/sintetiko/marca.svg" type="image/svg+xml">
+<link rel="icon" href="/sintetiko/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/sintetiko/apple-touch-icon.png">
 <link rel="stylesheet" href="/sintetiko-lab/font.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,7 +69,7 @@ body.ready .stg{animation:bin .8s var(--ease) both;animation-delay:calc(var(--i,
 <style>
 .app{display:grid;grid-template-columns:minmax(0,1fr) 448px;grid-template-rows:60px minmax(0,1fr);height:100vh;height:100dvh}
 .hd{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line)}
-.hd h1{margin:0;font-size:17px;font-weight:560;white-space:nowrap}
+.hd h1{margin:0;font-size:17px;font-weight:560;white-space:nowrap;display:flex;align-items:center;gap:9px}.hd-m{width:22px;height:22px;flex:none}
 .lib{display:flex;gap:8px;align-items:center;overflow-x:auto;padding:6px 4px;scrollbar-width:none}
 .lib::-webkit-scrollbar{display:none}
 .ph{position:relative;flex:none}
@@ -102,7 +105,8 @@ body{transition:background-color .4s}
 </style>
 <div class="app" id="app">
   <header class="hd stg" style="--i:0">
-    <h1>Sintétiko Lab</h1>
+    <h1><svg viewBox="0 0 64 64" aria-hidden="true" class="hd-m"><defs><linearGradient id="hdm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3EE08F"/><stop offset=".5" stop-color="#1FD1B4"/><stop offset="1" stop-color="#16B8E8"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#hdm)"/></svg>
+Sintétiko Lab</h1>
     <div class="lib" id="lib" aria-label="Tus fotos"></div>
     <div class="acts">
       <button class="ib" id="undo" type="button" aria-label="Deshacer" title="Deshacer (Ctrl o ⌘ + Z)" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
