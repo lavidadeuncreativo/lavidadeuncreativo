@@ -160,5 +160,5 @@
 - Sin scripts en línea ni `onclick=` en el HTML; los JSON-LD son bloques de datos y la CSP no los bloquea.
 - No hay scripts externos en el HTML. Lo único que se carga de fuera es la API de YouTube en Bruma (no admite SRI porque cambia sola) y lamejs en CodeDaw (limitado por CSP a sus dos URLs exactas).
 - `/api/suscribir`: solo acepta POST JSON chico desde el propio dominio o sus vistas previas, campo trampa `sitio`, límite de 5 intentos por IP cada 10 minutos y doble confirmación en Kit.
-- Nuevo: página `404.html` y `Disallow: /api/` en `robots.txt`. `/.well-known/security.txt` ya existía.
+- Nuevo: página `404.html` con un juego del avión de papel (`assets/avion-404.js`: toca o espacio para volar, récord en `lvdc-avion-record`, con "reducir movimiento" espera a que toques "Jugar") y `Disallow: /api/` en `robots.txt`. `/.well-known/security.txt` ya existía.
 
