@@ -19,7 +19,7 @@
     var img = a.querySelector("img");
     return { href: a.getAttribute("href"), titulo: t, corto: corto.replace(/^Hice /, ""),
       tipo: (a.querySelector(".k") || {}).textContent || "", n: (a.querySelector(".n") || {}).textContent || "",
-      img: img ? img.getAttribute("src") : "" };
+      img: a.getAttribute("data-portada") || (img ? img.getAttribute("src") : "") };
   });
   if (items.length < 2) return;
 
@@ -123,7 +123,7 @@
   function ir(i) { meta = limitar(i); if (!raf) raf = requestAnimationFrame(animar); }
 
   // ---------- Tarjeta con "tablillas" ----------
-  var SLATS = 7, capaActual = null;
+  var SLATS = 5, capaActual = null;
   function elegir(i) {
     var dir = activo < 0 ? 1 : (i > activo ? 1 : -1);
     var rapido = performance.now() - ultimoCambio < 260;
@@ -136,7 +136,7 @@
     cap.querySelector("b").textContent = it.titulo;
     vivo.textContent = it.titulo;
     var W = imgBox.clientWidth, H = imgBox.clientHeight;
-    var nw = (nat[it.img] || [1600, 1000])[0], nh = (nat[it.img] || [1600, 1000])[1];
+    var nw = (nat[it.img] || [1200, 630])[0], nh = (nat[it.img] || [1200, 630])[1];
     var sc = Math.max(W / nw, H / nh), bw = nw * sc, bh = nh * sc, ox = (W - bw) / 2, oy = (H - bh) / 2;
     var capa = el("div", "dl-capa"), sh = Math.ceil(H / SLATS);
     for (var k = 0; k < SLATS; k++) {
