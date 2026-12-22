@@ -23,7 +23,7 @@
 .hm-join-msg[data-tipo=ok]{color:var(--ink);font-weight:600}
 .hm-join-msg[data-tipo=error]{color:#b4321c;font-weight:600}
 .hm-sr,.hm-hp{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-@media (max-width:560px){.hm-join-box{flex-direction:column;border-radius:20px;padding:8px}.hm-join input[type=email]{padding:12px 10px;text-align:center}.hm-join-btn{width:100%}}
+@media (max-width:560px){.hm-join-box{flex-direction:column;gap:8px;padding:0;border:0;background:none;border-radius:0}.hm-join input[type=email]{padding:14px 16px;text-align:center;border:1px solid var(--ln);border-radius:999px;background:var(--card,#fff);transition:border-color .2s}.hm-join input[type=email]:focus{border-color:var(--ink)}.hm-join-btn{width:100%;padding:14px 20px;font-size:15px}}
 
 /* Tarjetas */
 .hb-filters{margin-top:34px}
