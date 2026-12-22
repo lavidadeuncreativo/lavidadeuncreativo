@@ -129,7 +129,7 @@
 - **Preloader** (`assets/preloader.js`): en el inicio dice "Humain made." en fondo blanco (#fff, igual que la página, así no hay destello) con "made." en el rojo de la marca. El del blog sigue en negro con "¿Tiempo para leer?". Si cambias el JS, sube el `?v=` en `index.html` y `blog/index.html`.
 
 ## Landing de Sintétiko Lab (/sintetiko)
-- `sintetiko/index.html` + `assets/sintetiko.css` + `assets/sintetiko-landing.js`. Página aparte con su propia estética (no usa los estilos del inicio). El editor sigue en `/sintetiko-lab`, sin cambios: la landing solo lleva a él.
-- Estética tomada del editor: fondo gris cálido (#E6E4DE) con una tarjeta clara, grano de película animado (`canvas.grano`), fugas de luz (`.fugas`), tira de negativo con los 25 rollos, los íconos reales de los 7 marcos, letra a mano (Caveat) y la fecha naranja de desechable (Share Tech Mono). El brillo del botón principal es una fuga de luz.
+- `sintetiko/index.html` + `assets/sintetiko.css` + `assets/sintetiko-landing.js`. Usa el sistema del sitio (header, footer, fondo, Instrument Serif, kicker mono, rojo de la marca, `.hm-chip`, `.hm-sec`, `.hm-faq`, `.hm-unete`); lo de rollo va solo dentro de las piezas del producto. El editor sigue en `/sintetiko-lab`, sin cambios: la landing solo lleva a él.
+- Toques del editor: grano y fuga de luz sobre la captura, tira de negativo con los 25 rollos, íconos reales de los 7 marcos, letra a mano (Caveat) y la fecha naranja de desechable (Share Tech Mono).
 - Los rollos, sus descripciones y los marcos se copiaron de `sintetiko-lab/app.js` (LOOKS y FRAMES). Si agregas un look o un marco, cámbialo también aquí (selector, tira, preguntas y schema).
 - **Pendiente:** el antes y después espera las fotos de Isra. El bloque `.ba-pend` tiene en un comentario el HTML listo (`[data-ba]` con dos imágenes del mismo tamaño y un deslizador).

@@ -58,7 +58,7 @@
   /* ---------- Selector de rollos: muestra lo que dice el editor de cada uno ---------- */
   (function () {
     var bs = $$(".rl-b button"), visor = d.querySelector(".visor"); if (!bs.length || !visor) return;
-    var nombre = visor.querySelector(".visor-n"), desc = visor.querySelector(".visor-d");
+    var nombre = visor.querySelector(".visor-n"), desc = visor.querySelector(".visor-d"), catEl = visor.querySelector(".visor-c");
     var actual = bs.filter(function (b) { return b.getAttribute("aria-pressed") === "true"; })[0] || bs[0];
     var tocado = false, enVista = false, timer = 0;
     function elegir(b) {
@@ -67,9 +67,8 @@
       visor.classList.add("cambia");
       setTimeout(function () {
         nombre.textContent = b.textContent;
-        desc.textContent = "";
-        var cat = d.createElement("span"); cat.textContent = b.getAttribute("data-c");
-        desc.appendChild(cat); desc.appendChild(d.createTextNode(b.getAttribute("data-d")));
+        desc.textContent = b.getAttribute("data-d");
+        if (catEl) catEl.textContent = b.getAttribute("data-c");
         visor.classList.toggle("cambia", false);
       }, reduce ? 0 : 220);
     }
