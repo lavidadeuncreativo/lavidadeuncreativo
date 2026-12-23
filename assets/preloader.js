@@ -9,7 +9,7 @@
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   /* Colores: inicio oscuro (como su fondo predeterminado, así no hay destello), blog en negro */
-  var bg = isBlog ? "#0f0f0e" : "#0F1513", ink = isBlog ? "#f4f1ea" : "#F1F5F2", acc = isBlog ? "inherit" : "#6FE3DC", mut = isBlog ? "#8d8a83" : "#8FA39D";
+  var bg = isBlog ? "#0f0f0e" : "#FFFFFF", ink = isBlog ? "#f4f1ea" : "#111111", acc = isBlog ? "inherit" : "#0EA5A4", mut = isBlog ? "#8d8a83" : "#8A8A8A";
   html.classList.add("pl-on");
   var st = d.createElement("style");
   st.textContent =

@@ -252,3 +252,8 @@ html.fondo-dark .sf-bot a{color:inherit}
 .hm-tool-sk svg{width:.95em;height:.95em;flex:none}
 .hm-tool-sk small{font:400 12px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.12em;color:#0B9A94;padding:4px 6px 3px;border-radius:5px;background:#fff;margin-left:-2px}
 html.fondo-dark .hm-tool-sk small{background:rgba(31,209,180,.14);color:#5EE6CC}
+/* Footer del inicio de orilla a orilla y pegado hasta abajo, sin fondo a los lados ni debajo. */
+body.hm .sf{width:100vw;margin:clamp(56px,8vw,96px) 0 0 calc(50% - 50vw);border-radius:28px 28px 0 0}
+body.hm .sf-in{padding-bottom:calc(clamp(18px,2vw,26px) + env(safe-area-inset-bottom,0px))}
+@media (max-width:760px){body.hm .sf{margin-bottom:0;border-radius:22px 22px 0 0}body.hm .sf-in{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+body.hm.hm-home{padding-bottom:0}
