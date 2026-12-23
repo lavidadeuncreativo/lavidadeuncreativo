@@ -55,3 +55,15 @@ html.cam-on,html.cam-on body{overflow:hidden;overscroll-behavior:none}
 @media (prefers-reduced-motion:reduce){
   .cam,.cam-name.pop,.cam-thumb.pop,.cam-shut.snap span,.cam-flash.go{animation:none;transition:none}
 }
+
+/* Flash (dic 23) */
+.cam-tr{display:flex;align-items:center;gap:8px}
+.cam-fl{height:44px;min-width:44px;padding:0 12px 0 10px;border:0;border-radius:999px;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);color:#fff;font:600 13px/1 Figtree,system-ui,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.cam-fl svg{width:19px;height:19px}
+.cam-fl.on{background:#FFE27A;color:#1A1A1A}
+.cam-fl.on svg{fill:currentColor}
+.cam-fl.off{color:rgba(255,255,255,.7)}
+.cam-fl.off svg{opacity:.6}
+.cam-fl:active{transform:scale(.94)}
+.cam-luz{position:absolute;inset:0;z-index:5;background:#FFF7EC;opacity:0;pointer-events:none;transition:opacity .12s ease}
+.cam-luz.go{opacity:1}

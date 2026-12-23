@@ -9,10 +9,17 @@
   "use strict";
   var K = window.SKLab;
   if (!K) return;
-  var LK = "sk-cam-look", FK = "sk-cam-cara";
+  var LK = "sk-cam-look", FK = "sk-cam-cara", FLK = "sk-cam-flash";
   var md = navigator.mediaDevices;
 
-  var ui, video, view, msg, strip, shutter, flip, thumb, count, flash, retry, fileBtn, fileIn, nameEl;
+  var ui, video, view, msg, strip, shutter, flip, thumb, count, flash, retry, fileBtn, fileIn, nameEl, flBtn, luz;
+  /* Flash: "auto" (solo si está oscuro), "si" o "no".
+     Cámara de atrás con linterna (Android/Chrome): prende la linterna real al disparar.
+     Cámara de enfrente: la pantalla se pone blanca y cálida al disparar, como el flash de las selfies.
+     Si el navegador no deja usar la linterna (iPhone): la foto lleva un efecto de flash de cámara desechable. */
+  var flMode = lsGet(FLK) || "auto";
+  if (["auto", "si", "no"].indexOf(flMode) < 0) flMode = "auto";
+  var FL_TXT = { auto: "Auto", si: "Sí", no: "No" }, FL_ARIA = { auto: "Flash automático", si: "Flash encendido", no: "Flash apagado" };
   var stream = null, raf = 0, vfc = 0, open = false, busy = false, shots = 0, trigger = null, ac = null;
   var facing = lsGet(FK) || (matchMedia("(pointer:coarse)").matches ? "environment" : "user");
   var look = lsGet(LK) || "portra400";
@@ -39,8 +46,10 @@
       '<div class="cam-top">' +
         '<button type="button" class="cam-ib" data-x aria-label="Cerrar la cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
         '<p class="cam-name" aria-live="polite"></p>' +
-        '<button type="button" class="cam-ib" data-flip aria-label="Cambiar de cámara" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><path d="M9.2 12.2a3 3 0 0 1 5.3-1.4M14.8 13.8a3 3 0 0 1-5.3 1.4"/><path d="M14.6 9.2v1.7h-1.7M9.4 16.8v-1.7h1.7"/></svg></button>' +
+        '<div class="cam-tr"><button type="button" class="cam-fl" data-fl aria-label="Flash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6Z"/></svg><b></b></button>' +
+        '<button type="button" class="cam-ib" data-flip aria-label="Cambiar de cámara" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><path d="M9.2 12.2a3 3 0 0 1 5.3-1.4M14.8 13.8a3 3 0 0 1-5.3 1.4"/><path d="M14.6 9.2v1.7h-1.7M9.4 16.8v-1.7h1.7"/></svg></button></div>' +
       '</div>' +
+      '<div class="cam-luz" aria-hidden="true"></div>' +
       '<div class="cam-msg" role="status"><p></p><div class="cam-msg-bt"><button type="button" class="cam-pill" data-retry hidden>Intentar de nuevo</button><button type="button" class="cam-pill ghost" data-file hidden>Usar la cámara del celular</button></div></div>' +
       '<div class="cam-bot">' +
         '<div class="cam-strip" role="listbox" aria-label="Look de rollo"></div>' +
@@ -65,6 +74,14 @@
     fileBtn = ui.querySelector("[data-file]");
     fileIn = ui.querySelector("[data-filein]");
     nameEl = ui.querySelector(".cam-name");
+    flBtn = ui.querySelector("[data-fl]");
+    luz = ui.querySelector(".cam-luz");
+    pintaFlash();
+    flBtn.addEventListener("click", function () {
+      flMode = flMode === "auto" ? "si" : flMode === "si" ? "no" : "auto";
+      lsSet(FLK, flMode); pintaFlash();
+      K.say(FL_ARIA[flMode] + (flMode !== "no" && !tieneLinterna() && facing !== "user" ? ": tu navegador no deja usar la linterna, así que la foto lleva efecto de flash" : ""));
+    });
 
     strip.innerHTML = K.F.map(function (f) {
       return '<button type="button" role="option" data-look="' + esc(f.id) + '" aria-selected="false">' + esc(f.n) + "</button>";
@@ -180,6 +197,7 @@
     if (raf) cancelAnimationFrame(raf);
     if (vfc && video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(vfc);
     raf = vfc = 0;
+    if (luz) luz.classList.remove("go");
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
     stream = null;
     video.srcObject = null;
@@ -325,11 +343,67 @@
     if (dt > 60) { if (++slowCount > 10 && side > 640) { side -= 160; slowCount = 0; } } else slowCount = 0;
   }
 
+  function pintaFlash() {
+    if (!flBtn) return;
+    flBtn.querySelector("b").textContent = FL_TXT[flMode];
+    flBtn.setAttribute("aria-label", FL_ARIA[flMode] + ". Toca para cambiar");
+    flBtn.classList.toggle("on", flMode === "si");
+    flBtn.classList.toggle("off", flMode === "no");
+  }
+  function pista() { return stream && stream.getVideoTracks ? stream.getVideoTracks()[0] : null; }
+  function tieneLinterna() {
+    var t = pista();
+    try { return !!(t && t.getCapabilities && t.getCapabilities().torch); } catch (e) { return false; }
+  }
+  function linterna(on) {
+    var t = pista();
+    if (!t || !t.applyConstraints) return Promise.resolve(false);
+    return t.applyConstraints({ advanced: [{ torch: !!on }] }).then(function () { return true; }, function () { return false; });
+  }
+  // ¿Está oscuro? Promedio de luz de un cuadro chiquito del video.
+  function oscuro() {
+    try {
+      var c = document.createElement("canvas"); c.width = 32; c.height = 24;
+      var x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(video, 0, 0, 32, 24);
+      var d = x.getImageData(0, 0, 32, 24).data, s = 0;
+      for (var i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+      return s / (d.length / 4) / 255 < 0.26;
+    } catch (e) { return false; }
+  }
+  function esperar(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // Flash de cámara desechable: luz fuerte al centro que cae hacia las orillas, sombras más claras y un toque frío.
+  function flashDesechable(x, w, h) {
+    // Tablas por nivel de luz para que sea rápido aun en fotos grandes
+    var N = 24, T = [];
+    for (var n = 0; n < N; n++) {
+      var g = 0.75 + 0.8 * n / (N - 1), t = new Uint8ClampedArray(256);
+      for (var v = 0; v < 256; v++) t[v] = 255 * (1 - Math.pow(1 - v / 255, g));
+      T.push(t);
+    }
+    var img = x.getImageData(0, 0, w, h), d = img.data, cx = w / 2, cy = h * 0.46, R2 = Math.pow(Math.hypot(w, h) * 0.55, 2);
+    for (var y = 0; y < h; y++) {
+      var dy = (y - cy) * (y - cy);
+      for (var X = 0; X < w; X++) {
+        var i = (y * w + X) * 4, r2 = ((X - cx) * (X - cx) + dy) / R2;
+        var t2 = T[Math.round((N - 1) * (1 - Math.min(1, r2)))];
+        d[i] = t2[d[i]] * 0.99; d[i + 1] = t2[d[i + 1]]; d[i + 2] = Math.min(255, t2[d[i + 2]] * 1.03);
+      }
+    }
+    x.putImageData(img, 0, 0);
+  }
+
   function shoot() {
     if (busy || !stream) return;
     var vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || !vh) return;
     busy = true;
+    var usar = flMode === "si" || (flMode === "auto" && oscuro());
+    var modo = !usar ? "" : facing === "user" ? "pantalla" : tieneLinterna() ? "linterna" : "efecto";
+    var antes = modo === "pantalla" ? (luz.classList.add("go"), esperar(380)) : modo === "linterna" ? linterna(true).then(function (ok) { if (!ok) modo = "efecto"; return esperar(ok ? 450 : 0); }) : Promise.resolve();
+    antes.then(function () { capturar(vw, vh, modo); });
+  }
+  function capturar(vw, vh, modo) {
+    vw = video.videoWidth || vw; vh = video.videoHeight || vh;
     click();
     if (navigator.vibrate) navigator.vibrate(12);
     shutter.classList.remove("snap"); void shutter.offsetWidth; shutter.classList.add("snap");
@@ -339,6 +413,9 @@
     var x = c.getContext("2d");
     if (facing === "user") { x.translate(vw, 0); x.scale(-1, 1); } // la selfie se guarda como la viste
     x.drawImage(video, 0, 0, vw, vh);
+    if (modo === "pantalla") setTimeout(function () { luz.classList.remove("go"); }, 120);
+    if (modo === "linterna") linterna(false);
+    if (modo === "efecto") { try { flashDesechable(x, vw, vh); } catch (e) {} }
     var chosen = look;
     c.toBlob(function (b) {
       busy = false;
@@ -353,7 +430,7 @@
       count.textContent = shots;
       thumb.disabled = false;
       var tc = document.createElement("canvas"), tq = 160 / Math.max(vw, vh); tc.width = Math.round(vw * tq); tc.height = Math.round(vh * tq); tc.getContext("2d").drawImage(view, 0, 0, tc.width, tc.height); thumb.style.backgroundImage = "url(" + tc.toDataURL("image/jpeg", 0.7) + ")";
-      K.say("Foto guardada con " + K.FM[chosen].n);
+      K.say("Foto guardada con " + K.FM[chosen].n + (modo === "efecto" ? " y efecto de flash" : modo ? " y flash" : ""));
       thumb.classList.remove("pop"); void thumb.offsetWidth; thumb.classList.add("pop");
     }, "image/jpeg", 0.92);
   }
