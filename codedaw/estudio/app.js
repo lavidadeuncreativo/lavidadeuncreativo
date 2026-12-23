@@ -168,6 +168,13 @@ function stepsStr(snd, on) {
     return `s("${tk.join(' ')}")`;
   }
 }
+// redobles: un paso puede sonar 2, 3 o 4 veces (los rolls de hats del trap)
+function rollStr(el) {
+  const r = el.rolls || [];
+  return `s("${el.steps.map((on, j) => !on ? '~' : (r[j] | 0) > 1 ? `[${Array(clamp(r[j] | 0, 2, 4)).fill(el.inst).join(' ')}]` : el.inst).join(' ')}")`;
+}
+// extras de los estilos: sidechain del bombo, 808 largo y su glide
+const extraStr = el => (el.duck > 0 ? `.duck(${r4(clamp(+el.duck, 0, .9))})` : '') + (el.leg > 0 ? `.legato(${r4(clamp(+el.leg, .1, 16))})` : '') + (el.glide > 0 ? `.glide(${r4(clamp(+el.glide, .01, .4))})` : '');
 const ident = n => { let s = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ''); if (!/^[a-z]/.test(s)) s = 'capa' + s; return s; };
 // efectos por elemento: valores de 0 a 1 que se traducen a parámetros reales
 const FX = [
@@ -188,13 +195,13 @@ const trimDur = el => { const b = A.SAMPLES.get(el.sname); return b ? b.duration
 function sampleSpeed(el, t) { let sp = Math.pow(2, (el.pitch || 0) / 12); if (el.smode === 'loop' && el.fit) sp *= trimDur(el) / (el.every * 240 / t.bpm); return r4(clamp(sp, .05, 8)); }
 function exprOf(el, t) {
   const d = EL[el.type], prog = progOf(t), sc = () => `.scale("${t.root}${d.oct + (el.oct || 0)}:${t.scale}")`;
-  if (d.kind === 'drum') return `${stepsStr(el.inst, el.steps)}${d.accent || ''}.gain(${d.gain})${d.fx || ''}${fxStr(el)}`;
+  if (d.kind === 'drum') return `${el.rolls && el.rolls.some(n => n > 1) ? rollStr(el) : stepsStr(el.inst, el.steps)}${d.accent || ''}.gain(${d.gain})${d.fx || ''}${fxStr(el)}${extraStr(el)}`;
   if (d.kind === 'mel') {
     const v = d.vars[clamp(el.v, 0, d.vars.length - 1)], pat = el.notes ? notesStr(el) : v[1];
     const vfx = el.inst.startsWith('i_') ? v[2].replace(/\.lpf\([^)]*\)/g, '') : v[2];
-    return `n("${pat}")${d.prog && prog !== '0' ? `.add("${prog}")` : ''}${sc()}.s("${el.inst}")${vfx}.gain(${d.gain})${fxStr(el)}`;
+    return `n("${pat}")${d.prog && prog !== '0' ? `.add("${prog}")` : ''}${sc()}.s("${el.inst}")${vfx}.gain(${d.gain})${fxStr(el)}${extraStr(el)}`;
   }
-  if (d.kind === 'gen') { const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return `n("${el.notes ? notesStr(el) : motif(el.seed, v[1], d.long)}").slow(2)${sc()}.s("${el.inst}")${d.vowel ? `.vowel("${el.vowel || 'a'}")` : ''}${v[2]}.gain(${d.gain})${fxStr(el)}`; }
+  if (d.kind === 'gen') { const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return `n("${el.notes ? notesStr(el) : motif(el.seed, v[1], d.long)}").slow(2)${sc()}.s("${el.inst}")${d.vowel ? `.vowel("${el.vowel || 'a'}")` : ''}${v[2]}.gain(${d.gain})${fxStr(el)}${extraStr(el)}`; }
   if (d.kind === 'sample') {
     if (!A.SAMPLES.get(el.sname)) return 'silence';
     if (el.smode === 'clips') return `s("${el.sname}").struct("~")`; // los clips se tocan aparte, en songEvents
@@ -581,6 +588,10 @@ function elDeSpec(t, x) {
   if (x.vowel) e.vowel = x.vowel;
   if (x.fx) e.fx = Object.assign({}, x.fx);
   if (x.on) { e.on = t.sections.filter(s => x.on.includes(s.type)).map(s => s.id); e.regs = regsFromOn(t, e.on); }
+  if (Array.isArray(x.rolls)) e.rolls = x.rolls.slice(0, 16);
+  if (x.duck) e.duck = x.duck;
+  if (x.leg) e.leg = x.leg;
+  if (x.glide) e.glide = x.glide;
   return e;
 }
 function applyEstilo(id) {
@@ -588,13 +599,14 @@ function applyEstilo(id) {
   const spec = E.gen(Math.random);
   const build = t => {
     Object.assign(t, { root: spec.root, scale: spec.scale, bpm: spec.bpm, vinyl: !!spec.vinyl, prog: 'azar', progStr: spec.prog, estilo: id });
+    if (spec.master && t.master) t.master.char = spec.master;
     t.els = t.els.filter(e => EL[e.type].kind === 'sample' && e.audio); // tus audios se quedan
     for (const x of spec.els) t.els.push(elDeSpec(t, x));
   };
   const enSitio = !T.els.some(e => !(EL[e.type].kind === 'sample' && e.audio)) || !!T.estilo;
   if (enSitio) change(() => { build(T); if (!T.named) T.name = E.n; cur = T.els[0] && T.els[0].id; });
   else { const t = newTrack(E.n); build(t); store.tracks.push(t); setTrack(t); cur = t.els[0] && t.els[0].id; touch(); renderAll(); }
-  SEL = []; SELB = null; LOOPR = null; preloadInst(T); syncMix(); renderSide && renderSide();
+  SEL = []; SELB = null; LOOPR = null; preloadInst(T); syncMix(); if (typeof syncMaster === 'function') syncMaster(); renderSide && renderSide();
   say(`${E.n}: ${T.root} ${scaleLabel(T.scale).toLowerCase()}, ${T.bpm} bpm. Dale play, y si no te late, tócalo otra vez${enSitio && T.els.length ? ' (Deshacer regresa a la anterior)' : ''}`);
 }
 // el dado de cada sonido: otro patrón al azar, del estilo de la canción si tiene

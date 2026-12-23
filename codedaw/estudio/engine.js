@@ -223,7 +223,7 @@ const CONTROLS = {
   s: 's', sound: 's', n: 'n', note: 'note', gain: 'gain', velocity: 'velocity', lpf: 'lpf', cutoff: 'lpf', lpq: 'lpq', resonance: 'lpq',
   hpf: 'hpf', pan: 'pan', room: 'room', delay: 'delay', shape: 'shape', distort: 'shape', crush: 'crush',
   attack: 'attack', att: 'attack', decay: 'decay', sustain: 'sustain', release: 'release', rel: 'release',
-  legato: 'legato', clip: 'legato', vowel: 'vowel', bank: 'bank', lpenv: 'lpenv', speed: 'speed', begin: 'begin', end: 'end', cut: 'cut', ring: 'ring'
+  legato: 'legato', clip: 'legato', vowel: 'vowel', bank: 'bank', lpenv: 'lpenv', speed: 'speed', begin: 'begin', end: 'end', cut: 'cut', ring: 'ring', duck: 'duck', glide: 'glide'
 };
 const M = {
   setc(key, x) {
