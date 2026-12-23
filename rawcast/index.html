@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RawCast: estudio de grabación gratis con teleprompter, en tu navegador</title>
+<meta name="description" content="Graba videos con teleprompter, looks de color en vivo, medidor de micrófono, pantalla y cámara. Recorta a vertical siguiendo tu cara y edita ahí mismo. Gratis y sin instalar nada.">
+<link rel="canonical" href="https://lavidadeuncreativo.com/rawcast">
+<meta property="og:title" content="RawCast: estudio de grabación gratis en tu navegador"><meta property="og:description" content="Teleprompter, looks en vivo, medidor de micrófono, pantalla y cámara, y un editor. Sin instalar nada y sin subir tus videos."><meta property="og:type" content="website"><meta property="og:url" content="https://lavidadeuncreativo.com/rawcast"><meta property="og:image" content="https://lavidadeuncreativo.com/rawcast/icono-512.png"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="lavidadeuncreativo">
+<meta name="twitter:card" content="summary"><meta name="twitter:title" content="RawCast: estudio de grabación gratis en tu navegador"><meta name="twitter:description" content="Teleprompter, looks en vivo, medidor de micrófono, pantalla y cámara, y un editor. Sin instalar nada."><meta name="twitter:image" content="https://lavidadeuncreativo.com/rawcast/icono-512.png">
+<link rel="icon" href="/rawcast/marca.svg" type="image/svg+xml"><link rel="icon" href="/rawcast/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/rawcast/apple-touch-icon.png">
+<meta name="theme-color" content="#141518">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":["SoftwareApplication","WebApplication"],"@id":"https://lavidadeuncreativo.com/rawcast#app","name":"RawCast","url":"https://lavidadeuncreativo.com/rawcast/estudio","description":"Estudio de grabación gratis en el navegador con teleprompter opcional, looks de color en vivo y LUTs, medidor de micrófono, pantalla con cámara, recorte vertical que sigue tu cara, escenas y un editor de video.","applicationCategory":"MultimediaApplication","operatingSystem":"Web, navegador moderno en compu","inLanguage":"es-MX","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"MXN"},"featureList":["Teleprompter opcional con bloques y cronómetros","Looks de color en vivo y LUTs .cube","Medidor de nivel del micrófono","Grabar pantalla y cámara juntas","Formatos 16:9, 9:16, 4:5 y 1:1","Recorte vertical que sigue tu cara","Escenas guardadas","Editor de video incluido"],"image":"https://lavidadeuncreativo.com/rawcast/icono-512.png","author":{"@id":"https://lavidadeuncreativo.com/#isra"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://lavidadeuncreativo.com/"},{"@type":"ListItem","position":2,"name":"RawCast","item":"https://lavidadeuncreativo.com/rawcast"}]},{"@type":"FAQPage","inLanguage":"es-MX","mainEntity":[{"@type":"Question","name":"¿RawCast es gratis?","acceptedAnswer":{"@type":"Answer","text":"Sí. Es gratis, sin anuncios y sin cuenta."}},{"@type":"Question","name":"¿Mis videos se suben a algún lado?","acceptedAnswer":{"@type":"Answer","text":"No. Todo pasa en tu navegador. Tus tomas se descargan a tu compu y, si quieres, se guardan en el mismo navegador para editarlas."}},{"@type":"Question","name":"¿Sirve para transmitir en vivo como OBS?","acceptedAnswer":{"@type":"Answer","text":"No. RawCast es para grabar: no transmite en vivo ni usa plugins. Para grabar en casa con teleprompter, buen audio y color, tienes lo esencial sin instalar nada."}}]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/rawcast/app.css?v=1">
+<link rel="stylesheet" href="/rawcast/landing.css?v=1">
+</head>
+<body class="ld">
+
+<header class="top">
+  <a class="logo" href="/rawcast"><img src="/rawcast/marca.svg" alt="" width="26" height="26"><span>RawCast</span></a>
+  <nav aria-label="Secciones"><a href="#que-hace">Qué hace</a><a href="#preguntas">Preguntas</a><a class="by" href="/">por lavidadeuncreativo</a></nav>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="h1">
+  <div class="hero-t">
+    <h1 id="h1">Tu estudio de grabación, en una pestaña.</h1>
+    <p class="lead">Teleprompter, looks de color en vivo, medidor de micrófono, pantalla y cámara. Graba en horizontal o vertical y edita ahí mismo. Gratis, sin instalar nada y sin subir tus videos.</p>
+    <div class="cta"><a class="b big rec-solid" href="/rawcast/estudio"><i aria-hidden="true"></i>Abrir RawCast</a><a class="b big ghost" href="/rawcast/estudio?demo">Probar sin cámara</a></div>
+    <p class="fine">Funciona en Chrome, Edge y Safari en compu. Con cualquier webcam o con tu cámara por capturadora.</p>
+  </div>
+
+  <figure class="mon" aria-label="Vista del estudio con el teleprompter corriendo">
+    <div class="mon-bar"><span class="t"><i class="tally" aria-hidden="true"></i><b id="tcL">00:00:00</b></span><span class="fmtL" id="fmtL">16:9 · 1920×1080</span></div>
+    <div class="mon-in" id="monIn">
+      <video id="tryV" muted playsinline autoplay aria-hidden="true"></video>
+      <div class="scene" aria-hidden="true"><i class="lamp"></i><i class="shelf"></i><i class="person"></i></div>
+      <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="pr" aria-hidden="true"><div class="pr-v"><div class="pr-c" id="prC"></div></div><i class="pr-g"></i></div>
+      <button class="try" id="tryBtn" type="button">Ver con mi cámara</button>
+    </div>
+    <div class="mon-foot"><span class="lvl" aria-hidden="true"><i id="lvl"></i></span><span class="lk" id="lkL">Look: Cine</span></div>
+    <figcaption class="sr">Ejemplo de RawCast: la cámara con guías de encuadre y el texto del teleprompter arriba, cerca del lente.</figcaption>
+  </figure>
+</section>
+
+<section class="what" id="que-hace" aria-labelledby="wh">
+  <h2 id="wh">Lo esencial para grabar en casa, sin perderte en menús.</h2>
+  <ul class="rack">
+    <li><span class="glyph g-pr" aria-hidden="true"><i></i><i></i><i></i></span><div><h3>Teleprompter cuando lo quieras</h3><p>Pega tu guion y léelo junto al lente. Ajusta velocidad, tamaño y posición, divide en bloques con conteo y cronómetro, o apágalo con la tecla T. El texto nunca sale en la grabación.</p></div></li>
+    <li><span class="glyph g-lk" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div><h3>Looks de color en vivo</h3><p>Ocho looks, ajustes de exposición, contraste, saturación, temperatura y nitidez, y tus propios LUTs .cube. Compara antes y después en la misma imagen. Si tu cámara manda S-Log3 o HLG, lo convierte.</p></div></li>
+    <li><span class="glyph g-mt" aria-hidden="true"><i></i></span><div><h3>Tu micrófono, bien medido</h3><p>Elige el micrófono, mira su nivel con pico y zona ideal, y recibe avisos si estás bajo o saturando. Ganancia, nivelador de voz y monitoreo en audífonos.</p></div></li>
+    <li><span class="glyph g-pp" aria-hidden="true"><i></i></span><div><h3>Pantalla y cámara juntas</h3><p>Comparte tu pantalla y ponte en una burbuja o a la mitad. Ideal para tutoriales, reacciones y clases, con el audio de la pestaña si lo necesitas.</p></div></li>
+    <li><span class="glyph g-vt" aria-hidden="true"><i></i></span><div><h3>Vertical que te sigue</h3><p>Graba directo en 9:16, 4:5 o 1:1. El recorte sale del centro de tu cámara y, si quieres, se mueve contigo. Con guía de encuadre y zona segura de redes.</p></div></li>
+    <li><span class="glyph g-sc" aria-hidden="true"><i></i><i></i><i></i></span><div><h3>Escenas en un botón</h3><p>Guarda tu cámara, micrófono, look, formato y teleprompter, y cambia entre tres escenas con las teclas 1, 2 y 3.</p></div></li>
+    <li><span class="glyph g-ed" aria-hidden="true"><i></i><i></i></span><div><h3>Editor incluido</h3><p>Tus tomas pasan solas al editor: corta, ordena, agrega textos con tu color y tu usuario, música y efectos de sonido, y exporta en el formato que necesites.</p></div></li>
+  </ul>
+</section>
+
+<section class="how" aria-labelledby="hh">
+  <h2 id="hh">De la idea al video en cuatro pasos.</h2>
+  <ol class="steps">
+    <li><h3>Conecta</h3><p>Elige tu cámara y tu micrófono. El navegador te pide permiso una vez.</p></li>
+    <li><h3>Escribe tu guion</h3><p>Pégalo con bloques usando ##. Si improvisas, apaga el teleprompter.</p></li>
+    <li><h3>Graba</h3><p>Presiona O. Pausa con P. Cada toma se descarga y queda lista para editar.</p></li>
+    <li><h3>Edita y exporta</h3><p>Abre el editor, arma tu video y expórtalo en horizontal o vertical.</p></li>
+  </ol>
+</section>
+
+<section class="priv" aria-labelledby="ph">
+  <div class="priv-in">
+    <h2 id="ph">Lo que grabas se queda contigo.</h2>
+    <p>RawCast corre completo en tu navegador. La cámara, el micrófono, tu guion y tus tomas no se suben a ningún servidor. La ayuda de encuadre detecta tu cara en tu propio equipo.</p>
+  </div>
+</section>
+
+<section class="faq" id="preguntas" aria-labelledby="fh">
+  <h2 id="fh">Preguntas frecuentes</h2>
+  <details><summary>¿Es gratis?</summary><p>Sí. RawCast es gratis, sin anuncios y sin cuenta.</p></details>
+  <details><summary>¿Es como OBS?</summary><p>Para grabar, tiene lo esencial: cámara, pantalla, micrófono con medidor, color, escenas y formatos para redes. No transmite en vivo ni usa plugins. A cambio, no instalas nada y tiene teleprompter y editor integrados.</p></details>
+  <details><summary>¿Puedo usar mi cámara profesional?</summary><p>Sí. Conéctala con una capturadora HDMI por USB y elígela en la lista de cámaras. Ojo: la grabación del navegador sale con la calidad de la capturadora, normalmente 1080p. Si tu cámara también graba en su tarjeta, esa es tu mejor copia.</p></details>
+  <details><summary>¿En qué formato salen las tomas?</summary><p>En MP4 cuando tu navegador lo permite, como Chrome, Edge y Safari recientes. Si no, en WebM. Puedes elegir calidad ligera, normal o alta.</p></details>
+  <details><summary>¿Dónde se guardan mis tomas?</summary><p>Cada toma se descarga a tu compu al detener la grabación. Además se guarda en el navegador para que el editor la encuentre. Si borras los datos del navegador, se borran de ahí, pero no de tus descargas.</p></details>
+  <details><summary>¿Funciona en el celular?</summary><p>Se puede abrir, pero está pensado para compu: compartir pantalla y la mayoría de las capturadoras solo funcionan ahí.</p></details>
+  <details><summary>¿Qué no hace todavía?</summary><p>No transmite en vivo, no graba dos cámaras a la vez y no pone subtítulos automáticos. Si cambias de pestaña mientras grabas, el navegador puede congelar el video, así que deja RawCast al frente.</p></details>
+</section>
+
+<section class="end" aria-labelledby="eh">
+  <h2 id="eh">Prende la luz y dale grabar.</h2>
+  <a class="b big rec-solid" href="/rawcast/estudio"><i aria-hidden="true"></i>Abrir RawCast</a>
+</section>
+</main>
+
+<footer class="sitef"><span>RawCast es un proyecto de <a href="/">lavidadeuncreativo</a> · © 2026 Israel Granados</span><nav aria-label="Enlaces del pie"><a href="/">Inicio</a><a href="/blog">Blog</a><a href="/terminos">Términos de uso</a><a href="/privacidad">Aviso de privacidad</a><a href="mailto:lavidadeuncreativo@gmail.com">Contacto</a></nav></footer>
+
+<script src="/rawcast/landing.js?v=1" defer></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

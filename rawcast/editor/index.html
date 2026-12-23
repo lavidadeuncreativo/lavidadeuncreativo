@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RawCast · Editor</title>
+<meta name="description" content="Edita tus tomas en el navegador: corta, ordena, agrega textos, música y efectos de sonido, y exporta en horizontal o vertical.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://lavidadeuncreativo.com/rawcast">
+<link rel="icon" href="/rawcast/marca.svg" type="image/svg+xml">
+<link rel="icon" href="/rawcast/favicon-32.png" sizes="32x32" type="image/png">
+<meta name="theme-color" content="#141518">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/rawcast/app.css?v=1">
+<link rel="stylesheet" href="/rawcast/editor/editor.css?v=1">
+</head>
+<body class="ed">
+
+<header class="bar">
+  <a class="brand" href="/rawcast" title="RawCast"><img src="/rawcast/marca.svg" alt="" width="22" height="22"><span>RawCast <b>Editor</b></span></a>
+  <input id="pName" type="text" value="Proyecto sin título" aria-label="Nombre del proyecto">
+  <span class="grow"></span>
+  <div class="seg" id="fmtSeg" role="radiogroup" aria-label="Formato del video"><button data-f="169" type="button">16:9</button><button data-f="916" type="button">9:16</button><button data-f="45" type="button">4:5</button><button data-f="11" type="button">1:1</button></div>
+  <button class="b icon ghost" id="undoBtn" type="button" title="Deshacer (Cmd o Ctrl + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5 3 9l4 4M3.5 9H12a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr">Deshacer</span></button>
+  <button class="b icon ghost" id="redoBtn" type="button" title="Rehacer (Shift + Cmd o Ctrl + Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 5 4 4-4 4M16.5 9H8a5 5 0 0 0 0 10h2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr">Rehacer</span></button>
+  <a class="b ghost" href="/rawcast/estudio" target="rawcast-estudio">Estudio</a>
+  <button class="b ghost" id="newBtn" type="button">Nuevo</button>
+  <button class="b acc" id="expBtn" type="button">Exportar</button>
+</header>
+
+<aside class="left" aria-label="Biblioteca">
+  <div class="tabs" role="tablist"><button data-tab="med" class="on" type="button">Medios</button><button data-tab="txt" type="button">Textos</button><button data-tab="snd" type="button">Sonidos</button><button data-tab="key" type="button">Atajos</button></div>
+  <div class="pane on" id="p-med">
+    <button id="drop" type="button"><b>Importa videos, fotos y música</b><span>Arrastra aquí o da clic para elegir</span></button>
+    <p class="note">Tus tomas del estudio aparecen aquí solas. El botón + pone el archivo donde está el cursor.</p>
+    <div id="mList"></div>
+    <input type="file" id="fileIn" multiple accept="video/*,audio/*,image/*" hidden>
+  </div>
+  <div class="pane" id="p-txt">
+    <p class="note">Da clic en una plantilla para ponerla en el cursor. Luego escribe tu texto en el panel de la derecha.</p>
+    <div id="tList"></div>
+    <h2>Tu marca</h2>
+    <label class="fld"><span>Tu usuario</span><input type="text" id="brandHandle" placeholder="@tuusuario"></label>
+    <label class="fld"><span>Color de acento</span><span class="cols" id="brandCols"></span></label>
+  </div>
+  <div class="pane" id="p-snd">
+    <p class="note">Sonidos hechos con código, sin licencias. ▶ escucha y + lo pone en el cursor.</p>
+    <div id="sList"></div>
+  </div>
+  <div class="pane" id="p-key">
+    <dl class="kb">
+      <dt><kbd>Espacio</kbd></dt><dd>Reproducir y pausar</dd>
+      <dt><kbd>S</kbd></dt><dd>Cortar en el cursor</dd>
+      <dt><kbd>Supr</kbd></dt><dd>Borrar lo seleccionado</dd>
+      <dt><kbd>D</kbd></dt><dd>Duplicar lo seleccionado</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Un cuadro (con Shift, un segundo)</dd>
+      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Corte anterior o siguiente</dd>
+      <dt><kbd>Inicio</kbd></dt><dd>Ir al principio</dd>
+      <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Acercar o alejar la línea de tiempo</dd>
+      <dt><kbd>Cmd</kbd> <kbd>Z</kbd></dt><dd>Deshacer (con Shift, rehacer)</dd>
+    </dl>
+    <p class="note">Arrastra los clips para moverlos y sus orillas para recortarlos. En la pista de video los clips se pegan solos uno tras otro.</p>
+    <p class="note">Tu edición se guarda sola en este navegador. Los archivos que importas no: si cierras, vuelve a importarlos y se reconectan por nombre. Las tomas del estudio sí se quedan.</p>
+  </div>
+</aside>
+
+<section class="center">
+  <div id="stage"><canvas id="cv" width="1920" height="1080" aria-label="Vista previa del video"></canvas></div>
+  <div id="transport">
+    <button class="b sm icon ghost" id="toStart" type="button" title="Inicio">⏮</button>
+    <button class="b sm icon ghost" id="prevCut" type="button" title="Corte anterior">‹‹</button>
+    <button class="b acc" id="playBtn" type="button">▶ Reproducir</button>
+    <button class="b sm icon ghost" id="nextCut" type="button" title="Corte siguiente">››</button>
+    <div id="tc">00:00.00 <small>/ 00:00.00</small></div>
+  </div>
+</section>
+
+<aside class="right" aria-label="Propiedades"><div id="insp"></div></aside>
+
+<section id="tl" aria-label="Línea de tiempo">
+  <div id="tlBar">
+    <button class="b sm" id="splitBtn" type="button">Cortar (S)</button>
+    <button class="b sm ghost" id="dupBtn" type="button">Duplicar</button>
+    <button class="b sm ghost" id="delBtn" type="button">Borrar</button>
+    <span class="grow"></span>
+    <span class="note" style="margin:0">Zoom</span>
+    <input type="range" id="zoom" min="2" max="300" step="1" aria-label="Zoom de la línea de tiempo">
+    <button class="b sm ghost" id="fitBtn" type="button">Ajustar</button>
+  </div>
+  <div id="tlBody">
+    <div id="tlLabels">
+      <div class="h-r"></div>
+      <div class="h-t"><i style="background:var(--acc)"></i>Textos</div>
+      <div class="h-v"><i style="background:var(--ink)"></i>Video</div>
+      <div class="h-a"><i style="background:var(--ok)"></i>Música</div>
+      <div class="h-s"><i style="background:#8AB4FF"></i>Efectos</div>
+    </div>
+    <div id="tlScroll">
+      <div id="tlInner">
+        <div id="ruler" class="h-r"></div>
+        <div class="trk h-t" data-t="t"></div>
+        <div class="trk h-v" data-t="v"></div>
+        <div class="trk h-a" data-t="a"></div>
+        <div class="trk h-s" data-t="s"></div>
+        <div id="ph"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="expModal" aria-hidden="true"><div class="md" role="dialog" aria-modal="true" aria-labelledby="expT">
+  <header><h2 id="expT">Exportar video</h2></header>
+  <div class="body">
+    <p class="note strong" id="expInfo"></p>
+    <label class="chk"><input type="checkbox" id="expListen"> Escuchar mientras exporta</label>
+    <p class="note">El video se arma en tiempo real: tarda lo mismo que dura. No cambies de pestaña ni minimices la ventana mientras exporta, o el archivo puede salir con saltos.</p>
+  </div>
+  <footer><span class="grow"></span><button class="b sm ghost" id="expCancel" type="button">Cancelar</button><button class="b sm acc" id="expGo" type="button">Exportar</button></footer>
+</div></div>
+
+<div class="modal" id="progModal" aria-hidden="true"><div class="md" role="dialog" aria-modal="true" aria-labelledby="progT">
+  <header><h2 id="progT">Exportando</h2><span class="note" id="progTxt" style="margin:0">00:00 / 00:00</span></header>
+  <div class="body"><div class="bar-p"><i id="progBar"></i></div></div>
+  <footer><span class="grow"></span><button class="b sm" id="progStop" type="button">Detener</button></footer>
+</div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="media-host" aria-hidden="true"></div>
+
+<script src="/rawcast/tomas.js?v=1"></script>
+<script src="/rawcast/editor/editor.js?v=1"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

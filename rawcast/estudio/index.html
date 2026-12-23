@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RawCast · Estudio de grabación</title>
+<meta name="description" content="Graba videos con teleprompter, looks de color en vivo, medidor de audio, pantalla y cámara, directo en tu navegador. Gratis y sin instalar nada.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://lavidadeuncreativo.com/rawcast">
+<link rel="icon" href="/rawcast/marca.svg" type="image/svg+xml">
+<link rel="icon" href="/rawcast/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/rawcast/apple-touch-icon.png">
+<meta name="theme-color" content="#141518">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/rawcast/app.css?v=1">
+<link rel="stylesheet" href="/rawcast/estudio/studio.css?v=1">
+</head>
+<body class="st">
+
+<header class="bar">
+  <a class="brand" href="/rawcast" title="RawCast"><img src="/rawcast/marca.svg" alt="" width="22" height="22"><span>Raw<b>Cast</b></span></a>
+  <nav class="scenes" aria-label="Escenas" id="scenes"></nav>
+  <span class="grow"></span>
+  <div class="tc" aria-live="off"><i class="tally" id="tally" aria-hidden="true"></i><span id="tcTime">00:00:00</span><small id="tcInfo">Listo</small></div>
+  <button class="b rec" id="recBtn" type="button" title="Grabar (O)"><i aria-hidden="true"></i><span>Grabar</span></button>
+  <button class="b icon" id="pauseBtn" type="button" title="Pausar grabación (P)" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="4" width="3.5" height="12" rx="1"/><rect x="11.5" y="4" width="3.5" height="12" rx="1"/></svg><span class="sr">Pausar</span></button>
+  <button class="b" id="takesBtn" type="button" title="Tus tomas">Tomas <b class="count" id="takesCount">0</b></button>
+  <a class="b ghost" href="/rawcast/editor" target="rawcast-editor">Editor</a>
+  <button class="b icon ghost" id="keysBtn" type="button" title="Atajos (?)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="5" width="15" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8h1M8.5 8h1M11.5 8h1M14.5 8h0M6 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="sr">Atajos</span></button>
+</header>
+
+<aside class="rail" id="rail" aria-label="Fuentes y formato">
+  <section class="grp">
+    <h2>Fuentes</h2>
+    <label class="fld"><span>Cámara</span><select id="camSel"><option value="">Activa la cámara</option></select></label>
+    <p class="note" id="camInfo">Sin señal</p>
+    <label class="fld"><span>Micrófono</span><select id="micSel"><option value="none">Sin audio</option></select></label>
+    <div class="row2">
+      <button class="b sm" id="screenBtn" type="button">Compartir pantalla</button>
+      <button class="b sm ghost" id="refreshBtn" type="button" title="Actualizar la lista de dispositivos">Actualizar</button>
+    </div>
+    <p class="note" id="screenInfo">Opcional: para tutoriales, reacciones o clases.</p>
+  </section>
+  <section class="grp">
+    <h2>Composición</h2>
+    <div class="seg" id="layoutSeg" role="radiogroup" aria-label="Composición">
+      <button data-v="cam" type="button">Cámara</button>
+      <button data-v="screen" type="button">Pantalla</button>
+      <button data-v="pip" type="button">Burbuja</button>
+      <button data-v="split" type="button">Mitad</button>
+    </div>
+    <div id="pipOpts">
+      <div class="seg mini" id="cornerSeg" aria-label="Esquina de la burbuja"><button data-v="tl" type="button" title="Arriba a la izquierda">↖</button><button data-v="tr" type="button" title="Arriba a la derecha">↗</button><button data-v="bl" type="button" title="Abajo a la izquierda">↙</button><button data-v="br" type="button" title="Abajo a la derecha">↘</button></div>
+      <label class="rng"><span>Tamaño de la burbuja <b data-o="pipSize"></b></span><input type="range" data-k="pipSize" min="14" max="45" step="1"></label>
+      <label class="chk"><input type="checkbox" data-k="pipRound"> Burbuja redonda</label>
+    </div>
+  </section>
+  <section class="grp">
+    <h2>Formato de salida</h2>
+    <div class="fmts" id="fmtSeg" role="radiogroup" aria-label="Formato">
+      <button data-v="169" type="button"><i style="--w:32px;--h:18px"></i>16:9<small>YouTube</small></button>
+      <button data-v="916" type="button"><i style="--w:12px;--h:21px"></i>9:16<small>Reels, TikTok</small></button>
+      <button data-v="45" type="button"><i style="--w:16px;--h:20px"></i>4:5<small>Feed</small></button>
+      <button data-v="11" type="button"><i style="--w:18px;--h:18px"></i>1:1<small>Cuadrado</small></button>
+    </div>
+    <label class="chk"><input type="checkbox" data-k="follow"> Seguir mi cara al recortar</label>
+    <p class="note">En vertical, la imagen se recorta del centro de tu cámara. Con “Seguir mi cara” el recorte se mueve contigo.</p>
+  </section>
+  <section class="grp">
+    <h2>Guías</h2>
+    <label class="chk"><input type="checkbox" data-k="thirds"> Regla de tercios (G)</label>
+    <label class="chk"><input type="checkbox" data-k="safe"> Zona segura de redes</label>
+    <label class="chk"><input type="checkbox" data-k="sensor"> Ayuda de encuadre</label>
+    <label class="chk"><input type="checkbox" data-k="mirror"> Espejo en la vista (M)</label>
+    <p class="note" id="sensInfo">La ayuda de encuadre detecta tu cara en tu equipo. La primera vez descarga su modelo.</p>
+  </section>
+</aside>
+
+<main class="stage" id="stage">
+  <div class="monitor" id="monitor"><div class="frame" id="frame">
+    <canvas id="pgm" width="1920" height="1080" aria-label="Lo que se va a grabar"></canvas>
+    <div class="ov" id="ov">
+      <div class="g-thirds"><i></i><i></i><i></i><i></i></div>
+      <div class="g-safe"><span>Zona segura</span></div>
+      <canvas id="faceCv"></canvas>
+      <div class="tip" id="frameTip" hidden></div>
+      <div class="split-l" id="splitLine" hidden><span>Original</span><span>Look</span></div>
+      <div class="count" id="recCount" hidden>3</div>
+    </div>
+  </div></div>
+
+  <section class="prompter" id="prompter" aria-label="Teleprompter">
+    <div class="pv" id="pView">
+      <div class="pc" id="pContent"></div>
+      <div class="pband" aria-hidden="true"></div>
+      <div class="pguide" aria-hidden="true"></div>
+      <div class="pcount" id="pCount" aria-live="assertive"></div>
+      <div class="pmsg" id="pMsg" role="status"></div>
+    </div>
+    <div class="phud"><span id="hudL"></span><span id="hudR"></span></div>
+    <div class="pprog"><i id="pProg"></i></div>
+  </section>
+
+  <div class="empty" id="empty">
+    <div class="empty-in">
+      <img src="/rawcast/marca.svg" alt="" width="44" height="44">
+      <h1>Tu estudio está listo.</h1>
+      <p id="emptyMsg">Conecta tu cámara y tu micrófono. El navegador te va a pedir permiso; lo que grabas se queda en tu equipo.</p>
+      <div class="row2 c">
+        <button class="b rec-solid" id="startBtn" type="button">Activar cámara y micrófono</button>
+        <button class="b ghost" id="demoBtn" type="button">Probar sin cámara</button>
+      </div>
+      <details id="permHelp">
+        <summary>¿No aparece tu cámara o te dice que está bloqueada?</summary>
+        <ol>
+          <li><b>Permiso de la página:</b> da clic en el ícono a la izquierda de la dirección (candado o ajustes), elige <b>Permitir</b> en Cámara y Micrófono y recarga la página.</li>
+          <li><b>Permiso del sistema en Mac:</b> Configuración del Sistema, Privacidad y seguridad, Cámara y también Micrófono. Activa tu navegador y ciérralo por completo antes de volver a abrirlo.</li>
+          <li><b>Permiso del sistema en Windows:</b> Configuración, Privacidad y seguridad, Cámara y Micrófono. Activa el acceso para apps de escritorio.</li>
+          <li>Cierra Zoom, Meet, Teams, OBS o cualquier app que esté usando la cámara.</li>
+          <li><b>Cámara profesional por HDMI:</b> conecta la capturadora por USB y elige “USB Video” o el nombre de tu capturadora en la lista de cámaras.</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
+  <div class="dock" id="dock">
+    <button class="b sm" id="pPlay" type="button" title="Teleprompter: correr o pausar (Espacio)">▶ Correr texto</button>
+    <button class="b sm icon ghost" id="pPrev" type="button" title="Bloque anterior (←)">‹</button>
+    <button class="b sm icon ghost" id="pNext" type="button" title="Bloque siguiente (→)">›</button>
+    <button class="b sm ghost" id="pRetake" type="button" title="Repetir bloque (R)">Repetir</button>
+    <span class="spd"><button class="b sm icon ghost" id="pSlow" type="button" title="Más lento (↓)">−</button><b id="spdVal">60</b><button class="b sm icon ghost" id="pFast" type="button" title="Más rápido (↑)">+</button></span>
+    <span class="grow"></span>
+    <button class="b sm" id="promptBtn" type="button" title="Mostrar u ocultar el teleprompter (T)">Teleprompter</button>
+    <button class="b sm ghost" id="editBtn" type="button" title="Escribir guion (E)">Guion</button>
+    <button class="b sm ghost" id="cleanBtn" type="button" title="Modo grabación: oculta los paneles (H)">Pantalla limpia</button>
+    <button class="b sm icon ghost" id="fsBtn" type="button" title="Pantalla completa (F)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sr">Pantalla completa</span></button>
+  </div>
+</main>
+
+<aside class="insp" id="insp" aria-label="Ajustes">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="img" type="button">Imagen</button>
+    <button role="tab" data-tab="aud" type="button">Audio</button>
+    <button role="tab" data-tab="tp" type="button">Texto</button>
+    <button role="tab" data-tab="rec" type="button">Grabación</button>
+  </div>
+
+  <div class="pane" id="t-img" role="tabpanel">
+    <h2>Look</h2>
+    <div class="looks" id="looks"></div>
+    <label class="rng"><span>Intensidad <b data-o="lookMix"></b></span><input type="range" data-k="lookMix" min="0" max="100" step="1"></label>
+    <label class="chk"><input type="checkbox" data-k="split"> Comparar antes y después (C)</label>
+    <div class="row2"><button class="b sm" id="lutLoad" type="button">Cargar LUT .cube</button><button class="b sm ghost" id="lutDel" type="button" hidden>Quitar LUT</button></div>
+    <input type="file" id="lutFile" accept=".cube,.CUBE" multiple hidden>
+    <h2>Ajustes</h2>
+    <label class="rng"><span>Exposición <b data-o="exp"></b></span><input type="range" data-k="exp" min="-100" max="100" step="1"></label>
+    <label class="rng"><span>Contraste <b data-o="con"></b></span><input type="range" data-k="con" min="-100" max="100" step="1"></label>
+    <label class="rng"><span>Saturación <b data-o="sat"></b></span><input type="range" data-k="sat" min="-100" max="100" step="1"></label>
+    <label class="rng"><span>Temperatura <b data-o="temp"></b></span><input type="range" data-k="temp" min="-100" max="100" step="1"></label>
+    <label class="rng"><span>Nitidez <b data-o="sharp"></b></span><input type="range" data-k="sharp" min="0" max="100" step="1"></label>
+    <button class="b sm ghost" id="imgReset" type="button">Restablecer ajustes</button>
+    <h2>Perfil de la cámara</h2>
+    <label class="fld"><span>Si tu cámara graba en perfil plano</span><select data-k="prof"><option value="709">Normal</option><option value="slog3">S-Log3 a normal (aprox.)</option><option value="hlg">HLG a normal (aprox.)</option></select></label>
+    <p class="note">Úsalo solo si tu cámara manda imagen en S-Log3 o HLG. Si se ve lavada y gris, es eso.</p>
+  </div>
+
+  <div class="pane" id="t-aud" role="tabpanel">
+    <h2>Nivel</h2>
+    <div class="meter" aria-hidden="true"><div class="m-fill" id="mFill"></div><i class="m-pk" id="mPk"></i><span class="m-zone"></span></div>
+    <div class="dbs" aria-hidden="true"><span>-60</span><span>-30</span><span>-18</span><span>-6</span><span>0</span></div>
+    <p class="note strong" id="aInfo">Elige un micrófono para ver su nivel.</p>
+    <label class="rng"><span>Ganancia <b data-o="gain"></b></span><input type="range" data-k="gain" min="0" max="300" step="1"></label>
+    <label class="chk"><input type="checkbox" data-k="leveler"> Nivelador de voz</label>
+    <label class="chk"><input type="checkbox" data-k="aProc"> Reducción de ruido del navegador</label>
+    <label class="chk"><input type="checkbox" data-k="monitor"> Escucharme en audífonos</label>
+    <p class="note">Habla como en el video: los picos deben caer en la zona marcada y casi nunca tocar el rojo. Usa audífonos si te escuchas, o se va a acoplar.</p>
+    <div id="sysAud" hidden>
+      <h2>Audio de la pantalla</h2>
+      <label class="rng"><span>Volumen <b data-o="sysGain"></b></span><input type="range" data-k="sysGain" min="0" max="150" step="1"></label>
+    </div>
+  </div>
+
+  <div class="pane" id="t-tp" role="tabpanel">
+    <label class="sw"><input type="checkbox" data-k="prompt"><span>Mostrar teleprompter (T)</span></label>
+    <p class="note">El texto nunca sale en la grabación. Si no lo usas, apágalo y el estudio queda limpio.</p>
+    <button class="b sm wide" id="editBtn2" type="button">Escribir o pegar guion (E)</button>
+    <label class="rng"><span>Tamaño de letra <b data-o="fs"></b></span><input type="range" data-k="fs" min="22" max="140" step="2"></label>
+    <label class="rng"><span>Velocidad <b data-o="speed"></b></span><input type="range" data-k="speed" min="5" max="300" step="1"></label>
+    <label class="rng"><span>Ancho <b data-o="pw"></b></span><input type="range" data-k="pw" min="30" max="100" step="1"></label>
+    <label class="rng"><span>Alto <b data-o="ph"></b></span><input type="range" data-k="ph" min="18" max="90" step="1"></label>
+    <label class="rng"><span>Fondo <b data-o="pbg"></b></span><input type="range" data-k="pbg" min="0" max="100" step="1"></label>
+    <div class="fld"><span>Posición</span><div class="seg" id="posSeg"><button data-v="top" type="button">Arriba</button><button data-v="center" type="button">Centro</button><button data-v="bottom" type="button">Abajo</button></div></div>
+    <label class="chk"><input type="checkbox" data-k="pFlip"> Voltear texto (para vidrio de teleprompter)</label>
+    <label class="chk"><input type="checkbox" data-k="pAuto"> Correr el texto al empezar a grabar</label>
+    <h2>Bloques</h2>
+    <label class="chk"><input type="checkbox" data-k="blockMode"> Modo bloque: conteo 3, 2, 1 y pausa al final de cada bloque</label>
+    <div class="row2 tight">
+      <label class="fld"><span>Meta (min)</span><input type="number" data-k="target" min="1" max="240" step="1"></label>
+      <label class="fld"><span>Ritmo (palabras/min)</span><input type="number" data-k="wpm" min="60" max="260" step="5"></label>
+    </div>
+    <p class="note" id="estTotal"></p>
+    <ol class="blist" id="bList"></ol>
+    <div class="tot"><span>Total leído</span><b id="tTotal">00:00</b><span>de <span id="tTarget">10:00</span></span></div>
+    <div class="bar-m"><i id="tMeter"></i></div>
+    <button class="b sm ghost" id="resetT" type="button">Reiniciar cronómetros</button>
+  </div>
+
+  <div class="pane" id="t-rec" role="tabpanel">
+    <h2>Calidad</h2>
+    <div class="seg" id="qSeg"><button data-v="5" type="button">Ligera</button><button data-v="10" type="button">Normal</button><button data-v="16" type="button">Alta</button></div>
+    <p class="note" id="recInfo"></p>
+    <label class="chk"><input type="checkbox" data-k="countIn"> Cuenta 3, 2, 1 antes de grabar</label>
+    <label class="chk"><input type="checkbox" data-k="autoDl"> Descargar cada toma al detener</label>
+    <label class="chk"><input type="checkbox" data-k="keep"> Guardar las tomas en este navegador para el Editor</label>
+    <p class="note">Si cambias de pestaña mientras grabas, el navegador puede congelar el video. Deja esta pestaña al frente.</p>
+    <h2>Escenas</h2>
+    <p class="note">Guarda tu cámara, micrófono, look, composición, formato y teleprompter en un botón. Teclas 1, 2 y 3.</p>
+    <div class="scn" id="scnList"></div>
+  </div>
+</aside>
+
+<div class="hud" id="hud" aria-hidden="true"><i class="tally"></i><span id="hudTime">00:00</span><span class="mini"><i id="hudLvl"></i></span></div>
+
+<div class="drawer" id="takes" aria-hidden="true">
+  <div class="dr-in" role="dialog" aria-modal="true" aria-labelledby="takesT">
+    <header><h2 id="takesT">Tus tomas</h2><button class="b sm ghost" id="takesClose" type="button">Cerrar</button></header>
+    <p class="note" id="takesNote">Se guardan solo en este navegador. Descarga las que quieras conservar.</p>
+    <ul class="tk" id="takeList"></ul>
+  </div>
+</div>
+
+<div class="modal" id="editor" aria-hidden="true">
+  <div class="md wide" role="dialog" aria-modal="true" aria-labelledby="edT">
+    <header><h2 id="edT">Guion</h2><span class="note" id="edStats"></span></header>
+    <textarea id="ed" spellcheck="false" placeholder="Pega aquí tu guion. Una línea que empieza con ## crea un bloque."></textarea>
+    <footer>
+      <span class="note grow">“## Intro” crea un bloque. Lo que escribas entre [corchetes] sale en gris como nota para ti. Ctrl o Cmd + Enter aplica.</span>
+      <button class="b sm ghost" id="edImport" type="button">Importar .txt</button>
+      <button class="b sm ghost" id="edExample" type="button">Ejemplo</button>
+      <button class="b sm" id="edCancel" type="button">Cancelar</button>
+      <button class="b sm acc" id="edApply" type="button">Usar este guion</button>
+      <input type="file" id="edFile" accept=".txt,.md,text/plain" hidden>
+    </footer>
+  </div>
+</div>
+
+<div class="modal" id="keys" aria-hidden="true">
+  <div class="md" role="dialog" aria-modal="true" aria-labelledby="keysT">
+    <header><h2 id="keysT">Atajos de teclado</h2><button class="b sm ghost" data-close type="button">Cerrar</button></header>
+    <dl class="kb">
+      <dt><kbd>O</kbd></dt><dd>Grabar y detener</dd>
+      <dt><kbd>P</kbd></dt><dd>Pausar o seguir la grabación</dd>
+      <dt><kbd>Espacio</kbd></dt><dd>Correr o pausar el teleprompter</dd>
+      <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Más rápido o más lento</dd>
+      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Bloque anterior o siguiente</dd>
+      <dt><kbd>R</kbd></dt><dd>Repetir el bloque</dd>
+      <dt><kbd>Inicio</kbd></dt><dd>Volver al principio del guion</dd>
+      <dt><kbd>T</kbd></dt><dd>Mostrar u ocultar el teleprompter</dd>
+      <dt><kbd>E</kbd></dt><dd>Escribir guion</dd>
+      <dt><kbd>L</kbd></dt><dd>Siguiente look</dd>
+      <dt><kbd>C</kbd></dt><dd>Comparar antes y después</dd>
+      <dt><kbd>G</kbd></dt><dd>Regla de tercios</dd>
+      <dt><kbd>M</kbd></dt><dd>Espejo en la vista</dd>
+      <dt><kbd>H</kbd></dt><dd>Pantalla limpia</dd>
+      <dt><kbd>F</kbd></dt><dd>Pantalla completa</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Cambiar de escena</dd>
+      <dt><kbd>?</kbd></dt><dd>Ver estos atajos</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<video id="camV" class="srcv" muted playsinline autoplay></video>
+<video id="scrV" class="srcv" muted playsinline autoplay></video>
+
+<script src="/rawcast/tomas.js?v=1"></script>
+<script src="/rawcast/estudio/studio.js?v=1"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
