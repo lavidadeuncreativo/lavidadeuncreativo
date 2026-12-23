@@ -3,7 +3,7 @@
   "installCommand": "",
   "outputDirectory": ".",
   "cleanUrls": true,
-  "redirects": [{"source": "/club", "destination": "/backstage", "permanent": false}, {"source": "/club/", "destination": "/backstage", "permanent": false}],
+  "redirects": [{"source": "/club", "destination": "/backstage", "permanent": false}, {"source": "/club/", "destination": "/backstage", "permanent": false}, {"source": "/blog/rehice-la-pagina-de-los-muertos-mezcal", "destination": "/blog/hice-la-pagina-web-de-los-muertos-mezcal", "permanent": true}, {"source": "/blog/rehice-la-pagina-de-los-muertos-mezcal/", "destination": "/blog/hice-la-pagina-web-de-los-muertos-mezcal", "permanent": true}],
   "trailingSlash": false,
   "headers": [
     {
