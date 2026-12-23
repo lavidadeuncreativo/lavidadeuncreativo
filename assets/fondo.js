@@ -2,7 +2,9 @@
    (la bruma de luz en WebGL, sin halftone) y a veces grano de película. Cada clic alterna: claro, oscuro, claro, oscuro…
    El footer también cambia (assets/shader-footer.js), con una paleta propia que nunca es igual a la del fondo.
    En oscuro el inicio cambia sus colores (clase "fondo-dark" en <html>, estilos en home-v3.css).
-   La elección se guarda en el navegador (localStorage "lvdc-apariencia") y ↺ regresa al fondo original del sitio. */
+   La elección se guarda en el navegador (localStorage "lvdc-apariencia") y ↺ regresa al fondo original del sitio.
+   El fondo original es oscuro con bruma verde azulada y grano. El footer siempre contrasta: claro si el fondo es oscuro
+   (con texto oscuro, clase "fondo-dark"), y de color fuerte con texto blanco si el fondo es claro. */
 (function () {
   "use strict";
   var KEY = "lvdc-apariencia";
@@ -74,6 +76,8 @@
     return "#" + f(0) + f(8) + f(4); }
   var hex = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); };
 
+  // Fondo predeterminado del inicio: oscuro con bruma verde azulada y grano.
+  var ORIGINAL = { original: true, dark: true, hue: 168, base: "#0F1513", acc: "#3E9F95", ink: "#6FE3DC", style: "bruma", cell: 10, grain: .14 };
   var S = null, t0 = Math.random() * 100;
   function resize() {
     if (!gl || !S) return;
@@ -81,14 +85,10 @@
     cv.width = Math.round(innerWidth * sc); cv.height = Math.round(innerHeight * sc); gl.viewport(0, 0, cv.width, cv.height);
   }
   function aplicar(s, animar) {
-    S = s;
     var root = document.documentElement;
-    if (!S) {
-      root.classList.remove("fondo-on", "fondo-dark"); grano.style.opacity = 0;
-      root.style.removeProperty("--fondo-op"); document.body.style.removeProperty("--g");
-      if (window.FooterShader) window.FooterShader.original();
-      reset.hidden = true; try { localStorage.removeItem(KEY); } catch (e) {} return;
-    }
+    if (!s) { try { localStorage.removeItem(KEY); } catch (e) {} s = ORIGINAL; }
+    S = s;
+    root.classList.toggle("azul", !!S.original);
     root.style.setProperty("--fondo-op", "1");
     root.classList.toggle("fondo-dark", !!S.dark);
     grano.style.mixBlendMode = S.dark ? "screen" : "multiply";
@@ -97,13 +97,14 @@
     if (!S.pie) S.pie = pie(S);
     if (window.FooterShader) window.FooterShader.colores(S.pie);
     resize(); dibujar(performance.now());
-    root.classList.add("fondo-on"); reset.hidden = false;
-    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+    root.classList.add("fondo-on"); reset.hidden = !!S.original;
+    if (!S.original) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
     if (animar) { caja.classList.remove("gira"); void caja.offsetWidth; caja.classList.add("gira"); }
   }
   // El footer lleva su propia paleta: un tono lejano al del fondo (entre 120° y 220° de distancia), con el texto blanco legible.
   function pie(sel) {
     var h0 = sel && sel.hue != null ? sel.hue : Math.random() * 360, fh = (h0 + 120 + Math.random() * 100) % 360;
+    if (sel && sel.dark) return ["#F4F1EA", "#E4E3E0", "#FBFAF6"]; // blanco hueso con brillo plateado sobre fondo oscuro
     return [hsl2hex(fh, 70, 30), hsl2hex((fh + 25) % 360, 80, 47), hsl2hex((fh + 330) % 360, 65, 60)];
   }
   function azar() {
@@ -143,11 +144,11 @@
     '<button type="button" class="reset" aria-label="Regresar al fondo original" data-cursor="Original" hidden>↺</button>';
   document.body.appendChild(caja);
   var reset = caja.querySelector(".reset");
-  if (!gl) { caja.remove(); return; }
+  if (!gl) { caja.remove(); if (window.FooterShader) window.FooterShader.colores(pie(ORIGINAL)); return; }
   caja.querySelector(".tirar").addEventListener("click", function () { aplicar(azar(), true); });
   reset.addEventListener("click", function () { aplicar(null); });
 
   var guardado = null; try { guardado = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
-  if (guardado && guardado.base) { guardado.style = "bruma"; aplicar(guardado); }
+  if (guardado && guardado.base) { guardado.style = "bruma"; aplicar(guardado); } else aplicar(null);
   requestAnimationFrame(loop);
 })();

@@ -80,3 +80,11 @@
 })();
 
 (function(){var b=document.querySelector('.hm-reads-box');if(!b)return;function f(){b.classList.toggle('end',b.scrollTop+b.clientHeight>=b.scrollHeight-4)}b.addEventListener('scroll',f,{passive:true});f();})();
+/* Celular: la barra de abajo se esconde al bajar y regresa al subir, para no tapar lo que lees */
+(function(){var nav=document.querySelector('.hm-links');if(!nav||!window.matchMedia)return;var mq=window.matchMedia('(max-width:640px)'),last=window.scrollY,ticking=false;
+function f(){ticking=false;var y=window.scrollY,dy=y-last;if(!mq.matches||y<80){nav.classList.remove('esconde');last=y;return;}
+var fin=y+window.innerHeight>=document.documentElement.scrollHeight-4;
+if(fin){nav.classList.remove('esconde');}else if(dy>6){nav.classList.add('esconde');}else if(dy<-6){nav.classList.remove('esconde');}
+if(Math.abs(dy)>6)last=y;}
+window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(f);}},{passive:true});
+nav.addEventListener('focusin',function(){nav.classList.remove('esconde');});})();

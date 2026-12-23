@@ -20,7 +20,9 @@
     ".avc button:focus-visible{outline:3px solid #C8361F;outline-offset:2px}" +
     ".avc.p{left:12px;bottom:12px;max-width:none;padding:6px 6px 6px 12px;border-radius:999px;box-shadow:3px 3px 0 #111;font-size:12px;gap:8px}" +
     ".avc.p button{padding:7px 11px;border-radius:999px;font-size:12px}" +
-    "@media (max-width:520px){.avc{left:12px;right:12px;bottom:calc(12px + var(--apoyo-h,0px));max-width:none}}" +
+    ".avc .c{display:none}" +
+    "@media (max-width:520px){.avc{left:12px;right:auto;bottom:calc(12px + var(--apoyo-h,0px) + var(--nav-h,0px) + env(safe-area-inset-bottom));max-width:calc(100vw - 24px);padding:6px 6px 6px 14px;border-radius:999px;box-shadow:3px 3px 0 #111;font-size:12.5px;gap:10px}" +
+    ".avc .l{display:none}.avc .c{display:inline}.avc button{padding:8px 12px;border-radius:999px;font-size:12.5px}}" +
     (reduce ? ".avc{transition:none}" : "");
   function montar() {
     var st = d.createElement("style"); st.textContent = css; d.head.appendChild(st);
@@ -29,7 +31,7 @@
     el.setAttribute("role", "region"); el.setAttribute("aria-label", "Aviso de cookies");
     el.innerHTML = pastilla
       ? '<p>Sin cookies de rastreo · <a href="/privacidad">Privacidad</a></p><button type="button">Entendido</button>'
-      : '<p>Este sitio no usa cookies de rastreo. Solo guarda en tu navegador lo necesario para que todo funcione. <a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></p><button type="button">Entendido</button>';
+      : '<p><span class="l">Este sitio no usa cookies de rastreo. Solo guarda en tu navegador lo necesario para que todo funcione. <a href="/privacidad">Privacidad</a> · <a href="/terminos">Términos</a></span><span class="c">Sin cookies de rastreo · <a href="/privacidad">Privacidad</a></span></p><button type="button">Entendido</button>';
     if (!reduce) el.classList.add("fuera");
     d.body.appendChild(el);
     if (!reduce) requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove("fuera"); }); });

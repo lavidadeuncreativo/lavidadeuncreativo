@@ -123,7 +123,7 @@
   function ir(i) { meta = limitar(i); if (!raf) raf = requestAnimationFrame(animar); }
 
   // ---------- Tarjeta con "tablillas" ----------
-  var SLATS = 5, capaActual = null;
+  var capaActual = null;
   function elegir(i) {
     var dir = activo < 0 ? 1 : (i > activo ? 1 : -1);
     var rapido = performance.now() - ultimoCambio < 260;
@@ -135,26 +135,21 @@
     cap.querySelector("small").textContent = it.tipo;
     cap.querySelector("b").textContent = it.titulo;
     vivo.textContent = it.titulo;
-    var W = imgBox.clientWidth, H = imgBox.clientHeight;
-    var nw = (nat[it.img] || [1200, 630])[0], nh = (nat[it.img] || [1200, 630])[1];
-    var sc = Math.max(W / nw, H / nh), bw = nw * sc, bh = nh * sc, ox = (W - bw) / 2, oy = (H - bh) / 2;
-    var capa = el("div", "dl-capa"), sh = Math.ceil(H / SLATS);
-    for (var k = 0; k < SLATS; k++) {
-      var s = el("span", "dl-slat");
-      s.style.top = (k * sh) + "px"; s.style.height = (sh + 1) + "px";
-      s.style.backgroundImage = it.img ? 'url("' + it.img + '")' : "none";
-      s.style.backgroundSize = bw + "px " + bh + "px";
-      s.style.backgroundPosition = ox + "px " + (oy - k * sh) + "px";
-      s.style.setProperty("--desde", (quieto || rapido ? 0 : dir * H) + "px");
-      s.style.transitionDelay = (quieto || rapido ? 0 : (dir > 0 ? k : SLATS - 1 - k) * 45) + "ms";
-      capa.appendChild(s);
-    }
-    if (rapido && !quieto) { capa.style.opacity = "0"; }
+    /* Cambio de portada: un fundido limpio, una sola imagen a la vez (las tablillas se encimaban en el teléfono) */
+    var capa = el("div", "dl-capa");
+    capa.style.backgroundImage = it.img ? 'url("' + it.img + '")' : "none";
     imgBox.appendChild(capa);
-    var vieja = capaActual; capaActual = capa;
+    var viejas = Array.prototype.slice.call(imgBox.querySelectorAll(".dl-capa")).filter(function (c) { return c !== capa; });
+    capaActual = capa;
+    if (quieto || rapido) {
+      capa.classList.add("entra");
+      viejas.forEach(function (v) { v.remove(); });
+      return;
+    }
     requestAnimationFrame(function () { requestAnimationFrame(function () {
-      capa.classList.add("entra"); capa.style.opacity = "";
-      if (vieja) { vieja.classList.add("vieja"); setTimeout(function () { if (vieja.parentNode) vieja.remove(); }, 900); }
+      if (capaActual !== capa) return;
+      capa.classList.add("entra");
+      setTimeout(function () { if (capaActual === capa) viejas.forEach(function (v) { if (v.parentNode) v.remove(); }); }, 420);
     }); });
   }
 
