@@ -499,13 +499,13 @@ function renderLib(){
   $('lib').innerHTML=lib.length?lib.map((r,i)=>{const nw=!shown.has(r.id);shown.add(r.id);return `<div class="ph${nw?' bin':''}" style="--i:${nw?i%12:0}"><button type="button" class="o" data-id="${esc(r.id)}" aria-current="${r.id===cur?.id}" aria-label="Abrir ${esc(r.name)}">${r.thumb?`<img src="${esc(r.thumb)}" alt="">`:''}</button><button type="button" class="d" data-del="${esc(r.id)}" aria-label="Borrar ${esc(r.name)}">×</button></div>`}).join('')+'<button type="button" class="add" id="addt" aria-label="Agregar fotos">+</button>'+(lib.length>1?`<span class="libn">${lib.length} fotos</span>`:''):'';
   $('pasteAll').disabled=!clip||lib.length<2;
 }
-async function addFiles(files){
+async function addFiles(files,opt){
   files=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif|avif)$/i.test(f.name));if(!files.length)return;
   let first=null,ok=0;
   for(let i=0;i<files.length;i++){
     const file=files[i];if(files.length>1)say(`Cargando ${i+1} de ${files.length}…`);
     let im;try{im=await imgFrom(file)}catch(e){continue}
-    const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:file.name.replace(/\.[^.]+$/,'')||'foto',blob:file,S:{...DEF(),crop:null},c:Date.now()+i,thumb:''};
+    const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:file.name.replace(/\.[^.]+$/,'')||'foto',blob:file,S:{...DEF(),crop:null,...(opt&&opt.S||{})},c:Date.now()+i,thumb:''};
     try{rec.thumb=await thumbFor(rec,im)}catch(e){}
     try{await putRec(rec)}catch(e){say('No hay espacio para guardar más en este navegador');break}
     lib.push(rec);renderLib();ok++;if(!first)first={rec,im};
@@ -603,8 +603,7 @@ function bind(){
   $('copy').addEventListener('click',copy);$('paste').addEventListener('click',paste);$('pasteAll').addEventListener('click',pasteAll);
   const pickF=()=>$('file').click();
   $('up').addEventListener('click',pickF);
-  $('drop').addEventListener('click',pickF);
-  $('drop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickF()}});
+  $('drop').addEventListener('click',e=>{if(!e.target.closest('[data-cam]'))pickF()});
   $('file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
   $('lib').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
     if(b.id==='addt')return pickF();
@@ -779,6 +778,8 @@ function initCurve(){
   new ResizeObserver(drawCurve).observe(cv);
 }
 initCurve();
+// Lo que usa la cámara (camara.js): los looks, el revelado y cómo meter una foto nueva a tu biblioteca.
+window.SKLab={F,FM,DEF,pixels,effects,say,addPhoto:(file,look)=>addFiles([file],{S:{look:look||'orig'}})};
 window.claude?.hot?.snapshot?.(()=>({id:cur?.id}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
