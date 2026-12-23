@@ -6,6 +6,7 @@ const C = require("../_club");
 const N = require("../_notion");
 module.exports = async (req, res) => {
   if (!C.revisarPedido(req, res, "POST")) return;
+  if (!C.abierto()) return C.enviar(res, 503, { ok: false, error: "club-cerrado" });
   const modo = C.modoPago();
   if (modo !== "prueba" && modo !== "real") return C.enviar(res, 503, { ok: false, error: "pagos-" + modo });
   const plan = String(C.cuerpo(req).plan || "");
@@ -41,7 +42,7 @@ module.exports = async (req, res) => {
       external_reference: "vida|" + t.tanda + "|" + s.e,
       back_urls: { success: H + "/backstage?pago=listo", pending: H + "/backstage?pago=pendiente", failure: H + "/backstage?pago=fallo" },
       auto_return: "approved", expires: true, expiration_date_to: vence, date_of_expiration: vence,
-      payment_methods: { installments: 1 }, statement_descriptor: "LOSINQUIETOS"
+      payment_methods: { installments: 1 }, statement_descriptor: "BACKSTAGE"
     }) });
     const j = await r.json().catch(() => ({}));
     const url = modo === "prueba" ? (j.sandbox_init_point || j.init_point) : j.init_point;

@@ -49,6 +49,19 @@
     });
   }
 
+  /* Mientras Backstage no abre: los botones piden avisar y la cuenta se cambia por un formulario de "te aviso". */
+  var CERRADO = false;
+  function pronto() {
+    CERRADO = true;
+    var aviso = $("[data-aviso]");
+    aviso.hidden = false; aviso.textContent = "Backstage abre muy pronto. Deja tu correo y te aviso el día que abra. Mientras, las herramientas siguen completas y gratis.";
+    $$("[data-plan],[data-ir]").forEach(function (b) { b.disabled = false; b.textContent = "Avísame cuando abra"; });
+    var h = $("#cuh"); if (h) h.textContent = "Te aviso cuando abra";
+    $("[data-sin-sesion]").hidden = true; $("[data-con-sesion]").hidden = true;
+    var p = $("[data-pronto]"); if (p) p.hidden = false;
+  }
+  function irAvisar() { $("#cuenta").scrollIntoView({ behavior: "smooth" }); var i = $("#cl-aviso"); if (i) setTimeout(function () { i.focus(); }, 400); }
+
   var f = $("[data-entrar]");
   if (f) f.addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -63,13 +76,14 @@
   function alertar(t) { var m = $("[data-con-sesion]").hidden ? $("[data-msg]") : $("[data-msg2]"); m.textContent = t; $("#cuenta").scrollIntoView({ behavior: "smooth" }); }
   $$("[data-plan]").forEach(function (b) {
     b.addEventListener("click", async function () {
+      if (CERRADO) { irAvisar(); return; }
       if (!Club.sesion()) { alertar("Primero entra con tu correo y luego elige tu plan."); return; }
       var old = b.textContent; b.disabled = true; b.textContent = "Abriendo Mercado Pago…";
       var j = await Club.suscribir(b.getAttribute("data-plan"));
       if (!j.ok) { b.disabled = false; b.textContent = old; alertar(err(j)); pintar(); }
     });
   });
-  $$("[data-ir]").forEach(function (b) { b.addEventListener("click", function () { $("#cuenta").scrollIntoView({ behavior: "smooth" }); var i = $("#cl-email"); if (i) setTimeout(function () { i.focus(); }, 400); }); });
+  $$("[data-ir]").forEach(function (b) { b.addEventListener("click", function () { if (CERRADO) { irAvisar(); return; } $("#cuenta").scrollIntoView({ behavior: "smooth" }); var i = $("#cl-email"); if (i) setTimeout(function () { i.focus(); }, 400); }); });
 
   var cancelar = $("[data-cancelar]");
   if (cancelar) cancelar.addEventListener("click", async function () {
@@ -92,5 +106,8 @@
   }
   else if (/[?&]pago=pendiente/.test(q)) alertar("Tu pago quedó pendiente. Cuando Mercado Pago lo confirme, se activa aquí.");
   else if (/[?&]pago=fallo/.test(q)) alertar("El pago no se completó. Puedes intentarlo otra vez.");
-  pintar();
+  fetch("/api/club/abierto", { headers: { Accept: "application/json" } })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (j && j.ok && j.abierto) pintar(); else pronto(); })
+    .catch(function () { pronto(); });
 })();

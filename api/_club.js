@@ -33,6 +33,14 @@ function enviar(res, code, obj) {
 function configurado() {
   return !!(process.env.NOTION_TOKEN && process.env.NOTION_DB_ID && String(process.env.SESSION_SECRET || "").length >= 32);
 }
+// Backstage abre solo con todo conectado. En producción solo con cobro real; las vistas previas pueden usar modo prueba.
+// Mientras está cerrado, las herramientas exportan completas para todos (como antes de Backstage).
+function abierto() {
+  if (!configurado()) return false;
+  const m = modoPago();
+  if (m === "real") return true;
+  return m === "prueba" && process.env.VERCEL_ENV !== "production";
+}
 function modoPago() {
   const t = process.env.MP_ACCESS_TOKEN || "";
   if (!t) return "sin-configurar";
@@ -147,4 +155,4 @@ function firmaValida(req, dataId) {
   try { return crypto.timingSafeEqual(Buffer.from(esperado), Buffer.from(partes.v1)); } catch (e) { return false; }
 }
 
-module.exports = { NOMBRE, PLANES, LOTES, NOMBRES_PLAN, LIMITE_GRATIS, loteActual, mesActual, enviar, configurado, modoPago, revisarPedido, cuerpo, host, excede, correoValido, firmar, leerFicha, sesion, esDueno, planDe, nuevaSesion, mp, firmaValida };
+module.exports = { NOMBRE, PLANES, LOTES, NOMBRES_PLAN, LIMITE_GRATIS, loteActual, mesActual, enviar, configurado, abierto, modoPago, revisarPedido, cuerpo, host, excede, correoValido, firmar, leerFicha, sesion, esDueno, planDe, nuevaSesion, mp, firmaValida };

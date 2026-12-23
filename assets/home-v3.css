@@ -285,3 +285,4 @@ html.fondo-dark body.hm .sf-bot{border-top:1px solid transparent;border-image:li
 .dl-capa,.dl-capa.vieja{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;filter:none;transform:none;transition:opacity .38s ease}
 .dl-capa.entra{opacity:1}
 @media (prefers-reduced-motion:reduce){.dl-capa,.dl-capa.vieja{transition:none}}
+@media (max-width:420px){.hm-links a{padding:9px 10px;font-size:13px}}

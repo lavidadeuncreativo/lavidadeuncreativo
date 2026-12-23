@@ -4,6 +4,7 @@
 const C = require("../_club");
 const N = require("../_notion");
 module.exports = async (req, res) => {
+  if (req.method === "POST" && !C.abierto()) return C.enviar(res, 200, { ok: true, completo: true, plan: "libre" });
   if (!C.revisarPedido(req, res, "POST")) return;
   const h = String(C.cuerpo(req).herramienta || "");
   if (!/^(sintetiko|codedaw)$/.test(h)) return C.enviar(res, 400, { ok: false, error: "herramienta" });
