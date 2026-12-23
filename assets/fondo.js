@@ -77,7 +77,7 @@
 
   // Fondo predeterminado del inicio: modo oscuro en azul profundo, footer rosa neón.
   var ORIGINAL = { original: true, dark: true, hue: 226, base: "#040A22", acc: "#2350E0", ink: "#8FB0FF", style: "bruma", cell: 10, grain: .06,
-    pie: ["#3A0630", "#FF2E9A", "#FF8AD4"] };
+    pie: ["#FF2E9A", "#FF6EC7", "#B5179E"] };
   var S = null, t0 = Math.random() * 100;
   function resize() {
     if (!gl || !S) return;
