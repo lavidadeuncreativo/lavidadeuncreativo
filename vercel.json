@@ -3,6 +3,7 @@
   "installCommand": "",
   "outputDirectory": ".",
   "cleanUrls": true,
+  "redirects": [{"source": "/club", "destination": "/backstage", "permanent": false}, {"source": "/club/", "destination": "/backstage", "permanent": false}],
   "trailingSlash": false,
   "headers": [
     {

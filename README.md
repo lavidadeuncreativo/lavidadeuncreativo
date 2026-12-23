@@ -180,3 +180,17 @@
 - Efectos de la landing (`codedaw/fx.css`, `codedaw/fx.js`): página toda blanca; logo hecho de código (canvas: la matriz de puntos de "CodeDaw" con caracteres que cambian y se "decodifican" al aparecer), arriba y a todo lo ancho al final con un halo suave; números que cuentan; captura del estudio con cabezal en loop y tiempo, y 9 funciones que se señalan al bajar (lista numerada en celular); onda de puntos en el fondo del hero que sigue el micro solo si la persona toca "Activa el micro" (el audio no sale del navegador). `vercel.json` da `microphone=(self)` también a `/codedaw` para eso. Todo quieto con "reducir movimiento".
 - Las capturas `codedaw/estudio-*.jpg` están recortadas limpias y sin la línea fija del cabezal (la pone `fx.js`).
 
+## Backstage, el club (dic 2026, vista previa)
+
+Planes: sin cuenta (Sintétiko Lab con marca de agua y CodeDaw con 30 s), Comunidad (gratis con correo: 3 descargas completas al mes, prompts y recursos), mensual de $99 MXN y "Backstage de por vida" por lotes de 20 ($500, $790, $990; `LOTES` en `api/_club.js`). El nombre vive en `assets/club-nombre.js`.
+
+Cómo funciona:
+- Miembros en una base de Notion (`api/_notion.js`); el servidor crea las columnas que falten. Solo las funciones de Vercel hablan con Notion.
+- Entrar: enlace por correo con Resend (`/api/club/entrar`), ficha firmada de 20 min que `/api/club/verificar` cambia por una sesión firmada (1 h, con el plan dentro) y una ficha para renovar (30 días, `/api/club/renovar`). Así cada descarga no consulta Notion.
+- Antes de cada descarga, Sintétiko Lab y CodeDaw llaman `Club.permiso()` (`/api/club/exportar`). Comunidad cuenta sus 3 al mes en su fila de Notion.
+- Pagos con Mercado Pago: mensual con preapproval y de por vida con pago único al precio del lote. `/api/club/webhook` valida la firma, consulta a Mercado Pago y escribe en Notion. El contador del lote se lee de Notion y se guarda 60 s en memoria.
+- `OWNER_EMAILS` da acceso de por vida solo después de entrar con el enlace del correo.
+- Candado: solo se aceptan tokens de prueba (`TEST-`) hasta poner `CLUB_COBRO_REAL=si`.
+- Variables en Vercel: `NOTION_TOKEN`, `NOTION_DB_ID`, `SESSION_SECRET`, `RESEND_API_KEY`, `CLUB_FROM`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `OWNER_EMAILS`, `CLUB_COBRO_REAL`.
+- Aviso de pagos en Mercado Pago: `https://lavidadeuncreativo.com/api/club/webhook`, eventos "Pagos" y "Planes y suscripciones".
+- Borrador legal: `docs/club-legal-borrador.md`.
