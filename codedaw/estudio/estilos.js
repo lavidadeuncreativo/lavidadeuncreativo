@@ -143,8 +143,8 @@
           { type: 'arp', inst: 'pluck', v: pick(r, [0, 1]), on: ['subida', 'break'], fx: { delay: .4, cut: .75 } }
         ] };
     } },
-    { id: 'tumbada', n: 'Cumbia tumbada', d: 'Güiro y congas de cumbia, requinto de guitarra, acordeón y un 808 de corrido tumbado.', gen(r) {
-      const bpm = between(r, 92, 102);
+    { id: 'tumbada', n: 'Cumbia tumbada', d: 'Al estilo de Monterrey: acordeón al frente, güiro, bajo que camina, requinto y un 808 de corrido tumbado.', gen(r) {
+      const bpm = between(r, 84, 96);
       return { bpm, root: pick(r, ['A', 'B', 'C#', 'D', 'E', 'F#']), scale: pick(r, ['minor', 'harmonicminor']), prog: pick(r, ['<0 0 4 4>', '<0 -2 -3 4>', '<0 3 4 0>', '<0 5 4 0>']), vinyl: chance(r, .2), master: 'calido',
         els: [
           { type: 'bombo', inst: pick(r, ['bdt', 'k_kick']), steps: pick(r, ['x.......x.......', 'x.....x.x.......', 'x.......x.....x.']), on: ON.ritmo, duck: .3 },
@@ -153,11 +153,11 @@
           { type: 'conga', inst: pick(r, ['k_conga', 'k_bongo']), steps: pick(r, ['..x..x.x..x..x.x', 'x..x..x.x..x..x.', '..x...xx..x...xx']), on: ON.todo, fx: { room: .2 } },
           { type: 'bajo', inst: pick(r, ['808', 'i_ebass']), notes: fijo(pick(r, [{ 0: 0, 6: 4, 8: 0, 14: 4 }, { 0: 0, 4: 4, 8: 0, 12: 4, 14: 5 }, { 0: 0, 3: 0, 8: 4, 11: 4 }])), leg: 3, glide: .06, on: ON.ritmo },
           { type: 'guitarra', inst: pick(r, ['i_steel', 'i_nylon']), v: pick(r, [1, 2]), on: ON.todo, fx: { room: .25 } },
-          { type: 'solista', inst: pick(r, ['i_nylon', 'i_steel', 'i_accordion']), notes: linea(r, { pasos: [0, 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 14], notas: [0, 2, 3, 4, 5, 7, 4, 2, -1], dens: .7, salto: 2 }), on: ON.final, fx: { room: .3 } },
-          { type: 'piano', inst: 'i_accordion', v: pick(r, [0, 1]), on: ['intro', 'break', 'outro'], fx: { room: .3 } }
+          { type: 'solista', inst: pick(r, ['i_accordion', 'i_accordion', 'i_accordion', 'i_nylon']), notes: linea(r, { pasos: [0, 1, 2, 3, 4, 6, 8, 9, 10, 11, 12, 14], notas: [0, 2, 3, 4, 5, 7, 4, 2, -1], dens: .7, salto: 2 }), on: ON.final, fx: { room: .3 } },
+          { type: 'piano', inst: 'i_accordion', v: pick(r, [0, 1]), on: ['intro', 'groove', 'break', 'outro'], fx: { room: .3 } }
         ] };
     } },
-    { id: 'xxx', n: 'Trap oscuro', d: '808 distorsionado que se desliza, hats con redobles, piano o guitarra triste y textura lo-fi.', gen(r) {
+    { id: 'xxx', n: 'Trap oscuro', d: 'Melancólico y oscuro: campana o pluck triste, 808 distorsionado que se desliza, hats con redobles y textura lo-fi.', gen(r) {
       const bpm = between(r, 68, 80);
       return { bpm, root: pick(r, ['C', 'C#', 'D#', 'F', 'G#', 'A', 'B']), scale: pick(r, ['minor', 'phrygian', 'harmonicminor']), prog: pick(r, PROG.triste), vinyl: chance(r, .7), master: 'fuerte',
         els: [
@@ -166,22 +166,61 @@
           { type: 'clap', inst: pick(r, ['cpx', 'snap']), steps: '........x.......', on: ['drop'], fx: { room: .4 } },
           { type: 'hats', inst: pick(r, ['hh', 'k_hh']), steps: pick(r, ['xxxxxxxxxxxxxxxx', 'x.x.x.x.x.x.x.x.', 'x.xxx.x.x.xxx.x.']), rolls: rollos(r), on: ON.ritmo },
           { type: 'bajo', inst: '808', notes: linea(r, { pasos: [0, 3, 7, 10, 13], notas: [0, 0, -1, -3, 4, 7, -2], dens: .65, repite: .45 }), leg: 8, glide: .09, on: ON.ritmo, fx: { drive: pick(r, [.5, .65, .8]) } },
-          { type: 'solista', inst: pick(r, ['i_piano', 'i_nylon', 'i_eguitar']), notes: linea(r, { pasos: [0, 2, 4, 6, 8, 10, 12, 14], notas: [0, 2, 3, 4, 7, 4, -1, -2], dens: .75, salto: 3 }), on: ON.todo, fx: { room: .5, crush: pick(r, [0, .25, .4]), cut: .75 } },
+          { type: 'mel', inst: pick(r, ['bell', 'pluck', 'i_harp', 'i_marimba']), notes: linea(r, { pasos: [0, 3, 6, 8, 10, 12, 14], notas: [0, 2, 3, 4, 7, 4, -1, -2], dens: .7, salto: 3, cierra: 0 }), v: 1, on: ON.todo, fx: { room: .6, delay: .3, cut: .8 } },
+          { type: 'solista', inst: pick(r, ['i_piano', 'i_nylon', 'i_eguitar']), notes: linea(r, { pasos: [0, 4, 8, 12], notas: [0, 2, 4, -1, -3], dens: .7, salto: 3 }), on: ['break', 'drop'], fx: { room: .5, crush: pick(r, [0, .25, .4]), cut: .7 } },
           { type: 'pad', inst: pick(r, ['pad', 'i_choir', 'i_strings']), v: pick(r, [0, 1]), on: ON.fondo, fx: { cut: .45, room: .8 } }
         ] };
     } },
-    { id: 'funk', n: 'Funk brasileño', d: 'Tamborzão de baile funk, bombo gordo, 808 que empuja y una melodía de cencerro tipo phonk.', gen(r) {
-      const bpm = between(r, 128, 134);
+    { id: 'funk', n: 'Funk brasileño', d: 'El que está de moda: tamborzão, 808 bien sucio, cencerro tipo phonk y voces cortadas.', gen(r) {
+      const bpm = pick(r, [130, 130, 135, 140, 145]);
       return { bpm, root: pick(r, ['C', 'D', 'E', 'F', 'G', 'A']), scale: pick(r, ['minor', 'phrygian']), prog: pick(r, ['<0 0 0 0>', '<0 0 -2 -2>', '<0 -1 0 -2>', '<0 3 0 -2>']), vinyl: chance(r, .2), master: 'fuerte',
         els: [
           { type: 'bombo', inst: pick(r, ['bdt', 'bdx']), steps: pick(r, ['x..x..x...x..x..', 'x.....x...x.....', 'x..x..x.x..x....', 'x..x....x..x..x.']), on: ON.ritmo, duck: .5 },
           { type: 'doum', inst: 'tom', steps: pick(r, ['...x..x....x..x.', '..x..x....x..x..', '...x..x.x.....x.']), on: ON.ritmo, fx: { room: .15 } },
           { type: 'clap', inst: pick(r, ['cpx', 'k_clap']), steps: pick(r, ['....x.......x...', '....x..x....x...', '...x..x....x..x.']), on: ON.base, fx: { room: .25 } },
           { type: 'hats', inst: pick(r, ['hh', 'k_hh']), steps: pick(r, ['x.x.x.x.x.x.x.x.', '..x...x...x...x.']), on: ['groove', 'drop'] },
-          { type: 'bajo', inst: '808', notes: fijo(pick(r, [{ 0: 0, 3: 0, 6: 0, 10: 0 }, { 0: 0, 6: 0, 10: -2 }, { 0: 0, 3: 0, 6: 3, 10: 0, 13: -2 }])), leg: 2, glide: .06, on: ON.ritmo, fx: { drive: pick(r, [.4, .6]) } },
+          { type: 'bajo', inst: '808', notes: fijo(pick(r, [{ 0: 0, 3: 0, 6: 0, 10: 0 }, { 0: 0, 6: 0, 10: -2 }, { 0: 0, 3: 0, 6: 3, 10: 0, 13: -2 }])), leg: 2, glide: .06, on: ON.ritmo, fx: { drive: pick(r, [.6, .75, .85]) } },
           { type: 'mel', inst: 'cowbell', notes: linea(r, { pasos: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14], notas: [0, 2, 3, 4, 7, 5, 3, -1], dens: .8, salto: 4 }), v: 2, on: ['groove', 'drop'], fx: { room: .2, delay: .15 } },
           { type: 'voz', inst: 'vox', notes: linea(r, { pasos: [0, 4, 8, 12], notas: [0, 0, 2, -1], dens: .6 }), vowel: pick(r, ['a', 'e', 'o']), v: 0, on: ['break', 'drop'], fx: { delay: .3, room: .4 } },
           { type: 'pad', inst: 'pad', v: pick(r, [0, 1]), on: ['intro', 'break'], fx: { cut: .5, room: .7 } }
+        ] };
+    } },
+    { id: 'boomduro', n: 'Boom bap duro', d: 'Bombo y caja que pegan, piano oscuro con polvo, contrabajo y vinilo. Para rapear encima.', gen(r) {
+      const bpm = between(r, 86, 94);
+      return { bpm, root: pick(r, ['C', 'D', 'E', 'F', 'G', 'A']), scale: pick(r, ['minor', 'harmonicminor', 'dorian']), prog: pick(r, ['<0 -2 -3 -2>', '<0 3 -2 4>', '<0 0 -1 -1>', '<0 5 3 -2>']), vinyl: true, master: 'fuerte',
+        els: [
+          { type: 'bombo', inst: pick(r, ['k_kick', 'bdt']), steps: adorna(r, pick(r, ['x.......x.x.....', 'x......xx.......', 'x.x.......x..x..', 'x.......x...x.x.']), .06, [3, 14]), on: ON.ritmo, fx: { drive: .35 } },
+          { type: 'caja', inst: pick(r, ['k_snare2', 'k_snare', 'sdt']), steps: adorna(r, '....x.......x...', .05, [7, 15]), on: ON.base, fx: { room: .25, drive: .2 } },
+          { type: 'hats', inst: pick(r, ['k_hh', 'k_hhp']), steps: adorna(r, pick(r, ['x.x.x.x.x.x.x.x.', 'x.xxx.x.x.xxx.x.']), .08), on: ON.ritmo, fx: { crush: .3 } },
+          { type: 'bajo', inst: pick(r, ['i_upright', 'warm', 'i_ebass']), notes: linea(r, { pasos: [0, 3, 7, 8, 10, 14], notas: [0, 0, -1, 2, -3, 4], dens: .7, salto: 4 }), on: ON.ritmo, fx: { cut: .6 } },
+          { type: 'piano', inst: pick(r, ['i_piano', 'i_rhodes']), v: pick(r, [0, 2, 3]), on: ON.todo, fx: { crush: pick(r, [.3, .45]), cut: .7, room: .25 } },
+          { type: 'solista', inst: pick(r, ['i_strings', 'i_trumpet', 'i_flute', 'i_piano']), notes: linea(r, { pasos: [0, 4, 6, 8, 12], notas: [0, 2, 3, 4, -1], dens: .5, salto: 3 }), on: ['break', 'drop'], fx: { room: .4, crush: .3 } }
+        ] };
+    } },
+    { id: 'relax', n: 'Relax', d: 'Muy tranquilo y cálido: guitarras con eco, congas suaves, marimba, bajo redondo y atmósfera.', gen(r) {
+      const bpm = between(r, 100, 116);
+      return { bpm, root: pick(r, ['D', 'E', 'F#', 'A', 'B', 'C#']), scale: pick(r, ['minor', 'dorian', 'major']), prog: pick(r, PROG.emotivo.concat(PROG.soul)), vinyl: chance(r, .3), master: 'calido',
+        els: [
+          { type: 'bombo', inst: pick(r, ['bd:3', 'k_kick']), steps: pick(r, ['x...x...x...x...', 'x.......x.......']), on: ['groove', 'drop'], duck: .2 },
+          { type: 'conga', inst: pick(r, ['k_conga', 'k_bongo']), steps: pick(r, ['..x..x.x..x..x.x', 'x..x..x.....x...', '...x..x...x...x.']), on: ON.todo, fx: { room: .3 } },
+          { type: 'shaker', inst: pick(r, ['k_maracas', 'k_cabasa', 'sh']), steps: pick(r, ['x.xxx.xxx.xxx.xx', '..x...x...x...x.']), on: ['groove', 'drop'] },
+          { type: 'bajo', inst: pick(r, ['warm', 'i_upright', 'sub']), notes: linea(r, { pasos: [0, 6, 8, 11, 14], notas: [0, 0, 4, 2, -1], dens: .6, salto: 4 }), on: ['groove', 'break', 'drop'] },
+          { type: 'guitarra', inst: pick(r, ['i_nylon', 'i_eguitar', 'i_steel']), v: 0, on: ON.todo, fx: { delay: .45, room: .55, cut: .8 } },
+          { type: 'solista', inst: pick(r, ['i_eguitar', 'i_nylon', 'i_marimba']), notes: linea(r, { pasos: [0, 3, 6, 8, 11, 14], notas: [0, 2, 4, 7, 4, 2, 9], dens: .5, salto: 3 }), on: ['break', 'drop', 'outro'], fx: { delay: .5, room: .6 } },
+          { type: 'arp', inst: pick(r, ['i_marimba', 'i_harp', 'keys']), v: pick(r, [2, 3]), on: ['groove', 'drop'], fx: { delay: .35, room: .4 } },
+          { type: 'pad', inst: pick(r, ['pad', 'i_strings']), v: pick(r, [1, 3]), on: ON.fondo, fx: { room: .75, cut: .55 } }
+        ] };
+    } },
+    { id: 'jazz20', n: 'Jazz de los 20', d: 'Charleston con swing: piano stride, sax que improvisa, contrabajo que camina, escobillas y disco viejo.', gen(r) {
+      const bpm = between(r, 168, 200), sw = .9, stride = Math.max(0, (window.SB_EL && SB_EL.piano.vars.findIndex(v => v[0] === 'Stride')) || 0);
+      return { bpm, root: pick(r, ['C', 'F', 'G', 'A#', 'D#']), scale: pick(r, ['major', 'dorian']), prog: pick(r, ['<0 5 1 4>', '<0 3 1 4>', '<0 0 3 3 0 0 4 4>', '<0 5 3 4>']), vinyl: true, master: 'calido',
+        els: [
+          { type: 'bombo', inst: 'k_kick', steps: pick(r, ['x.....x.........', 'x.......x.......']), on: ON.ritmo, fx: { cut: .6 } },
+          { type: 'caja', inst: pick(r, ['k_snare', 'k_rim']), steps: adorna(r, '....x.......x...', .12, [6, 10, 14]), on: ON.base, fx: { room: .2, cut: .7 } },
+          { type: 'hats', inst: 'k_ride', steps: pick(r, ['x...x.x.x...x.x.', 'x.x.x.x.x.x.x.x.']), swing: sw, on: ON.todo, fx: { cut: .75 } },
+          { type: 'bajo', inst: 'i_upright', notes: fijo(pick(r, [{ 0: 0, 4: 2, 8: 4, 12: 5 }, { 0: 0, 4: 4, 8: 5, 12: 6 }, { 0: 0, 4: -1, 8: -3, 12: -2 }, { 0: 0, 4: 2, 8: 3, 12: 4 }])), on: ON.todo },
+          { type: 'piano', inst: 'i_piano', v: stride, swing: sw, on: ON.todo, fx: { room: .2, crush: .25, cut: .8 } },
+          { type: 'solista', inst: pick(r, ['i_tenorsax', 'i_altosax', 'i_trumpet']), notes: linea(r, { pasos: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14], notas: [0, 2, 4, 5, 7, 6, 4, 2, -1], dens: .65, salto: 3 }), swing: sw, on: ['groove', 'break', 'drop'], fx: { room: .3, cut: .8 } }
         ] };
     } }
   ];

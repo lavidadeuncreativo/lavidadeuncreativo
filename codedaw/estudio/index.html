@@ -312,6 +312,13 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 .rr button:hover i{width:7px;height:7px;background:var(--sub)}
 .rr button[aria-pressed=true] i{width:9px;height:9px;background:var(--ink)}
 .rr button.now{background:var(--fill2)}
+.rr button.hold i{width:100%;height:5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+.blk.hasmid{background:var(--ink)}
+.blk .midr{position:absolute;inset:4px 2px;background:var(--inv);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-position:0 0;mask-position:0 0;opacity:.9;pointer-events:none}
+.blk .aut{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.blk .aut polyline{fill:none;stroke:#ffd23f;stroke-width:2;vector-effect:non-scaling-stroke}
+.blk .autl{position:absolute;left:6px;top:2px;font:600 9.5px/1.2 "IBM Plex Mono",ui-monospace,monospace;font-style:normal;color:#ffd23f;white-space:nowrap;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+
 .fxh{display:flex;justify-content:space-between;align-items:center;min-height:24px}
 .fxh .lab{font-weight:500;color:var(--ink);font-size:12.5px}
 .fxg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 16px}
@@ -689,13 +696,13 @@ body.ready .stg{animation:up .8s var(--ease) both;animation-delay:calc(var(--i,0
 
 <script src="engine.js?v=2"></script>
 <script src="audio.js?v=4"></script>
-<script src="elements.js?v=3"></script>
-<script src="estilos.js?v=2"></script>
+<script src="elements.js?v=4"></script>
+<script src="estilos.js?v=3"></script>
 <script src="instruments.js"></script>
 <script src="analysis.js"></script>
 <script src="dots.js"></script>
 <script src="/assets/club.js?v=2"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script src="sampler.js?v=2"></script>
 
 </body>

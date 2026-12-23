@@ -47,7 +47,7 @@ window.SB_EL = {
     on: ['subida', 'groove', 'drop'] },
   piano: { h: 'Acordes de piano, Rhodes, órgano o acordeón', n: 'Piano', g: 'inst', kind: 'mel', oct: 3, gain: .55, prog: true, chords: true,
     snd: [['i_piano', 'Piano'], ['i_rhodes', 'Rhodes'], ['i_organ', 'Órgano'], ['i_accordion', 'Acordeón']],
-    vars: [['Acordes', '[0,2,4] ~ ~ ~ [0,2,4] ~ ~ ~', '.release(.8).room(.3)'], ['Dembow', '~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~ ~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~', '.release(.3).room(.25)'], ['Balada', '[-7,0] [2,4] [4,7] [2,4] [-7,0] [2,4] [4,7] [2,4]', '.release(1).room(.35)'], ['Largo', '[-7,0,2,4]', '.release(1.5).room(.4)'], ['Arpegio', '0 2 4 7 4 2 0 2', '.release(.9).room(.35).delay(.2)'], ['Skank', '~ [0,2,4] ~ [0,2,4] ~ [0,2,4] ~ [0,2,4]', '.release(.15).room(.25)']],
+    vars: [['Acordes', '[0,2,4] ~ ~ ~ [0,2,4] ~ ~ ~', '.release(.8).room(.3)'], ['Dembow', '~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~ ~ ~ ~ [0,2,4] ~ ~ [0,2,4] ~', '.release(.3).room(.25)'], ['Balada', '[-7,0] [2,4] [4,7] [2,4] [-7,0] [2,4] [4,7] [2,4]', '.release(1).room(.35)'], ['Largo', '[-7,0,2,4]', '.release(1.5).room(.4)'], ['Arpegio', '0 2 4 7 4 2 0 2', '.release(.9).room(.35).delay(.2)'], ['Skank', '~ [0,2,4] ~ [0,2,4] ~ [0,2,4] ~ [0,2,4]', '.release(.15).room(.25)'], ['Stride', '[-7,-14] [0,2,4] [-3,-10] [0,2,4]', '.release(.25).room(.25)']],
     on: ['intro', 'groove', 'break', 'drop', 'outro'] },
   guitarra: { h: 'Acordes o punteo de guitarra', n: 'Guitarra', g: 'inst', kind: 'mel', oct: 3, gain: .55, prog: true, chords: true,
     snd: [['i_nylon', 'Nylon'], ['i_steel', 'Acústica'], ['i_eguitar', 'Eléctrica'], ['i_harp', 'Arpa']],
