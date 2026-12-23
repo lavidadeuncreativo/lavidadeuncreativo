@@ -8,8 +8,8 @@
   try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  /* Colores: inicio en azul profundo (como su fondo predeterminado, así no hay destello), blog en negro */
-  var bg = isBlog ? "#0f0f0e" : "#040A22", ink = isBlog ? "#f4f1ea" : "#F2F4FF", acc = isBlog ? "inherit" : "#FF2E9A", mut = isBlog ? "#8d8a83" : "#8C96C8";
+  /* Colores: inicio oscuro (como su fondo predeterminado, así no hay destello), blog en negro */
+  var bg = isBlog ? "#0f0f0e" : "#0F1513", ink = isBlog ? "#f4f1ea" : "#F1F5F2", acc = isBlog ? "inherit" : "#6FE3DC", mut = isBlog ? "#8d8a83" : "#8FA39D";
   html.classList.add("pl-on");
   var st = d.createElement("style");
   st.textContent =

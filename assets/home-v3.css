@@ -235,12 +235,18 @@ html.fondo-dark .lg-antojo{filter:brightness(0) invert(1)}
 .hm-tool-cd .cd-logo{height:24px;width:auto;display:block;margin:4px 0 2px}
 @media (min-width:980px){.hm-tools-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-/* Fondo predeterminado del inicio: modo oscuro en azul profundo (fondo.js le pone la clase "azul"). */
-html.fondo-dark.azul body.hm{--bg:#040A22;--card:#0A1434;--ink:#EEF1FF;--mut:#97A2CF;--ln:#EEF1FF;--chip:#0A1434;background:#040A22}
-html.fondo-dark.azul body.hm .hm-nav{background:#040A22}
-html.fondo-dark.azul body.hm .hm-chip,html.fondo-dark.azul body.hm .hm-label{background:#0A1434}
-html.fondo-dark.azul body.hm .hm-chip.dark{color:#040A22}
-html.fondo-dark.azul .hm-join-box{background:#0A1434}
+/* Fondo predeterminado del inicio: oscuro con bruma verde azulada (fondo.js le pone la clase "azul"). */
+html.fondo-dark.azul body.hm{--bg:#0F1513;--card:#161E1B;--ink:#F1F5F2;--mut:#9DB0AA;--ln:#F1F5F2;--chip:#161E1B;background:#0F1513}
+html.fondo-dark.azul body.hm .hm-nav{background:#0F1513}
+html.fondo-dark.azul body.hm .hm-chip,html.fondo-dark.azul body.hm .hm-label{background:#161E1B}
+html.fondo-dark.azul body.hm .hm-chip.dark{color:#0F1513}
+html.fondo-dark.azul .hm-join-box{background:#161E1B}
+/* Con fondo oscuro el footer va claro, con texto oscuro, para que contraste. */
+html.fondo-dark .sf,html.fondo-dark .sf .sf-big,html.fondo-dark .sf-cols a,html.fondo-dark .sf-btn{color:#111}
+html.fondo-dark .sf .sf-sub{color:rgba(17,17,17,.72)}
+html.fondo-dark .sf-cols p{color:rgba(17,17,17,.55)}
+html.fondo-dark .sf-bot{color:rgba(17,17,17,.7);border-top-color:rgba(17,17,17,.2)}
+html.fondo-dark .sf-bot a{color:inherit}
 /* Tarjeta de Sintétiko Lab con su propia identidad, como la de CodeDaw */
 .hm-tool-sk{display:inline-flex;align-items:center;gap:10px;font:650 clamp(22px,2.2vw,28px)/1 Figtree,system-ui,-apple-system,sans-serif!important;letter-spacing:-.035em!important}
 .hm-tool-sk svg{width:.95em;height:.95em;flex:none}

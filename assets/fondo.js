@@ -3,7 +3,8 @@
    El footer también cambia (assets/shader-footer.js), con una paleta propia que nunca es igual a la del fondo.
    En oscuro el inicio cambia sus colores (clase "fondo-dark" en <html>, estilos en home-v3.css).
    La elección se guarda en el navegador (localStorage "lvdc-apariencia") y ↺ regresa al fondo original del sitio.
-   El fondo original es oscuro: azul profundo con la bruma de luz, y el footer en rosa neón. */
+   El fondo original es oscuro con bruma verde azulada y grano. El footer siempre contrasta: claro si el fondo es oscuro
+   (con texto oscuro, clase "fondo-dark"), y de color fuerte con texto blanco si el fondo es claro. */
 (function () {
   "use strict";
   var KEY = "lvdc-apariencia";
@@ -75,9 +76,8 @@
     return "#" + f(0) + f(8) + f(4); }
   var hex = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); };
 
-  // Fondo predeterminado del inicio: modo oscuro en azul profundo, footer rosa neón.
-  var ORIGINAL = { original: true, dark: true, hue: 226, base: "#040A22", acc: "#2350E0", ink: "#8FB0FF", style: "bruma", cell: 10, grain: .06,
-    pie: ["#FF2E9A", "#FF6EC7", "#B5179E"] };
+  // Fondo predeterminado del inicio: oscuro con bruma verde azulada y grano.
+  var ORIGINAL = { original: true, dark: true, hue: 168, base: "#0F1513", acc: "#3E9F95", ink: "#6FE3DC", style: "bruma", cell: 10, grain: .14 };
   var S = null, t0 = Math.random() * 100;
   function resize() {
     if (!gl || !S) return;
@@ -104,6 +104,7 @@
   // El footer lleva su propia paleta: un tono lejano al del fondo (entre 120° y 220° de distancia), con el texto blanco legible.
   function pie(sel) {
     var h0 = sel && sel.hue != null ? sel.hue : Math.random() * 360, fh = (h0 + 120 + Math.random() * 100) % 360;
+    if (sel && sel.dark) return [hsl2hex(fh, 55, 90), hsl2hex((fh + 25) % 360, 65, 82), hsl2hex((fh + 330) % 360, 55, 94)]; // claro sobre fondo oscuro
     return [hsl2hex(fh, 70, 30), hsl2hex((fh + 25) % 360, 80, 47), hsl2hex((fh + 330) % 360, 65, 60)];
   }
   function azar() {
@@ -143,7 +144,7 @@
     '<button type="button" class="reset" aria-label="Regresar al fondo original" data-cursor="Original" hidden>↺</button>';
   document.body.appendChild(caja);
   var reset = caja.querySelector(".reset");
-  if (!gl) { caja.remove(); if (window.FooterShader) window.FooterShader.colores(ORIGINAL.pie); return; }
+  if (!gl) { caja.remove(); if (window.FooterShader) window.FooterShader.colores(pie(ORIGINAL)); return; }
   caja.querySelector(".tirar").addEventListener("click", function () { aplicar(azar(), true); });
   reset.addEventListener("click", function () { aplicar(null); });
 
