@@ -32,9 +32,40 @@ function newTrack(name) {
   return { v: 2, id: uid('t'), name, named: false, root: 'E', scale: 'hijaz', prog: 'ondas', bpm: 122, trans: true, vinyl: false, sections: defSections(), els: [], mix: defMix(), master: defMaster(), c: now, t: now, dirty: false, synced: false };
 }
 const parseSteps = s => [...s].map(c => c === 'x');
+const progOf = t => t.prog === 'azar' && t.progStr ? t.progStr : (PROGS.find(p => p[0] === t.prog) || PROGS[0])[2];
+// ---------- bloques en la línea de tiempo: cada sonido suena en sus bloques (at = compás donde empieza, len = cuántos compases) ----------
+function regsFromOn(t, on) {
+  const out = []; let a = 0;
+  for (const s of t.sections) { if (on.includes(s.id)) { const l = out[out.length - 1]; if (l && Math.abs(l.at + l.len - a) < 1e-6) l.len += s.bars; else out.push({ id: uid('r'), at: a, len: s.bars }); } a += s.bars; }
+  return out;
+}
+function secLayout() { const m = new Map(); let a = 0; for (const s of T.sections) { m.set(s.id, { a, b: s.bars }); a += s.bars; } return m; }
+// Cuando cambian las partes (mover, alargar, duplicar, borrar), los bloques se van con su parte.
+function remapRegs(old, src, fresh) {
+  const nw = secLayout();
+  for (const el of T.els) {
+    if (!el.regs) continue;
+    const pieces = [];
+    for (const [nid, n] of nw) {
+      const oid = old.has(nid) ? nid : src && src.get(nid), o = oid && old.get(oid); if (!o) continue;
+      for (const r of el.regs) {
+        const s0 = Math.max(r.at, o.a), s1 = Math.min(r.at + r.len, o.a + o.b); if (s1 - s0 < 1e-6) continue;
+        const todo = s0 <= o.a + 1e-6 && s1 >= o.a + o.b - 1e-6;
+        const st = n.a + (s0 - o.a), ln = todo ? n.b : Math.min(s1 - s0, Math.max(0, n.b - (s0 - o.a)));
+        if (ln > 1e-6) pieces.push({ rid: r.id + (src && src.get(nid) && !old.has(nid) ? '+' : ''), at: st, len: ln });
+      }
+    }
+    if (fresh) for (const sid of fresh) { const n = nw.get(sid), sc = T.sections.find(x => x.id === sid); if (n && sc && EL[el.type].on.includes(sc.type)) pieces.push({ rid: uid('r'), at: n.a, len: n.b }); }
+    pieces.sort((x, y) => x.at - y.at);
+    const out = [];
+    for (const p of pieces) { const l = out[out.length - 1]; if (l && l._rid === p.rid && Math.abs(l.at + l.len - p.at) < 1e-6) l.len += p.len; else out.push({ id: uid('r'), at: p.at, len: p.len, _rid: p.rid }); }
+    el.regs = out.map(r => ({ id: r.id, at: r.at, len: r.len }));
+  }
+}
 function newEl(type, t) {
   const d = EL[type];
   const e = { id: uid('e'), type, name: d.n, inst: d.snd.length ? d.snd[0][0] : '', v: 0, vol: 1, mute: false, oct: 0, fx: {}, notes: null, on: t.sections.filter(s => d.on.includes(s.type)).map(s => s.id) };
+  e.regs = regsFromOn(t, e.on);
   if (d.kind === 'drum') e.steps = parseSteps(d.steps[0]);
   if (d.kind === 'gen') { e.seed = (Math.random() * 1e9) | 0; e.vowel = 'a'; e.v = d.vars.length > 1 ? 1 : 0; }
   if (d.kind === 'code') e.expr = d.expr;
@@ -61,15 +92,18 @@ function fixTrack(t) {
   t.els = Array.isArray(t.els) ? t.els.filter(e => EL[e.type]) : [];
   for (const e of t.els) {
     const d = EL[e.type];
-    e.on = Array.isArray(e.on) ? e.on : []; e.fx = e.fx || {}; e.oct = e.oct || 0; e.vol = e.vol == null ? 1 : e.vol;
+    e.on = Array.isArray(e.on) ? e.on : [];
+    e.regs = Array.isArray(e.regs) ? e.regs.filter(r => r && isFinite(r.at) && isFinite(r.len) && r.len > 0).map(r => ({ id: String(r.id || uid('r')), at: Math.max(0, +r.at), len: +r.len })) : regsFromOn(t, e.on);
+    e.fx = e.fx || {}; e.oct = e.oct || 0; e.vol = e.vol == null ? 1 : e.vol;
     if ((d.kind === 'drum' || d.kind === 'sample') && !Array.isArray(e.steps)) e.steps = parseSteps(d.steps[0]);
-    if (d.kind === 'sample') { e.sname = e.sname || 'audio' + Math.random().toString(36).slice(2, 7); e.smode = e.smode || 'steps'; e.every = e.every || 2; e.pitch = e.pitch || 0; e.begin = e.begin || 0; e.end = e.end == null ? 1 : e.end; e.voice = e.voice || 'normal'; e.harm = e.harm || 0; e.chop = e.chop || 0; e.stut = e.stut || 0; e.cseed = e.cseed || 1; e.tune = !!e.tune; }
+    if (d.kind === 'sample') { e.clips = Array.isArray(e.clips) ? e.clips.filter(c => c && isFinite(c.at) && isFinite(c.off) && isFinite(c.len) && c.len > 0).map(c => ({ id: String(c.id || uid('c')), at: Math.max(0, +c.at), off: Math.max(0, +c.off), len: +c.len, fi: Math.max(0, +c.fi || 0), fo: Math.max(0, +c.fo || 0), g: c.g == null ? 1 : clamp(+c.g, 0, 2) })) : []; if (e.smode === 'clips' && !e.clips.length) e.smode = 'steps';
+      e.sname = e.sname || 'audio' + Math.random().toString(36).slice(2, 7); e.smode = e.smode || 'steps'; e.every = e.every || 2; e.pitch = e.pitch || 0; e.begin = e.begin || 0; e.end = e.end == null ? 1 : e.end; e.voice = e.voice || 'normal'; e.harm = e.harm || 0; e.chop = e.chop || 0; e.stut = e.stut || 0; e.cseed = e.cseed || 1; e.tune = !!e.tune; }
     if (e.notes && !Array.isArray(e.notes)) e.notes = null;
   }
   t.mix = Object.assign(defMix(), t.mix || {}); t.master = Object.assign(defMaster(), t.master || {});
   if (!ROOTS.includes(t.root)) t.root = 'E';
   if (!SCALES.some(s => s[0] === t.scale)) t.scale = 'hijaz';
-  if (!PROGS.some(p => p[0] === t.prog)) t.prog = 'ondas';
+  if (!PROGS.some(p => p[0] === t.prog) && !(t.prog === 'azar' && /^<[-\d ]+>$/.test(t.progStr || ''))) t.prog = 'ondas';
   t.bpm = clamp(+t.bpm || 122, 60, 180);
   return t;
 }
@@ -153,7 +187,7 @@ const fxStr = el => fxFor(el).map(f => el.fx[f[0]] != null ? f[4](el.fx[f[0]]) :
 const trimDur = el => { const b = A.SAMPLES.get(el.sname); return b ? b.duration * Math.max(.01, el.end - el.begin) : 1; };
 function sampleSpeed(el, t) { let sp = Math.pow(2, (el.pitch || 0) / 12); if (el.smode === 'loop' && el.fit) sp *= trimDur(el) / (el.every * 240 / t.bpm); return r4(clamp(sp, .05, 8)); }
 function exprOf(el, t) {
-  const d = EL[el.type], prog = (PROGS.find(p => p[0] === t.prog) || PROGS[0])[2], sc = () => `.scale("${t.root}${d.oct + (el.oct || 0)}:${t.scale}")`;
+  const d = EL[el.type], prog = progOf(t), sc = () => `.scale("${t.root}${d.oct + (el.oct || 0)}:${t.scale}")`;
   if (d.kind === 'drum') return `${stepsStr(el.inst, el.steps)}${d.accent || ''}.gain(${d.gain})${d.fx || ''}${fxStr(el)}`;
   if (d.kind === 'mel') {
     const v = d.vars[clamp(el.v, 0, d.vars.length - 1)], pat = el.notes ? notesStr(el) : v[1];
@@ -163,6 +197,7 @@ function exprOf(el, t) {
   if (d.kind === 'gen') { const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return `n("${el.notes ? notesStr(el) : motif(el.seed, v[1], d.long)}").slow(2)${sc()}.s("${el.inst}")${d.vowel ? `.vowel("${el.vowel || 'a'}")` : ''}${v[2]}.gain(${d.gain})${fxStr(el)}`; }
   if (d.kind === 'sample') {
     if (!A.SAMPLES.get(el.sname)) return 'silence';
+    if (el.smode === 'clips') return `s("${el.sname}").struct("~")`; // los clips se tocan aparte, en songEvents
     const nm = el.reverse ? el.sname + 'r' : el.sname, vc = VOICES.find(v => v[0] === (el.voice || 'normal')) || VOICES[0];
     const sp0 = sampleSpeed(el, t) * Math.pow(2, vc[2] / 12), shifts = voiceShifts(el);
     const b0 = el.reverse ? 1 - el.end : el.begin, b1 = el.reverse ? 1 - el.begin : el.end;
@@ -213,14 +248,15 @@ function secAt(bar) { let a = 0; for (let i = 0; i < T.sections.length; i++) { c
 const secStart = id => { let a = 0; for (const s of T.sections) { if (s.id === id) return a; a += s.bars; } return 0; };
 function sweepAt(p) { if (!T.trans) return 0; const sc = secAt(Math.floor(p)); if (!sc || sc.s.type !== 'subida') return 0; const f = (p - sc.start) / sc.s.bars; return 72 * f * f; }
 const strumOf = el => { const d = EL[el.type]; if (d.kind !== 'mel') return 0; const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return v[3] || 0; };
-const elOn = (el, bar) => { const sc = secAt(bar); return !!sc && el.on.includes(sc.s.id); };
-function songEvents(from, to) {
+const elOn = (el, b) => !!el.regs && el.regs.some(r => b >= r.at - 1e-9 && b < r.at + r.len - 1e-9);
+function songEvents(from, to, edge) {
   const out = [];
+  clipEvents(from, to, edge, out);
   for (const b of R.blocks) {
     const el = b.el;
     if (!b.play || !el || el.mute || b.muted || (solo.size && !solo.has(el.id))) continue;
     let evs; try { evs = b.play.q(from, to); } catch (e) { continue; }
-    const keep = evs.filter(ev => ev.b >= from - 1e-9 && ev.b < to - 1e-9 && elOn(el, Math.floor(ev.b + 1e-9))), st = strumOf(el);
+    const keep = evs.filter(ev => ev.b >= from - 1e-9 && ev.b < to - 1e-9 && elOn(el, ev.b + 1e-6)), st = strumOf(el);
     if (!st) { for (const ev of keep) out.push({ key: b.name, ev }); continue; }
     const g = new Map(), cpsS = T.bpm / 240;
     for (const ev of keep) { const k = Math.round(ev.b * 1e5); if (!g.has(k)) g.set(k, []); g.get(k).push(ev); }
@@ -230,7 +266,7 @@ function songEvents(from, to) {
     let a = 0;
     T.sections.forEach((s, i) => {
       const nx = T.sections[i + 1];
-      if (i > 0 && (s.type === 'groove' || s.type === 'drop') && a >= from && a < to) out.push({ key: '__fx', ev: { b: a, e: a + 1, v: { s: 'crash', gain: .3 }, l: [] } });
+      if (i > 0 && (s.type === 'groove' || s.type === 'drop') && a >= from && a < to) out.push({ key: '__fx', ev: { b: a, e: a + 1, v: { s: 'k_crash', gain: .2, hpf: 700, room: .25 }, l: [] } }); // platillo real y suave: el sintetizado sonaba a campana
       if (nx && (nx.type === 'drop' || nx.type === 'groove') && (s.type === 'subida' || s.type === 'break') && s.bars >= 2) { const r0 = a + s.bars - 2; if (r0 >= from && r0 < to) out.push({ key: '__fx', ev: { b: r0, e: r0 + 2, v: { s: 'riser', gain: .45 }, l: [] } }); }
       a += s.bars;
     });
@@ -281,7 +317,8 @@ function tick() {
   for (let k = Math.floor(from); k < to; k++) {
     const a = Math.max(from, k), b = Math.min(to, k + 1), sb = songBar(k);
     if (!L.loop && sb >= total()) { L.end = Math.min(L.end, k); break; }
-    for (const x of songEvents(sb + (a - k), sb + (b - k))) {
+    const edge = L.fresh; L.fresh = false;
+    for (const x of songEvents(sb + (a - k), sb + (b - k), edge)) {
       let t = L.t0 + ((x.ev.b - sb + k) - L.c0) / L.cps; if (t < now) t = now;
       const dur = (x.ev.e - x.ev.b) / L.cps;
       try { eng.play(x.ev, t, dur, x.key); } catch (e) { console.warn(e); }
@@ -302,9 +339,10 @@ function start() {
     run();
     const s0 = sel && T.sections.find(x => x.id === sel), sk = seekBar != null && seekBar < total() ? secAt(seekBar) : null, s = sk ? sk.s : s0;
     L.start = sk ? seekBar : s ? secStart(s.id) : 0;
-    L.loop = $('loopSec').checked ? (s ? [secStart(s.id), s.bars] : [0, total()]) : null;
+    L.loop = LOOPR && LOOPR[0] + LOOPR[1] <= total() ? LOOPR.slice() : $('loopSec').checked ? (s ? [secStart(s.id), s.bars] : [0, total()]) : null;
     if (L.loop && sk) L.start = seekBar;
-    L.end = Infinity; L.on = true; L.cps = T.bpm / 240; L.c0 = 0; L.t0 = ctx.currentTime + .08; L.last = 0; L.vis = []; L.filt = null; eng.loud = null;
+    if (LOOPR && L.loop && (L.start < L.loop[0] || L.start >= L.loop[0] + L.loop[1])) L.start = L.loop[0];
+    L.end = Infinity; L.on = true; L.cps = T.bpm / 240; L.c0 = 0; L.t0 = ctx.currentTime + .08; L.last = 0; L.fresh = true; L.vis = []; L.filt = null; eng.loud = null;
     tick(); L.timer = setInterval(tick, 25);
     $('play').setAttribute('aria-pressed', 'true'); $('playL').textContent = 'Detener';
     loop();
@@ -331,7 +369,7 @@ function loop() {
       const p = songPos(c), bar = Math.floor(p), st = Math.floor(frac(p) * 16), st2 = Math.floor(frac(p / 2) * 16);
       if (st !== lastStep || st2 !== lastStep2) { setNow(st, st2); lastStep = st; lastStep2 = st2; }
       if (bar !== lastBar) { lastBar = bar; renderPos(bar); drawPads(bar); markSec(bar); }
-      renderPH(p);
+      renderPH(p); clipPH(p);
       if (mode === 'code') { const on = new Set(); L.vis = L.vis.filter(v => v.e > now - .05); for (const v of L.vis) if (v.t <= now && v.e > now) for (const o of v.l) on.add(o); hlActive(on); }
       if (now - L.at > .1) { L.at = now; eng.autoTick(); meterText(); }
     }
@@ -378,13 +416,13 @@ function densities() {
   for (const b of R.blocks) { if (!b.el || !b.play) continue; let n = 0; try { n = b.play.q(0, 4).filter(e => e.b >= 0).length / 4; } catch (e) {} dens.set(b.el.id, n); }
   return dens;
 }
-const waveSig = () => CODE + JSON.stringify(T.sections) + T.els.map(e => e.on.join(',') + e.mute + volOf(e)).join('|') + JSON.stringify(T.mix) + T.vinyl;
+const waveSig = () => CODE + JSON.stringify(T.sections) + JSON.stringify(T.els.map(e => e.clips || 0)) + T.els.map(e => JSON.stringify(e.regs) + e.mute + volOf(e)).join('|') + JSON.stringify(T.mix) + T.vinyl;
 function energyBars() {
   const tb = total(), out = new Float32Array(tb), dn = densities();
   for (const el of T.els) {
     if (el.mute || (solo.size && !solo.has(el.id))) continue;
     const d = EL[el.type], w = (el.type === 'bombo' ? 1 : (KW[d.kind] || .5)) * Math.min(1.3, volOf(el)) * (.45 + .55 * Math.min(1, (dn.get(el.id) || 0) / 8));
-    let a = 0; for (const s of T.sections) { if (el.on.includes(s.id)) for (let k = 0; k < s.bars; k++) out[a + k] += w; a += s.bars; }
+    for (let k = 0; k < tb; k++) if (elOn(el, k + .5)) out[k] += w;
   }
   if (T.trans) { let a = 0; for (const s of T.sections) { if (s.type === 'subida') for (let k = 0; k < s.bars; k++) out[a + k] *= .5 + .5 * Math.pow((k + 1) / s.bars, 1.5); a += s.bars; } }
   let mx = 0; for (const v of out) mx = Math.max(mx, v);
@@ -395,10 +433,12 @@ const sndName = el => { const d = EL[el.type]; if (d.kind === 'sample') return e
 function renderArr() {
   const tb = total(), secs = T.sections, real = WAVE && WAVE.sig === waveSig();
   $('tlLen').textContent = `· ${mmss(tb * 240 / T.bpm)}`;
-  let h = `<div class="ar ovr"><div class="th lbl"><b>Forma</b><small>${real ? 'Audio real' : T.els.length ? 'Estimada' : ''}</small></div><div class="cw"><canvas id="ovw" role="img" aria-label="Forma de tu canción. Toca para escuchar desde ese punto"></canvas></div></div>`;
+  let h = tlbarHTML();
+  h += `<div class="ar ovr"><div class="th lbl"><b>Forma</b><small>${real ? 'Audio real' : T.els.length ? 'Estimada' : ''}</small></div><div class="cw"><canvas id="ovw" role="img" aria-label="Forma de tu canción. Toca para escuchar desde ese punto"></canvas></div></div>`;
   h += `<div class="ar sr"><div class="th lbl"><b>Partes</b><small>${tb} compases<span class="sechint"> · toca una para editarla</span></small><button class="lnk secadd" type="button" data-se="end" title="Agregar una parte al final de la canción">+ Parte</button></div><div class="secs">${secs.map(s => `<button type="button" data-sec="${s.id}" draggable="true" style="--b:${s.bars}" aria-pressed="${sel === s.id}" title="Editar ${esc(secName(s))}. Arrástrala para moverla"><b>${esc(secName(s))}</b><span>${s.bars}</span></button>`).join('')}</div></div>`;
-  h += T.els.map(el => `<div class="ar tr${el.id === cur ? ' cur' : ''}${el.mute ? ' off' : ''}" data-el="${el.id}"><div class="th"><button class="tn" type="button" data-a="pick" aria-pressed="${el.id === cur}"><b>${esc(el.name)}</b><small>${esc(sndName(el))}</small></button><canvas class="mt" data-k="${esc(el._k || '')}" aria-hidden="true"></canvas><button class="tg ms" type="button" data-a="mute" aria-pressed="${el.mute}" title="Silenciar" aria-label="Silenciar ${esc(el.name)}">M</button><button class="tg so" type="button" data-a="solo" aria-pressed="${solo.has(el.id)}" title="Solo" aria-label="Solo ${esc(el.name)}">S</button></div><div class="cells">${secs.map(s => `<button type="button" data-sec="${s.id}" style="--b:${s.bars}" aria-pressed="${el.on.includes(s.id)}" aria-label="${esc(el.name)} en ${esc(secLabel(s.type))}"></button>`).join('')}</div></div>`).join('');
-  h += `<div class="ar addr"><div class="th"><button class="pill ${T.els.length ? 'ghost' : ''} sm" id="addBtn" type="button">+ Agregar sonido</button></div><div class="cells"><span class="hint">${T.els.length ? 'Bloque negro = suena en esa parte. Tócalo para prenderlo o apagarlo.' : 'Todavía no hay sonidos'}</span></div></div>`;
+  h += rulerHTML(tb);
+  h += T.els.map(el => `<div class="ar tr${el.id === cur ? ' cur' : ''}${el.mute ? ' off' : ''}" data-el="${el.id}"><div class="th"><button class="tn" type="button" data-a="pick" aria-pressed="${el.id === cur}"><b>${esc(el.name)}</b><small>${esc(sndName(el))}</small></button><canvas class="mt" data-k="${esc(el._k || '')}" aria-hidden="true"></canvas><button class="tg ms" type="button" data-a="mute" aria-pressed="${el.mute}" title="Silenciar" aria-label="Silenciar ${esc(el.name)}">M</button><button class="tg so" type="button" data-a="solo" aria-pressed="${solo.has(el.id)}" title="Solo" aria-label="Solo ${esc(el.name)}">S</button></div>${laneHTML(el, tb)}</div>`).join('');
+  h += `<div class="ar addr"><div class="th"><button class="pill ${T.els.length ? 'ghost' : ''} sm" id="addBtn" type="button">+ Agregar sonido</button><button class="pill ghost sm" type="button" data-sampler title="Sube una canción, córtala en pedazos y tócalos">Sampler</button></div><div class="cells"><span class="hint">${T.els.length ? 'Cada bloque es donde suena ese sonido. Doble clic en un espacio vacío dibuja uno nuevo.' : 'Todavía no hay sonidos'}</span></div></div>`;
   const s = sel && secs.find(x => x.id === sel);
   if (s) {
     const i = secs.indexOf(s);
@@ -409,14 +449,15 @@ function renderArr() {
       <button class="lnk" type="button" data-se="dup">Duplicar</button><button class="lnk" type="button" data-se="add">+ Parte después</button><button class="lnk" type="button" data-se="del" ${secs.length < 2 ? 'disabled' : ''}>Quitar</button></div>`;
   }
   h += '<div class="ph" id="ph"></div>';
-  $('arr').innerHTML = h;
+  const ar = $('arr'); ar.innerHTML = h; ar.style.setProperty('--zoom', ZOOM); ar.classList.toggle('zoomed', ZOOM > 1);
   layoutArr();
+  drawWaves();
 }
 function layoutArr() {
   const cv = $('ovw'); if (!cv) return;
   const r0 = cv.getBoundingClientRect(), ra = $('arr').getBoundingClientRect(), bs = [...$('arr').querySelectorAll('.secs button[data-sec]')];
   let a = 0;
-  GEO = { off: r0.left - ra.left, top: cv.closest('.ovr').offsetTop, w: r0.width, secs: bs.map((b, i) => { const r = b.getBoundingClientRect(), s = T.sections[i], g = { x0: r.left - r0.left, x1: r.right - r0.left, start: a, bars: s ? s.bars : 1 }; a += g.bars; return g; }) };
+  GEO = { off: r0.left - ra.left + $('arr').scrollLeft, top: cv.closest('.ovr').offsetTop, w: r0.width, secs: bs.map((b, i) => { const r = b.getBoundingClientRect(), s = T.sections[i], g = { x0: r.left - r0.left, x1: r.right - r0.left, start: a, bars: s ? s.bars : 1 }; a += g.bars; return g; }) };
   const ph = $('ph'); if (ph) ph.style.top = GEO.top + 'px';
   drawOvw();
   renderPH(L.on && ctx ? songPos(Math.max(0, cycAt(ctx.currentTime))) : seekBar != null ? seekBar : (sel ? secStart(sel) : 0));
@@ -474,11 +515,12 @@ function bindArr() {
     const s = T.sections.find(x => x.id === sel); if (!s) return;
     const i = T.sections.indexOf(s), op = se.dataset.se;
     if (op === 'type') change(() => { s.type = b.dataset.v; });
-    if (op === 'bars') change(() => { s.bars = +b.dataset.v; });
-    if (op === 'menos' || op === 'mas') change(() => { s.bars = clamp(s.bars + (op === 'mas' ? 1 : -1), 1, 64); });
-    if (op === 'left' || op === 'right') change(() => { const j = i + (op === 'left' ? -1 : 1); T.sections.splice(i, 1); T.sections.splice(j, 0, s); });
-    if (op === 'dup' || op === 'add') change(() => { const n = { id: uid('s'), type: op === 'dup' ? s.type : 'groove', bars: op === 'dup' ? s.bars : 16 }; if (op === 'dup' && s.name) n.name = s.name; T.sections.splice(i + 1, 0, n); for (const el of T.els) if (op === 'dup' ? el.on.includes(s.id) : EL[el.type].on.includes(n.type)) el.on.push(n.id); sel = n.id; });
-    if (op === 'del') change(() => { T.sections.splice(i, 1); for (const el of T.els) el.on = el.on.filter(x => x !== s.id); sel = null; });
+    const _o = secLayout();
+    if (op === 'bars') change(() => { s.bars = +b.dataset.v; remapRegs(_o); });
+    if (op === 'menos' || op === 'mas') change(() => { s.bars = clamp(s.bars + (op === 'mas' ? 1 : -1), 1, 64); remapRegs(_o); });
+    if (op === 'left' || op === 'right') change(() => { const j = i + (op === 'left' ? -1 : 1); T.sections.splice(i, 1); T.sections.splice(j, 0, s); remapRegs(_o); });
+    if (op === 'dup' || op === 'add') change(() => { const n = { id: uid('s'), type: op === 'dup' ? s.type : 'groove', bars: op === 'dup' ? s.bars : 16 }; if (op === 'dup' && s.name) n.name = s.name; T.sections.splice(i + 1, 0, n); for (const el of T.els) if (op === 'dup' ? el.on.includes(s.id) : EL[el.type].on.includes(n.type)) el.on.push(n.id); remapRegs(_o, op === 'dup' ? new Map([[n.id, s.id]]) : null, op === 'add' ? [n.id] : null); sel = n.id; });
+    if (op === 'del') change(() => { T.sections.splice(i, 1); for (const el of T.els) el.on = el.on.filter(x => x !== s.id); remapRegs(_o); sel = null; });
   });
   // Nombre propio para cada parte ("Coro", "Verso 2"...). Solo cambia lo que ves; el tipo decide cómo suena.
   box.addEventListener('change', e => {
@@ -504,14 +546,14 @@ function bindArr() {
     if (!drag) return; const b = e.target.closest && e.target.closest('.secs button[data-sec]'); e.preventDefault();
     const from = drag; drag = null; if (!b || b.dataset.sec === from) { renderArr(); return; }
     const r = b.getBoundingClientRect(), izq = e.clientX < r.left + r.width / 2, s = T.sections.find(x => x.id === from);
-    change(() => { T.sections.splice(T.sections.indexOf(s), 1); let j = T.sections.findIndex(x => x.id === b.dataset.sec); if (!izq) j++; T.sections.splice(j, 0, s); sel = s.id; });
+    const _o = secLayout(); change(() => { T.sections.splice(T.sections.indexOf(s), 1); let j = T.sections.findIndex(x => x.id === b.dataset.sec); if (!izq) j++; T.sections.splice(j, 0, s); remapRegs(_o); sel = s.id; });
     say(`${secName(s)} cambió de lugar`);
   });
   box.addEventListener('dragend', () => { drag = null; box.querySelectorAll('.secs button').forEach(x => x.classList.remove('arrastra', 'dl', 'dr')); });
 }
 function addSec() {
   let n;
-  change(() => { n = { id: uid('s'), type: 'groove', bars: 8 }; T.sections.push(n); for (const el of T.els) if (EL[el.type].on.includes(n.type)) el.on.push(n.id); sel = n.id; seekBar = null; });
+  const _o = secLayout(); change(() => { n = { id: uid('s'), type: 'groove', bars: 8 }; T.sections.push(n); for (const el of T.els) if (EL[el.type].on.includes(n.type)) el.on.push(n.id); remapRegs(_o, null, [n.id]); sel = n.id; seekBar = null; });
   say('Agregaste una parte al final: elige su tipo, su nombre y cuántos compases dura');
   const inp = document.querySelector('#arr input[data-se="name"]'); if (inp && matchMedia('(pointer:fine)').matches) inp.focus({ preventScroll: true });
 }
@@ -522,11 +564,53 @@ function ideasHTML(fresh) { return `<div class="ideas">${IDEAS.map(I => `<button
 function renderAdd() {
   const fresh = !T.els.length;
   $('start').innerHTML = fresh ? `<div class="start"><div class="steps3"><div><b>1</b><span><strong>Agrega sonidos</strong>Elige una idea de abajo o agrega uno por uno.</span></div><div><b>2</b><span><strong>Decide dónde suenan</strong>Prende o apaga los bloques en cada parte.</span></div><div><b>3</b><span><strong>Revisa y exporta</strong>Mira cómo suena en cada lugar y descarga.</span></div></div>
-    <div class="sh"><h3>Empieza con una idea</h3><p>Arranca con algo que ya suena y cámbialo todo a tu gusto.</p></div>${ideasHTML(true)}<div class="hb"><button class="pill ghost" type="button" data-open-add="1">O empieza desde cero</button><span class="hint">Recomendado: empieza por el bombo.</span></div></div>` : '';
+    <div class="sh"><h3>Arma un beat al azar</h3><p>Elige un estilo. Cada vez que lo tocas sale una canción distinta.</p></div>${estilosHTML(true)}<div class="sh"><h3>O empieza con una idea</h3><p>Arranca con algo que ya suena y cámbialo todo a tu gusto.</p></div>${ideasHTML(true)}<div class="hb"><button class="pill ghost" type="button" data-open-add="1">O empieza desde cero</button><span class="hint">Recomendado: empieza por el bombo.</span></div></div>` : '';
   $('add').innerHTML = GROUPS.map(([g, gn]) => `<div class="grp"><span>${gn}</span><div>${Object.entries(EL).filter(([, d]) => d.g === g).map(([k, d]) => `<button type="button" data-add="${k}">${esc(d.n)}<small>${esc(d.h || '')}</small></button>`).join('')}</div></div>`).join('') + (fresh ? '' : `<div class="grp"><span>Ideas</span><div>${IDEAS.map(I => `<button type="button" data-idea="${I.id}">${esc(I.n)}<small>Canción nueva · ${esc(I.d)}</small></button>`).join('')}</div></div>`);
 }
 function openAdd() { renderAdd(); const o = $('addOv'); o.classList.remove('closing'); o.classList.add('on'); const f = o.querySelector('[data-add]'); if (f) f.focus({ preventScroll: true }); }
 function closeAdd() { const o = $('addOv'); if (!o.classList.contains('on')) return; o.classList.add('closing'); setTimeout(() => o.classList.remove('on', 'closing'), 300); }
+// ---------- estilos al azar: cada toque arma una canción distinta dentro del estilo ----------
+const ESTILOS = window.SB_ESTILOS || [];
+function estilosHTML(big) { return `<div class="estilos${big ? ' big' : ''}">${big ? '' : '<span class="lab">Estilo al azar</span>'}${ESTILOS.map(E => `<button type="button" class="estilo${T.estilo === E.id ? ' on' : ''}" data-estilo="${E.id}" title="${esc(E.d)}"><b>${esc(E.n)}</b>${big ? `<small>${esc(E.d)}</small>` : ''}</button>`).join('')}</div>`; }
+function elDeSpec(t, x) {
+  const e = newEl(x.type, t), d = EL[x.type];
+  if (x.inst) e.inst = x.inst;
+  if (x.v != null && d.vars && d.vars.length) e.v = clamp(x.v, 0, d.vars.length - 1);
+  if (x.steps) e.steps = parseSteps(x.steps.replace(/\s/g, '').padEnd(16, '.').slice(0, 16));
+  if (x.notes) e.notes = x.notes.slice(0, 16);
+  if (x.vowel) e.vowel = x.vowel;
+  if (x.fx) e.fx = Object.assign({}, x.fx);
+  if (x.on) { e.on = t.sections.filter(s => x.on.includes(s.type)).map(s => s.id); e.regs = regsFromOn(t, e.on); }
+  return e;
+}
+function applyEstilo(id) {
+  const E = ESTILOS.find(x => x.id === id); if (!E) return;
+  const spec = E.gen(Math.random);
+  const build = t => {
+    Object.assign(t, { root: spec.root, scale: spec.scale, bpm: spec.bpm, vinyl: !!spec.vinyl, prog: 'azar', progStr: spec.prog, estilo: id });
+    t.els = t.els.filter(e => EL[e.type].kind === 'sample' && e.audio); // tus audios se quedan
+    for (const x of spec.els) t.els.push(elDeSpec(t, x));
+  };
+  const enSitio = !T.els.some(e => !(EL[e.type].kind === 'sample' && e.audio)) || !!T.estilo;
+  if (enSitio) change(() => { build(T); if (!T.named) T.name = E.n; cur = T.els[0] && T.els[0].id; });
+  else { const t = newTrack(E.n); build(t); store.tracks.push(t); setTrack(t); cur = t.els[0] && t.els[0].id; touch(); renderAll(); }
+  SEL = []; SELB = null; LOOPR = null; preloadInst(T); syncMix(); renderSide && renderSide();
+  say(`${E.n}: ${T.root} ${scaleLabel(T.scale).toLowerCase()}, ${T.bpm} bpm. Dale play, y si no te late, tócalo otra vez${enSitio && T.els.length ? ' (Deshacer regresa a la anterior)' : ''}`);
+}
+// el dado de cada sonido: otro patrón al azar, del estilo de la canción si tiene
+function rndEl(el) {
+  const E = ESTILOS.find(x => x.id === T.estilo), d = EL[el.type], Z = window.SB_AZAR;
+  let x = null;
+  if (E) for (let k = 0; k < 6 && !x; k++) x = E.gen(Math.random).els.find(y => y.type === el.type);
+  change(() => {
+    if (d.kind === 'drum') el.steps = parseSteps(x && x.steps ? x.steps.replace(/\s/g, '').padEnd(16, '.').slice(0, 16) : Z.adorna(Math.random, Z.pick(Math.random, d.steps), .12));
+    else if (x && x.notes) el.notes = x.notes.slice(0, 16);
+    else if (x && x.v != null && d.vars) el.v = clamp(x.v, 0, d.vars.length - 1);
+    else if (isRoll(el)) el.notes = Z.linea(Math.random, { pasos: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14], notas: [0, 2, 4, 1, -1, 7, 5], dens: .55, salto: 3 });
+    else if (d.vars) el.v = Math.floor(Math.random() * d.vars.length);
+  }, null, () => { renderEd(); renderArr(); renderCode(); });
+  say(`${el.name}: otra versión al azar`);
+}
 function applyIdea(id) {
   const I = IDEAS.find(x => x.id === id); if (!I) return;
   const build = t => { Object.assign(t, { root: I.root, scale: I.scale, prog: I.prog, bpm: I.bpm, vinyl: !!I.vinyl }); for (const [type, inst, v] of I.els) { const e = newEl(type, t), d = EL[type]; e.inst = inst; e.v = v; if (d.kind === 'drum') e.steps = parseSteps(d.steps[v]); t.els.push(e); } };
@@ -535,6 +619,7 @@ function applyIdea(id) {
   preloadInst(T); say(`${I.n}: dale play y cambia lo que quieras`);
 }
 function bindAdd() {
+  $('start').addEventListener('click', e => { const es = e.target.closest('[data-estilo]'); if (es) applyEstilo(es.dataset.estilo); });
   for (const id of ['add', 'start']) $(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.openAdd) { openAdd(); return; }
@@ -550,7 +635,495 @@ const instName = s => s && s.startsWith('i_') ? s.slice(2) : s && s.startsWith('
 function preloadInst(t, only) {
   const names = new Set();
   for (const el of (only ? [only] : t.els)) { const n = instName(el.inst); if (n) names.add(n); }
+  if (!only && t.trans) names.add('kit'); // el platillo de los cambios de parte
   return Promise.all([...names].map(n => A.loadInst(n).catch(e => { console.warn(e); say('No se pudo cargar un instrumento. Revisa tu conexión.'); })));
+}
+
+// ---------- clips de audio: cortar, mover, recortar y fades, como en un DAW ----------
+// Cada clip vive en la línea de la canción: at = compás donde empieza; off = segundo del audio donde arranca;
+// len = cuánto dura en segundos; fi / fo = fade de entrada y de salida en segundos. El audio no se estira con el tempo.
+const CPS = () => T.bpm / 240;
+const clipEnd = c => c.at + c.len * CPS();
+const clipSnap = (el, bars) => el._free ? bars : Math.round(bars * 4) / 4;
+function clipsInit(el) {
+  const buf = A.SAMPLES.get(el.sname); if (!buf || (el.clips && el.clips.length)) return;
+  const first = el.regs && el.regs[0], off = el.begin * buf.duration;
+  el.clips = [{ id: uid('c'), at: first ? first.at : 0, off, len: Math.max(.05, (el.end - el.begin) * buf.duration), fi: 0, fo: 0, g: 1 }];
+  el._csel = el.clips[0].id;
+}
+function clipPos() { return L.on && ctx ? songPos(Math.max(0, cycAt(ctx.currentTime))) : seekBar != null ? seekBar : (sel ? secStart(sel) : 0); }
+function clipEvents(from, to, edge, out) {
+  const cps = CPS();
+  for (const el of T.els) {
+    if (EL[el.type].kind !== 'sample' || el.smode !== 'clips' || !el.clips || !el._k || el.mute || (solo.size && !solo.has(el.id))) continue;
+    const buf = A.SAMPLES.get(el.sname); if (!buf) continue;
+    const base = {}; for (const m of fxStr(el).matchAll(/\.(\w+)\(([-\d.]+)\)/g)) base[m[1]] = +m[2];
+    for (const c of el.clips) {
+      const s = c.at, e = clipEnd(c); let b0 = null, skip = 0;
+      if (s >= from - 1e-9 && s < to - 1e-9) b0 = s;
+      else if (edge && s < from && e > from + 1e-4) { b0 = from; skip = (from - s) / cps; }
+      if (b0 == null) continue;
+      const off = c.off + skip, len = c.len - skip; if (len < .01) continue;
+      out.push({ key: el._k, ev: { b: b0, e: b0 + len * cps, l: [], v: Object.assign({}, base, { s: el.sname, begin: off / buf.duration, end: Math.min(1, (off + len) / buf.duration), speed: 1, gain: EL.audio.gain * (c.g == null ? 1 : c.g), fi: Math.max(0, c.fi - skip), fo: Math.min(c.fo, len) }) } });
+    }
+  }
+}
+function clipsHTML(el, buf) {
+  if (!el.clips || !el.clips.length) clipsInit(el);
+  const tb = total(), z = el._zoom || clamp(Math.round(640 / Math.max(8, Math.min(tb, 32))), 12, 160), sc = el.clips.find(c => c.id === el._csel);
+  el._zoom = z;
+  let a = 0; const marks = T.sections.map(s => { const x = a; a += s.bars; return `<span style="left:${x * z}px;width:${s.bars * z}px">${esc(secName(s))}</span>`; }).join('');
+  const beats = `background-size:${z}px 100%`;
+  return `<div class="clipe" data-clipe>
+    <div class="clbar"><button class="pill sm" type="button" data-a="csplit">Cortar en el cabezal</button><button class="lnk" type="button" data-a="cdup" ${sc ? '' : 'disabled'}>Duplicar</button><button class="lnk" type="button" data-a="cdel" ${sc ? '' : 'disabled'}>Borrar</button><button class="lnk" type="button" data-a="cadd">+ Clip en el cabezal</button><span class="sp"></span><button class="lnk" type="button" data-a="cfree" aria-pressed="${!el._free}" title="Pega los clips a los tiempos">Imán ${el._free ? 'apagado' : 'prendido'}</button><button class="lnk zm" type="button" data-a="czoom" data-v="-1" aria-label="Alejar">−</button><button class="lnk zm" type="button" data-a="czoom" data-v="1" aria-label="Acercar">+</button></div>
+    <div class="cltl" tabindex="0" aria-label="Línea de tiempo de ${esc(el.name)}"><div class="clin" style="width:${tb * z + 40}px"><div class="clsecs">${marks}</div><div class="cllane" style="${beats}">${el.clips.map(c => clipDiv(el, c, z, buf)).join('')}<i class="clph" aria-hidden="true"></i></div></div></div>
+    <span class="hint">Arrastra un clip para moverlo y sus orillas para recortarlo. Los puntos de arriba son los fades. Doble clic corta el clip ahí. Toca la línea para poner el cabezal.</span>
+  </div>`;
+}
+function clipDiv(el, c, z, buf) {
+  const cps = CPS(), w = c.len * cps * z, fi = c.len ? c.fi / c.len * 100 : 0, fo = c.len ? c.fo / c.len * 100 : 0;
+  return `<div class="clip${c.id === el._csel ? ' on' : ''}" data-c="${c.id}" style="left:${c.at * z}px;width:${Math.max(6, w)}px" role="button" aria-label="Clip de ${c.len.toFixed(2)} s en el compás ${Math.floor(c.at) + 1}"><canvas></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="fdi" points="0,0 ${fi},0 0,100"/><polygon class="fdo" points="100,0 ${100 - fo},0 100,100"/></svg><i class="ce l"></i><i class="ce r"></i><i class="cf l" style="left:${fi}%"></i><i class="cf r" style="left:${100 - fo}%"></i></div>`;
+}
+function clipWave(cv, el, c) {
+  const buf = A.SAMPLES.get(el.sname); if (!buf) return;
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+  const dpr = devicePixelRatio || 1; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const d = buf.getChannelData(0), sr = buf.sampleRate, i0 = Math.floor(c.off * sr), n = Math.floor(c.len * sr), cols = Math.max(1, Math.floor(w / 3)), per = Math.max(1, Math.floor(n / cols));
+  x.fillStyle = getComputedStyle(cv).color;
+  for (let i = 0; i < cols; i++) {
+    let m = 0; const a = i0 + i * per; for (let k = a; k < a + per && k < d.length; k += 8) m = Math.max(m, Math.abs(d[k]));
+    const hh = Math.max(1, m * (h - 6)); x.fillRect(i * 3, (h - hh) / 2, 2, hh);
+  }
+}
+function clipsAfter(el, card) {
+  card.querySelectorAll('.clip').forEach(dv => { const c = el.clips.find(x => x.id === dv.dataset.c); if (c) clipWave(dv.querySelector('canvas'), el, c); });
+  const tl = card.querySelector('.cltl'), sc = el.clips.find(c => c.id === el._csel) || el.clips[0];
+  if (tl && sc && el._scrolled !== sc.id) { el._scrolled = sc.id; tl.scrollLeft = Math.max(0, sc.at * el._zoom - 60); }
+  clipPH(clipPos());
+}
+function clipPH(p) {
+  const el = curEl(); if (!el || el.smode !== 'clips') return;
+  const ph = document.querySelector('#ed .clph'); if (ph) ph.style.transform = `translateX(${p * (el._zoom || 20)}px)`;
+}
+function clipsRow(el, tb) {
+  const cps = CPS();
+  return `<div class="cells clrow" data-clrow="${el.id}" title="Arrastra un clip para moverlo">${(el.clips || []).map(c => `<span data-c="${c.id}" class="${c.id === el._csel ? 'on' : ''}" style="left:${c.at / tb * 100}%;width:${Math.max(.4, c.len * cps / tb * 100)}%"></span>`).join('')}</div>`;
+}
+function splitClip(el, c, at) {
+  const cps = CPS(), cut = (at - c.at) / cps;
+  if (cut < .03 || cut > c.len - .03) return null;
+  const b = { id: uid('c'), at, off: c.off + cut, len: c.len - cut, fi: 0, fo: Math.min(c.fo, c.len - cut), g: c.g };
+  c.len = cut; c.fi = Math.min(c.fi, cut); c.fo = 0;
+  el.clips.splice(el.clips.indexOf(c) + 1, 0, b);
+  return b;
+}
+const reClips = () => { renderEd(); renderArr(); };
+const CLIPOPS = {
+  csplit(el) {
+    const p = clipPos(), cands = el.clips.filter(c => c.at < p && clipEnd(c) > p), c = cands.find(x => x.id === el._csel) || cands[0];
+    if (!c) { say('Pon el cabezal encima de un clip para cortarlo: toca la línea donde quieras cortar'); return; }
+    let nb; change(() => { nb = splitClip(el, c, p); if (nb) el._csel = nb.id; }, null, reClips);
+    say(nb ? 'Cortaste el clip en dos' : 'Ahí está muy cerca de la orilla del clip');
+  },
+  cdup(el) {
+    const c = el.clips.find(x => x.id === el._csel); if (!c) return;
+    change(() => { const n = Object.assign({}, c, { id: uid('c'), at: clipSnap(el, clipEnd(c)) }); el.clips.push(n); el._csel = n.id; }, null, reClips);
+    say('Duplicaste el clip justo después');
+  },
+  cdel(el) {
+    const c = el.clips.find(x => x.id === el._csel); if (!c) return;
+    if (el.clips.length < 2) { say('Es el único clip: para quitar el audio usa otro modo o borra el sonido'); return; }
+    change(() => { el.clips = el.clips.filter(x => x !== c); el._csel = null; }, null, reClips);
+    say('Borraste el clip');
+  },
+  cadd(el) {
+    const buf = A.SAMPLES.get(el.sname); if (!buf) return;
+    change(() => { const n = { id: uid('c'), at: clipSnap(el, clipPos()), off: el.begin * buf.duration, len: Math.max(.05, (el.end - el.begin) * buf.duration), fi: 0, fo: 0, g: 1 }; el.clips.push(n); el._csel = n.id; }, null, reClips);
+  },
+  cfree(el) { el._free = !el._free; renderEd(); say(el._free ? 'Imán apagado: mueves los clips libres' : 'Imán prendido: los clips se pegan a los tiempos'); },
+  czoom(el, b) { el._zoom = clamp(Math.round((el._zoom || 20) * (+b.dataset.v > 0 ? 1.6 : 1 / 1.6)), 6, 320); el._scrolled = null; renderEd(); }
+};
+// ---------- línea de tiempo: como el arreglo de Ableton o la playlist de FL ----------
+// Cada sonido es una pista. Sus bloques (o clips de audio, con su forma de onda) se editan aquí mismo:
+// - Clic elige; Shift+clic o arrastrar en un espacio vacío elige varios.
+// - Arrastrar mueve (Alt/Opción copia); las orillas recortan; los puntos de arriba de un clip son sus fades.
+// - Doble clic corta ahí; ⌘/Ctrl+E corta en el cabezal; ⌘D duplica; ⌘C y ⌘V copian y pegan en el cabezal; Supr borra.
+// - Clic derecho (o mantener presionado en el celular) abre el menú.
+// - ⌘/Ctrl + rueda o pellizcar hace zoom; la regla mueve el cabezal y, arrastrándola, marca el loop.
+// - Todo se pega a la cuadrícula, que se hace más fina con el zoom; mantén Shift mientras arrastras para moverlo libre.
+let SEL = [], SELB = null; // SEL: [{ el, id }]; SELB es el primero, para los atajos
+let ZOOM = 1, IMAN = true, LOOPR = null, CLIPB = null;
+const ZMAX = 32;
+const isClipEl = el => EL[el.type].kind === 'sample' && el.smode === 'clips';
+const blkOf = (el, id) => isClipEl(el) ? (el.clips || []).find(c => c.id === id) : (el.regs || []).find(r => r.id === id);
+const blkAt = b => b.at, blkLen = (el, b) => isClipEl(el) ? b.len * CPS() : b.len;
+const listOf = el => isClipEl(el) ? (el.clips || (el.clips = [])) : (el.regs || (el.regs = []));
+const gridStep = () => ZOOM >= 12 ? 1 / 16 : ZOOM >= 6 ? 1 / 8 : ZOOM >= 3 ? 1 / 4 : ZOOM >= 1.5 ? 1 / 2 : 1;
+function snapB(bars, el, free) {
+  if (free || !IMAN) return bars;
+  const st = el && !isClipEl(el) ? Math.max(.25, gridStep()) : Math.min(.25, gridStep());
+  return Math.round(bars / st) * st;
+}
+const isSel = (el, id) => SEL.some(s => s.el === el.id && s.id === id);
+// forma de onda: picos guardados una vez por audio, a 400 por segundo
+const PEAKS = new Map();
+function peaksOf(el) {
+  const buf = A.SAMPLES.get(el.sname); if (!buf) return null;
+  let p = PEAKS.get(el.sname); if (p && p.buf === buf) return p;
+  const pps = 400, n = Math.max(1, Math.ceil(buf.duration * pps)), mn = new Float32Array(n), mx = new Float32Array(n), step = buf.sampleRate / pps;
+  const chs = []; for (let c = 0; c < buf.numberOfChannels; c++) chs.push(buf.getChannelData(c));
+  for (let i = 0; i < n; i++) {
+    let lo = 0, hi = 0; const a = Math.floor(i * step), b = Math.min(chs[0].length, Math.floor((i + 1) * step)), st = Math.max(1, Math.floor((b - a) / 48));
+    for (let j = a; j < b; j += st) { let v = 0; for (const d of chs) v += d[j]; v /= chs.length; if (v < lo) lo = v; if (v > hi) hi = v; }
+    mn[i] = lo; mx[i] = hi;
+  }
+  p = { buf, pps, mn, mx }; PEAKS.set(el.sname, p); return p;
+}
+function laneHTML(el, tb) {
+  const cps = CPS(), clips = isClipEl(el), list = clips ? (el.clips || []) : (el.regs || []);
+  return `<div class="cells lane${clips ? ' lclip' : ''}" data-lane="${el.id}">${list.map(b => {
+    const len = clips ? b.len * cps : b.len, on = isSel(el, b.id);
+    const fades = clips ? `<canvas class="wv" aria-hidden="true"></canvas><i class="fh fi" style="left:${(b.fi || 0) / b.len * 100}%" title="Fade de entrada: arrástralo"></i><i class="fh fo" style="right:${(b.fo || 0) / b.len * 100}%" title="Fade de salida: arrástralo"></i>` : '';
+    return `<div class="blk${clips ? ' clipb' : ''}${on ? ' on' : ''}" data-b="${b.id}" style="left:${b.at / tb * 100}%;width:${len / tb * 100}%" title="${clips ? 'Clip de audio' : esc(el.name)}: arrástralo, recórtalo desde sus orillas, doble clic para cortarlo, clic derecho para más">${fades}<i class="bh l"></i><i class="bh r"></i></div>`;
+  }).join('')}</div>`;
+}
+// dibuja la forma de onda y los fades dentro de cada clip
+function drawWaves() {
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#111';
+  document.querySelectorAll('#arr .lane.lclip').forEach(ln => {
+    const el = T.els.find(x => x.id === ln.dataset.lane); if (!el) return;
+    const pk = peaksOf(el);
+    ln.querySelectorAll('.blk').forEach(bd => {
+      const c = blkOf(el, bd.dataset.b), cv = bd.querySelector('canvas.wv'); if (!c || !cv) return;
+      const dpr = devicePixelRatio || 1, W = Math.max(1, bd.clientWidth), H = Math.max(1, bd.clientHeight), cw = Math.min(4096, Math.round(W * dpr)), ch = Math.round(H * dpr);
+      if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+      const x = cv.getContext('2d'); x.setTransform(cw / W, 0, 0, ch / H, 0, 0); x.clearRect(0, 0, W, H);
+      const on = bd.classList.contains('on'), mid = H / 2 + 5, amp = (H - 14) / 2 * Math.min(2, c.g == null ? 1 : c.g);
+      x.fillStyle = on ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.8)';
+      if (pk) {
+        for (let px = 0; px < W; px++) {
+          const t0 = c.off + px / W * c.len, t1 = c.off + (px + 1) / W * c.len, i0 = Math.floor(t0 * pk.pps), i1 = Math.max(i0 + 1, Math.floor(t1 * pk.pps));
+          let lo = 0, hi = 0; for (let i = i0; i < i1 && i < pk.mn.length; i++) { if (pk.mn[i] < lo) lo = pk.mn[i]; if (pk.mx[i] > hi) hi = pk.mx[i]; }
+          const tt = px / W * c.len, f = (c.fi && tt < c.fi ? tt / c.fi : 1) * (c.fo && tt > c.len - c.fo ? (c.len - tt) / c.fo : 1);
+          const y0 = mid - hi * amp * f, y1 = mid - lo * amp * f; x.fillRect(px, y0, 1, Math.max(1, y1 - y0));
+        }
+      }
+      // fades: la curva que baja el volumen
+      x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 1.2; x.beginPath();
+      const fi = (c.fi || 0) / c.len * W, fo = (c.fo || 0) / c.len * W;
+      x.moveTo(0, H - 2); x.lineTo(fi, 6); x.lineTo(W - fo, 6); x.lineTo(W, H - 2); x.stroke();
+      x.fillStyle = 'rgba(0,0,0,.28)';
+      if (fi > 1) { x.beginPath(); x.moveTo(0, 0); x.lineTo(fi, 0); x.lineTo(fi, 6); x.lineTo(0, H); x.closePath(); x.fill(); }
+      if (fo > 1) { x.beginPath(); x.moveTo(W, 0); x.lineTo(W - fo, 0); x.lineTo(W - fo, 6); x.lineTo(W, H); x.closePath(); x.fill(); }
+      x.fillStyle = 'rgba(255,255,255,.92)'; x.font = '600 10px Inter, system-ui, sans-serif'; x.textBaseline = 'top';
+      if (W > 46) x.fillText((el.audio && el.audio.name ? el.audio.name : el.name).slice(0, Math.floor(W / 6.5)), 6, 3);
+    });
+  });
+}
+function paintSel() {
+  document.querySelectorAll('#arr .blk').forEach(d => { const ln = d.closest('.lane'); d.classList.toggle('on', SEL.some(s => s.el === ln.dataset.lane && s.id === d.dataset.b)); });
+  drawWaves(); tlbarState();
+}
+function setSel(list) {
+  SEL = list.filter(s => { const el = T.els.find(e => e.id === s.el); return el && blkOf(el, s.id); });
+  SELB = SEL[0] || null;
+  for (const s of SEL) { const el = T.els.find(e => e.id === s.el); if (el && isClipEl(el)) el._csel = s.id; }
+  paintSel();
+}
+function selBlk(el, id) { setSel(id ? [{ el: el.id, id }] : []); }
+function tlbarState() { document.querySelectorAll('#arr [data-tl="dup"],#arr [data-tl="del"]').forEach(b => b.disabled = !SEL.length); }
+function selEl() { return SELB && T.els.find(e => e.id === SELB.el); }
+const selItems = () => SEL.map(s => { const el = T.els.find(e => e.id === s.el); return el && { el, b: blkOf(el, s.id) }; }).filter(x => x && x.b);
+const reTL = () => { renderArr(); renderEd(); };
+function cortarEn(el, b, at) {
+  if (isClipEl(el)) return splitClip(el, b, at);
+  if (at - b.at < .25 || b.at + b.len - at < .25) return null;
+  const n = { id: uid('r'), at, len: b.at + b.len - at }; b.len = at - b.at; el.regs.splice(el.regs.indexOf(b) + 1, 0, n); return n;
+}
+function hitAt(p, prefer) {
+  let hit = null;
+  for (const e of T.els) { const h = listOf(e).find(x => x.at < p && x.at + blkLen(e, x) > p); if (h && (!hit || e.id === prefer)) hit = { el: e, b: h }; }
+  return hit;
+}
+const TLOPS = {
+  split(at) {
+    const p = at == null ? clipPos() : at; let items = selItems().filter(({ el, b }) => b.at < p && b.at + blkLen(el, b) > p);
+    if (!items.length) { const h = hitAt(p, cur); if (h) items = [h]; }
+    if (!items.length) { say('Pon el cabezal encima de un bloque para cortarlo: toca la regla donde quieras cortar'); return; }
+    const made = []; change(() => { for (const { el, b } of items) { const nb = cortarEn(el, b, p); if (nb) made.push({ el: el.id, id: nb.id }); } }, null, reTL); setSel(made);
+    say(made.length ? `Cortaste en el compás ${(p + 1).toFixed(p % 1 ? 2 : 0)}` : 'Ahí está muy cerca de la orilla del bloque');
+  },
+  dup() {
+    const items = selItems(); if (!items.length) return;
+    const lo = Math.min(...items.map(x => x.b.at)), hi = Math.max(...items.map(x => x.b.at + blkLen(x.el, x.b))), span = hi - lo;
+    if (hi + span > total() + 1e-6) { say('No cabe otra copia antes del final: alarga la canción con + Parte'); return; }
+    const made = []; change(() => { for (const { el, b } of items) { const n = Object.assign({}, b, { id: uid(isClipEl(el) ? 'c' : 'r'), at: b.at + span }); listOf(el).push(n); made.push({ el: el.id, id: n.id }); } }, null, reTL); setSel(made);
+    say(items.length > 1 ? `Duplicaste ${items.length} bloques justo después` : 'Duplicaste el bloque justo después');
+  },
+  del() {
+    const items = selItems(); if (!items.length) return;
+    change(() => { for (const { el, b } of items) { if (isClipEl(el)) el.clips = el.clips.filter(x => x !== b); else el.regs = el.regs.filter(x => x !== b); } }, null, reTL); setSel([]);
+    say(items.length > 1 ? `Borraste ${items.length} bloques` : 'Borraste el bloque');
+  },
+  copy() {
+    const items = selItems(); if (!items.length) return;
+    const lo = Math.min(...items.map(x => x.b.at));
+    CLIPB = items.map(({ el, b }) => ({ el: el.id, b: Object.assign({}, b, { at: b.at - lo }) }));
+    say(items.length > 1 ? `Copiaste ${items.length} bloques: ⌘V los pega en el cabezal` : 'Copiaste el bloque: ⌘V lo pega en el cabezal');
+  },
+  paste(at) {
+    if (!CLIPB || !CLIPB.length) { say('Primero copia un bloque con ⌘C'); return; }
+    const p = snapB(at == null ? clipPos() : at, null), made = [];
+    change(() => { for (const c of CLIPB) { const el = T.els.find(e => e.id === c.el); if (!el) continue; const n = Object.assign({}, c.b, { id: uid(isClipEl(el) ? 'c' : 'r'), at: Math.min(total() - .25, p + c.b.at) }); listOf(el).push(n); made.push({ el: el.id, id: n.id }); } }, null, reTL); setSel(made);
+    say('Pegaste en el compás ' + (p + 1).toFixed(p % 1 ? 2 : 0));
+  },
+  all() { const el = curEl(); const els = el ? [el] : T.els; setSel(els.flatMap(e => listOf(e).map(b => ({ el: e.id, id: b.id })))); },
+  fade(kind) {
+    const items = selItems().filter(x => isClipEl(x.el)); if (!items.length) return;
+    change(() => { for (const { b } of items) { const d = Math.min(b.len / 3, .5); if (kind === 'in') b.fi = b.fi ? 0 : d; else if (kind === 'out') b.fo = b.fo ? 0 : d; else { b.fi = 0; b.fo = 0; } } }, null, reTL);
+  },
+  gain(db) {
+    const items = selItems().filter(x => isClipEl(x.el)); if (!items.length) return;
+    change(() => { for (const { b } of items) b.g = clamp((b.g == null ? 1 : b.g) * Math.pow(10, db / 20), .06, 4); }, null, reTL);
+    const g = items[0].b.g; say(`Volumen del clip: ${(20 * Math.log10(g)).toFixed(1)} dB`);
+  },
+  iman() { IMAN = !IMAN; renderArr(); say(IMAN ? 'Imán prendido: los bloques se pegan a la cuadrícula' : 'Imán apagado: mueves los bloques libres'); },
+  zin() { zoomTo(ZOOM * 2); },
+  zout() { zoomTo(ZOOM / 2); },
+  noloop() { LOOPR = null; renderArr(); if (L.on) { stop(); start(); } say('Quitaste el loop'); }
+};
+// zoom alrededor de un punto de la pantalla (el que tienes bajo el cursor o los dedos)
+function zoomTo(z, clientX) {
+  z = clamp(z, 1, ZMAX); if (Math.abs(z - ZOOM) < 1e-3) return;
+  const box = $('arr'), ln = box.querySelector('.lane,.ruler'), tb = total();
+  let bar = null; if (ln && clientX != null) { const r = ln.getBoundingClientRect(); bar = clamp((clientX - r.left) / r.width, 0, 1) * tb; }
+  ZOOM = z; renderArr();
+  const l2 = box.querySelector('.lane,.ruler');
+  if (l2 && bar != null) { const r = l2.getBoundingClientRect(); box.scrollLeft += r.left + bar / tb * r.width - clientX; }
+}
+function tlbarHTML() {
+  return `<div class="tlbar"><b class="tlt">Línea de tiempo</b><span class="tlh">Arrastra para mover, Alt copia, las orillas recortan, doble clic corta, clic derecho para más. ⌘ + rueda hace zoom</span>
+    <span class="tlb"><button class="pill sm" type="button" data-tl="split" title="Cortar en el cabezal (⌘E)">Cortar</button><button class="lnk" type="button" data-tl="dup" title="Duplicar (⌘D)" ${SEL.length ? '' : 'disabled'}>Duplicar</button><button class="lnk" type="button" data-tl="del" title="Borrar (Supr)" ${SEL.length ? '' : 'disabled'}>Borrar</button><button class="lnk" type="button" data-tl="iman" aria-pressed="${IMAN}" title="Pegar a la cuadrícula">Imán</button>${LOOPR ? `<button class="lnk" type="button" data-tl="noloop" title="Quitar el loop">Loop ${LOOPR[0] + 1}–${LOOPR[0] + LOOPR[1]} ×</button>` : ''}<button class="lnk zm" type="button" data-tl="zout" aria-label="Alejar" ${ZOOM <= 1 ? 'disabled' : ''}>−</button><button class="lnk zm" type="button" data-tl="zin" aria-label="Acercar" ${ZOOM >= ZMAX ? 'disabled' : ''}>+</button></span></div>${estilosHTML()}`;
+}
+function rulerHTML(tb) {
+  const vis = tb / ZOOM, step = vis > 64 ? 8 : vis > 24 ? 4 : vis > 10 ? 2 : 1; let h = '';
+  for (let b = 0; b < tb; b += step) h += `<span style="left:${b / tb * 100}%">${b + 1}</span>`;
+  if (vis <= 12) for (let b = 0; b < tb; b++) for (let q = 1; q < 4; q++) h += `<i class="bt" style="left:${(b + q / 4) / tb * 100}%"></i>`;
+  const lp = LOOPR ? `<div class="lpr" style="left:${LOOPR[0] / tb * 100}%;width:${LOOPR[1] / tb * 100}%" title="Loop: doble clic en la regla para quitarlo"></div>` : '';
+  return `<div class="ar rul"><div class="th lbl"><small>Compás</small></div><div class="ruler" data-ruler title="Toca para mover el cabezal. Arrastra para marcar un loop; doble clic lo quita">${lp}${h}</div></div>`;
+}
+// menú de clic derecho
+function closeMenu() { const m = document.getElementById('tlMenu'); if (m) m.remove(); }
+function openMenu(x, y, at, el) {
+  closeMenu();
+  const any = SEL.length, clip = selItems().some(i => isClipEl(i.el)), items = [];
+  if (any) {
+    items.push(['split', 'Cortar aquí', '⌘E'], ['dup', 'Duplicar', '⌘D'], ['copy', 'Copiar', '⌘C']);
+  }
+  items.push(['paste', 'Pegar aquí', '⌘V']);
+  if (clip) items.push(['-'], ['fin', 'Fade de entrada', ''], ['fout', 'Fade de salida', ''], ['fno', 'Quitar fades', ''], ['gup', 'Más volumen', '+3 dB'], ['gdn', 'Menos volumen', '−3 dB']);
+  if (!any && el && !isClipEl(el)) items.push(['draw', 'Dibujar un bloque', '']);
+  if (any) items.push(['-'], ['del', 'Borrar', 'Supr']);
+  const m = document.createElement('div'); m.id = 'tlMenu'; m.className = 'tlmenu'; m.setAttribute('role', 'menu');
+  m.innerHTML = items.map(([k, n, s]) => k === '-' ? '<hr>' : `<button type="button" role="menuitem" data-m="${k}"><span>${n}</span><kbd>${s}</kbd></button>`).join('');
+  document.body.appendChild(m);
+  const r = m.getBoundingClientRect(); m.style.left = Math.min(x, innerWidth - r.width - 8) + 'px'; m.style.top = Math.min(y, innerHeight - r.height - 8) + 'px';
+  m.addEventListener('click', e => {
+    const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m; closeMenu();
+    if (k === 'split') TLOPS.split(at); else if (k === 'dup') TLOPS.dup(); else if (k === 'copy') TLOPS.copy(); else if (k === 'paste') TLOPS.paste(at); else if (k === 'del') TLOPS.del();
+    else if (k === 'fin') TLOPS.fade('in'); else if (k === 'fout') TLOPS.fade('out'); else if (k === 'fno') TLOPS.fade('none'); else if (k === 'gup') TLOPS.gain(3); else if (k === 'gdn') TLOPS.gain(-3);
+    else if (k === 'draw' && el) { const a0 = Math.floor(at), sc = secAt(a0), len = sc ? Math.min(4, sc.start + sc.s.bars - a0) || 4 : 4; let n; change(() => { n = { id: uid('r'), at: a0, len }; el.regs.push(n); el.regs.sort((p, q) => p.at - q.at); }, null, reTL); selBlk(el, n.id); }
+  });
+  const f = m.querySelector('button'); if (f) f.focus({ preventScroll: true });
+}
+function bindLanes() {
+  const box = $('arr'); let dr = null, band = null, rul = null, press = 0, pinch = null, skipClick = false;
+  const barAt = (node, clientX) => { const r = node.getBoundingClientRect(); return clamp((clientX - r.left) / r.width, 0, 1) * total(); };
+  const pickEl = el => { if (cur !== el.id) { cur = el.id; renderEd(); document.querySelectorAll('#arr .tr').forEach(x => x.classList.toggle('cur', x.dataset.el === cur)); } };
+  box.addEventListener('click', e => {
+    if (skipClick) { skipClick = false; return; }
+    const t = e.target.closest('[data-tl]'); if (t && TLOPS[t.dataset.tl]) { TLOPS[t.dataset.tl](); return; }
+    const es = e.target.closest('[data-estilo]'); if (es) { applyEstilo(es.dataset.estilo); return; }
+    const ln = e.target.closest('.lane'); if (!ln || e.target.closest('.blk')) return;
+    const el = T.els.find(x => x.id === ln.dataset.lane); if (!el) return;
+    seek(clamp(barAt(ln, e.clientX), 0, total() - .01));
+    if (SEL.length && !e.shiftKey) setSel([]);
+    pickEl(el);
+  });
+  box.addEventListener('dblclick', e => {
+    if (e.target.closest('[data-ruler]')) { if (LOOPR) TLOPS.noloop(); return; }
+    const ln = e.target.closest('.lane'); if (!ln) return;
+    const el = T.els.find(x => x.id === ln.dataset.lane); if (!el) return;
+    const at = snapB(barAt(ln, e.clientX), el, e.shiftKey), bd = e.target.closest('.blk');
+    if (bd && !e.target.classList.contains('fh')) { const b = blkOf(el, bd.dataset.b); let nb; change(() => { nb = b && cortarEn(el, b, at); }, null, reTL); if (nb) selBlk(el, nb.id); say(nb ? 'Cortaste el bloque ahí' : 'Muy cerca de la orilla'); return; }
+    if (bd) return;
+    if (isClipEl(el)) { const buf = A.SAMPLES.get(el.sname); if (!buf) return; let n; change(() => { n = { id: uid('c'), at: Math.min(at, total() - .25), off: el.begin * buf.duration, len: Math.max(.05, (el.end - el.begin) * buf.duration), fi: 0, fo: 0, g: 1 }; el.clips.push(n); }, null, reTL); selBlk(el, n.id); say('Agregaste el audio ahí como un clip nuevo'); return; }
+    const a0 = Math.floor(barAt(ln, e.clientX)), sc = secAt(a0), len = sc ? Math.min(4, sc.start + sc.s.bars - a0) || 4 : 4;
+    let n; change(() => { n = { id: uid('r'), at: a0, len }; el.regs.push(n); el.regs.sort((x, y) => x.at - y.at); }, null, reTL); selBlk(el, n.id);
+    say(`Dibujaste un bloque de ${len} compases para ${el.name}`);
+  });
+  box.addEventListener('contextmenu', e => {
+    const ln = e.target.closest('.lane'); if (!ln) return;
+    e.preventDefault();
+    const el = T.els.find(x => x.id === ln.dataset.lane); if (!el) return;
+    const bd = e.target.closest('.blk'), at = snapB(barAt(ln, e.clientX), el, false);
+    if (bd && !isSel(el, bd.dataset.b)) selBlk(el, bd.dataset.b); else if (!bd) setSel([]);
+    openMenu(e.clientX, e.clientY, at, el);
+  });
+  box.addEventListener('pointerdown', e => {
+    closeMenu();
+    // dos dedos: pellizcar para hacer zoom
+    if (e.pointerType === 'touch') { (pinch = pinch || { pts: new Map() }).pts.set(e.pointerId, e.clientX); if (pinch.pts.size === 2) { const xs = [...pinch.pts.values()]; pinch.d0 = Math.abs(xs[0] - xs[1]) || 1; pinch.z0 = ZOOM; pinch.cx = (xs[0] + xs[1]) / 2; dr = null; band = null; clearTimeout(press); return; } }
+    if (e.button > 0) return;
+    const ru = e.target.closest('[data-ruler]');
+    if (ru) { e.preventDefault(); rul = { node: ru, a: Math.floor(barAt(ru, e.clientX)), x0: e.clientX, moved: false, id: e.pointerId }; try { ru.setPointerCapture(e.pointerId); } catch (_) {} return; }
+    const bd = e.target.closest('.lane .blk'), ln = e.target.closest('.lane');
+    if (!ln) return;
+    const el = T.els.find(x => x.id === ln.dataset.lane); if (!el) return;
+    if (!bd) { // espacio vacío: arrastrar elige varios con un recuadro
+      if (e.pointerType === 'mouse') band = { x0: e.clientX, y0: e.clientY, add: e.shiftKey ? SEL.slice() : [], div: null, id: e.pointerId };
+      if (e.pointerType === 'touch') { const at = snapB(barAt(ln, e.clientX), el, false), x = e.clientX, y = e.clientY; press = setTimeout(() => { skipClick = true; setSel([]); openMenu(x, y, at, el); }, 520); }
+      return;
+    }
+    const b = blkOf(el, bd.dataset.b); if (!b) return;
+    e.preventDefault(); pickEl(el);
+    const h = e.target.classList, kind = h.contains('fh') ? (h.contains('fi') ? 'fi' : 'fo') : h.contains('bh') ? (h.contains('l') ? 'l' : 'r') : 'm';
+    if (e.shiftKey && kind === 'm') { if (isSel(el, b.id)) { setSel(SEL.filter(s => !(s.el === el.id && s.id === b.id))); return; } setSel(SEL.concat([{ el: el.id, id: b.id }])); }
+    else if (!isSel(el, b.id)) selBlk(el, b.id);
+    const group = kind === 'm' ? selItems() : [{ el, b }];
+    dr = { el, b, bd, kind, x0: e.clientX, y0: e.clientY, w: ln.getBoundingClientRect().width || 1, tb: total(), moved: false, id: e.pointerId, copy: e.altKey && kind === 'm',
+      group: group.map(g => ({ el: g.el, b: g.b, o: Object.assign({}, g.b), bd: document.querySelector(`#arr .lane[data-lane="${g.el.id}"] .blk[data-b="${g.b.id}"]`) })),
+      buf: isClipEl(el) ? A.SAMPLES.get(el.sname) : null };
+    if (e.pointerType === 'touch') { const x = e.clientX, y = e.clientY, at = snapB(barAt(ln, e.clientX), el, false); press = setTimeout(() => { if (dr && !dr.moved) { dr = null; skipClick = true; openMenu(x, y, at, el); } }, 520); }
+    try { bd.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  box.addEventListener('pointermove', e => {
+    if (pinch && pinch.pts.has(e.pointerId)) { pinch.pts.set(e.pointerId, e.clientX); if (pinch.pts.size === 2 && pinch.d0) { const xs = [...pinch.pts.values()], d = Math.abs(xs[0] - xs[1]) || 1; zoomTo(pinch.z0 * d / pinch.d0, pinch.cx); } }
+    if (rul && e.pointerId === rul.id) {
+      const bnow = Math.floor(barAt(rul.node, e.clientX)); if (!rul.moved && Math.abs(e.clientX - rul.x0) < 5) return; rul.moved = true;
+      const a = Math.min(rul.a, bnow), z = Math.max(rul.a, bnow) + 1; LOOPR = [a, Math.max(1, z - a)];
+      let lp = rul.node.querySelector('.lpr'); if (!lp) { lp = document.createElement('div'); lp.className = 'lpr'; rul.node.prepend(lp); }
+      lp.style.left = LOOPR[0] / total() * 100 + '%'; lp.style.width = LOOPR[1] / total() * 100 + '%'; return;
+    }
+    if (band && e.pointerId === band.id) {
+      if (!band.div && Math.hypot(e.clientX - band.x0, e.clientY - band.y0) < 5) return;
+      if (!band.div) { band.div = document.createElement('div'); band.div.className = 'tlband'; document.body.appendChild(band.div); }
+      const x0 = Math.min(band.x0, e.clientX), y0 = Math.min(band.y0, e.clientY), x1 = Math.max(band.x0, e.clientX), y1 = Math.max(band.y0, e.clientY);
+      Object.assign(band.div.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 + 'px', height: y1 - y0 + 'px' });
+      const hit = []; document.querySelectorAll('#arr .lane .blk').forEach(d => { const r = d.getBoundingClientRect(); if (r.right > x0 && r.left < x1 && r.bottom > y0 && r.top < y1) hit.push({ el: d.closest('.lane').dataset.lane, id: d.dataset.b }); });
+      setSel(band.add.concat(hit.filter(h => !band.add.some(a => a.el === h.el && a.id === h.id)))); return;
+    }
+    if (!dr || e.pointerId !== dr.id) return;
+    const dx = e.clientX - dr.x0; if (!dr.moved && Math.abs(dx) < 3) return; dr.moved = true; clearTimeout(press);
+    const { el, b, kind, tb } = dr, clip = isClipEl(el), cps = CPS(), db = dx / dr.w * tb, free = e.shiftKey;
+    if (kind === 'm') {
+      const a0 = dr.group[0].o, d0 = snapB(a0.at + db, el, free) - a0.at;
+      const lo = Math.min(...dr.group.map(g => g.o.at)), hi = Math.max(...dr.group.map(g => g.o.at + blkLen(g.el, g.o))), d = clamp(d0, -lo, Math.max(0, tb - hi) );
+      for (const g of dr.group) { g.b.at = g.o.at + d; if (g.bd) g.bd.style.left = g.b.at / tb * 100 + '%'; }
+      box.classList.toggle('copiando', dr.copy);
+    } else {
+      const o = dr.group[0].o;
+      if (kind === 'fi' || kind === 'fo') {
+        const ds = dx / dr.w * tb / cps;
+        if (kind === 'fi') b.fi = clamp((o.fi || 0) + ds, 0, b.len - (b.fo || 0)); else b.fo = clamp((o.fo || 0) - ds, 0, b.len - (b.fi || 0));
+        const bdi = dr.bd.querySelector(kind === 'fi' ? '.fi' : '.fo'); if (bdi) bdi.style[kind === 'fi' ? 'left' : 'right'] = (kind === 'fi' ? b.fi : b.fo) / b.len * 100 + '%';
+        drawWaves(); return;
+      }
+      if (!clip) {
+        if (kind === 'l') { const at = clamp(snapB(o.at + db, el, free), 0, o.at + o.len - .25); b.len = o.len + (o.at - at); b.at = at; }
+        else b.len = clamp(snapB(o.at + o.len + db, el, free) - o.at, .25, tb - o.at);
+      } else {
+        const dur = dr.buf ? dr.buf.duration : o.off + o.len;
+        if (kind === 'l') { let d = (snapB(o.at + db, el, free) - o.at) / cps; d = clamp(d, -o.off, o.len - .05); b.at = o.at + d * cps; b.off = o.off + d; b.len = o.len - d; }
+        else b.len = clamp((snapB(o.at + o.len * cps + db, el, free) - o.at) / cps, .05, dur - o.off);
+        b.fi = Math.min(b.fi || 0, b.len); b.fo = Math.min(b.fo || 0, b.len - b.fi);
+      }
+      dr.bd.style.left = b.at / tb * 100 + '%'; dr.bd.style.width = blkLen(el, b) / tb * 100 + '%';
+      drawWaves();
+    }
+  });
+  const fin = e => {
+    if (pinch && e && pinch.pts.has(e.pointerId)) { pinch.pts.delete(e.pointerId); if (pinch.pts.size < 2) pinch.d0 = 0; if (!pinch.pts.size) pinch = null; }
+    clearTimeout(press);
+    if (rul && (!e || e.pointerId === rul.id)) {
+      const r = rul; rul = null; skipClick = false;
+      if (!r.moved) { seek(clamp(barAt(r.node, e.clientX), 0, total() - .01)); return; }
+      renderArr(); if (L.on) { stop(); start(); }
+      say(`Loop del compás ${LOOPR[0] + 1} al ${LOOPR[0] + LOOPR[1]}: dale play. Doble clic en la regla lo quita`); return;
+    }
+    if (band && (!e || e.pointerId === band.id)) { const bd = band; band = null; if (bd.div) { bd.div.remove(); skipClick = true; setTimeout(() => { skipClick = false; }, 0); } return; }
+    if (!dr || (e && e.pointerId !== dr.id)) return;
+    const d = dr; dr = null; box.classList.remove('copiando');
+    if (!d.moved) { if (isClipEl(d.el)) { d.el._scrolled = null; renderEd(); } return; }
+    const now = d.group.map(g => Object.assign({}, g.b));
+    d.group.forEach(g => Object.assign(g.b, g.o));
+    if (d.copy) {
+      const made = []; change(() => { d.group.forEach((g, i) => { const n = Object.assign({}, now[i], { id: uid(isClipEl(g.el) ? 'c' : 'r') }); listOf(g.el).push(n); made.push({ el: g.el.id, id: n.id }); }); }, null, reTL); setSel(made);
+      say(made.length > 1 ? `Copiaste ${made.length} bloques` : 'Copiaste el bloque');
+    } else change(() => d.group.forEach((g, i) => Object.assign(g.b, now[i])), null, reTL);
+  };
+  box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
+  box.addEventListener('scroll', () => layoutArr(), { passive: true });
+  // ⌘/Ctrl + rueda (o pellizcar en el trackpad) hace zoom donde está el cursor
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawWaves, 120); });
+  box.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomTo(ZOOM * Math.exp(-e.deltaY * .01), e.clientX); }, { passive: false });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#tlMenu')) closeMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('tlMenu')) { closeMenu(); e.stopPropagation(); } }, true);
+}
+
+function bindClips() {
+  const box = $('ed');
+  let dr = null;
+  box.addEventListener('pointerdown', e => {
+    const lane = e.target.closest('.cllane'); if (!lane || e.button > 0) return;
+    const card = lane.closest('.ed'), el = card && T.els.find(x => x.id === card.dataset.el); if (!el) return;
+    const dv = e.target.closest('.clip'), z = el._zoom || 20;
+    if (!dv) return;
+    const c = el.clips.find(x => x.id === dv.dataset.c); if (!c) return;
+    e.preventDefault();
+    const tg = e.target.classList, kind = tg.contains('ce') ? (tg.contains('l') ? 'tl' : 'tr') : tg.contains('cf') ? (tg.contains('l') ? 'fl' : 'fr') : 'mv';
+    lane.querySelectorAll('.clip.on').forEach(x => x.classList.remove('on')); dv.classList.add('on');
+    const prev = el._csel; el._csel = c.id;
+    if (prev !== c.id) card.querySelectorAll('[data-a="cdup"],[data-a="cdel"]').forEach(x => x.disabled = false);
+    dr = { el, c, dv, kind, x0: e.clientX, o: Object.assign({}, c), z, buf: A.SAMPLES.get(el.sname), moved: false, id: e.pointerId };
+    try { dv.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  box.addEventListener('pointermove', e => {
+    if (!dr || e.pointerId !== dr.id) return;
+    const dx = e.clientX - dr.x0; if (!dr.moved && Math.abs(dx) < 3) return; dr.moved = true;
+    const { el, c, o, z, buf, kind } = dr, cps = CPS(), db = dx / z, dur = buf ? buf.duration : o.off + o.len;
+    if (kind === 'mv') c.at = clamp(clipSnap(el, o.at + db), 0, total() - .25);
+    if (kind === 'tl') { let at = clipSnap(el, o.at + db), d = (at - o.at) / cps; d = clamp(d, -o.off, o.len - .05); c.at = o.at + d * cps; c.off = o.off + d; c.len = o.len - d; c.fi = Math.min(o.fi, c.len); c.fo = Math.min(o.fo, c.len - c.fi); }
+    if (kind === 'tr') { const end = clipSnap(el, o.at + o.len * cps + db); c.len = clamp((end - o.at) / cps, .05, dur - o.off); c.fo = Math.min(o.fo, c.len); c.fi = Math.min(o.fi, c.len - c.fo); }
+    if (kind === 'fl') c.fi = clamp(o.fi + db / cps, 0, c.len - c.fo);
+    if (kind === 'fr') c.fo = clamp(o.fo - db / cps, 0, c.len - c.fi);
+    const w = c.len * cps * z, fi = c.fi / c.len * 100, fo = c.fo / c.len * 100, dv = dr.dv;
+    dv.style.left = c.at * z + 'px'; dv.style.width = Math.max(6, w) + 'px';
+    dv.querySelector('.fdi').setAttribute('points', `0,0 ${fi},0 0,100`); dv.querySelector('.fdo').setAttribute('points', `100,0 ${100 - fo},0 100,100`);
+    dv.querySelector('.cf.l').style.left = fi + '%'; dv.querySelector('.cf.r').style.left = (100 - fo) + '%';
+  });
+  const fin = e => {
+    if (!dr || (e && e.pointerId !== dr.id)) return;
+    const { el, c, o, moved } = dr; dr = null;
+    if (!moved) return;
+    const now = Object.assign({}, c); Object.assign(c, o); // vuelve al original para que deshacer guarde el antes
+    change(() => Object.assign(c, now), null, reClips);
+  };
+  box.addEventListener('pointerup', fin); box.addEventListener('pointercancel', fin);
+  box.addEventListener('click', e => {
+    const lane = e.target.closest('.cllane'); if (!lane || e.target.closest('.clip')) return;
+    const card = lane.closest('.ed'), el = card && T.els.find(x => x.id === card.dataset.el); if (!el) return;
+    const r = lane.getBoundingClientRect(); seek(clamp((e.clientX - r.left) / (el._zoom || 20), 0, total() - .01)); clipPH(seekBar);
+    if (el._csel) { el._csel = null; lane.querySelectorAll('.clip.on').forEach(x => x.classList.remove('on')); card.querySelectorAll('[data-a="cdup"],[data-a="cdel"]').forEach(x => x.disabled = true); }
+  });
+  box.addEventListener('dblclick', e => {
+    const dv = e.target.closest('.clip'); if (!dv) return;
+    const card = dv.closest('.ed'), el = card && T.els.find(x => x.id === card.dataset.el), c = el && el.clips.find(x => x.id === dv.dataset.c); if (!c) return;
+    const r = dv.closest('.cllane').getBoundingClientRect(), at = clipSnap(el, (e.clientX - r.left) / (el._zoom || 20));
+    let nb; change(() => { nb = splitClip(el, c, at); if (nb) el._csel = nb.id; }, null, reClips);
+    say(nb ? 'Cortaste el clip ahí' : 'Muy cerca de la orilla: acércate un poco más');
+  });
 }
 
 // ---------- editor del elemento seleccionado ----------
@@ -587,29 +1160,29 @@ function sampleHTML(el) {
   const buf = A.SAMPLES.get(el.sname);
   if (REC.on && REC.el === el.id) return `<div class="smpE rec"><span class="rdot"></span><b id="recT">Grabando · 0:00</b><button class="pill" type="button" data-a="recstop">Detener</button></div>`;
   const pick = `<button class="pill ghost" type="button" data-a="rec">● Grabar</button><label class="pill ghost">Subir audio<input type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.aac" data-a="file" hidden></label>`;
-  if (!el.audio) return `<div class="smpE"><p>Graba con el micrófono o sube una nota de voz, un loop o un sample de tu celular (mp3, m4a, wav). Luego puedes afinarla, hacerle armonías, picarla o volverla robot.</p><div class="hb">${pick}</div></div>`;
+  if (!el.audio) return `<div class="smpE"><p>Graba con el micrófono o sube una nota de voz, un loop o un sample de tu celular (mp3, m4a, wav). Entra a tu canción como un clip que mueves, cortas y le pones fades, como en Ableton o FL.</p><div class="hb">${pick}</div></div>`;
   if (!buf) return `<div class="smpE"><p>${el._load === 'err' ? 'No se pudo cargar este audio en este navegador. Súbelo otra vez.' : 'Cargando tu audio…'}</p><div class="hb">${pick}</div></div>`;
   return `<div class="wave"><canvas></canvas><span class="wl">${esc(el.audio.name || 'audio')} · ${buf.duration.toFixed(1)} s</span></div>
     <div class="mini"><label>Inicio</label><input type="range" min="0" max=".98" step=".002" value="${el.begin}" data-a="begin" style="--p:${el.begin / .98}" aria-label="Inicio del audio"><output>${(el.begin * buf.duration).toFixed(2)} s</output></div>
     <div class="mini"><label>Final</label><input type="range" min=".02" max="1" step=".002" value="${el.end}" data-a="end" style="--p:${(el.end - .02) / .98}" aria-label="Final del audio"><output>${(el.end * buf.duration).toFixed(2)} s</output></div>
-    <div class="erow"><span class="lab">Modo</span><div class="seg"><button type="button" data-a="smode" data-v="steps" aria-pressed="${el.smode === 'steps'}">Golpes</button><button type="button" data-a="smode" data-v="loop" aria-pressed="${el.smode === 'loop'}">Loop</button></div></div>
-    ${el.smode === 'steps' ? stepsHTML(el, 'Golpes de ' + el.name) : `<div class="erow"><span class="lab">Cada</span><div class="seg">${[1, 2, 4, 8].map(n => `<button type="button" data-a="every" data-v="${n}" aria-pressed="${el.every === n}">${n} comp.</button>`).join('')}</div></div><div class="erow"><label class="lp"><input class="sw" type="checkbox" data-a="fit" ${el.fit ? 'checked' : ''}>Ajustar al tempo</label></div>`}
-    <div class="mini"><label>Tono</label><input type="range" min="-12" max="12" step="1" value="${el.pitch}" data-a="pitch" style="--p:${(el.pitch + 12) / 24}" aria-label="Tono"><output>${el.pitch > 0 ? '+' : ''}${el.pitch} st</output></div>
-    <div class="erow"><label class="lp"><input class="sw" type="checkbox" data-a="reverse" ${el.reverse ? 'checked' : ''}>Al revés</label><span class="sp"></span><button class="lnk" type="button" data-a="audition">Escuchar</button><button class="lnk" type="button" data-a="rec">Grabar otro</button><label class="lnk">Cambiar<input type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.aac" data-a="file" hidden></label></div>
+    <div class="erow"><span class="lab">Modo</span><div class="seg"><button type="button" data-a="smode" data-v="steps" aria-pressed="${el.smode === 'steps'}">Golpes</button><button type="button" data-a="smode" data-v="loop" aria-pressed="${el.smode === 'loop'}">Loop</button><button type="button" data-a="smode" data-v="clips" aria-pressed="${el.smode === 'clips'}">Clips</button></div></div>
+    ${el.smode === 'clips' ? clipsHTML(el, buf) : el.smode === 'steps' ? stepsHTML(el, 'Golpes de ' + el.name) : `<div class="erow"><span class="lab">Cada</span><div class="seg">${[1, 2, 4, 8].map(n => `<button type="button" data-a="every" data-v="${n}" aria-pressed="${el.every === n}">${n} comp.</button>`).join('')}</div></div><div class="erow"><label class="lp"><input class="sw" type="checkbox" data-a="fit" ${el.fit ? 'checked' : ''}>Ajustar al tempo</label></div>`}
+    ${el.smode === 'clips' ? '' : `<div class="mini"><label>Tono</label><input type="range" min="-12" max="12" step="1" value="${el.pitch}" data-a="pitch" style="--p:${(el.pitch + 12) / 24}" aria-label="Tono"><output>${el.pitch > 0 ? '+' : ''}${el.pitch} st</output></div>`}
+    <div class="erow">${el.smode === 'clips' ? '' : `<label class="lp"><input class="sw" type="checkbox" data-a="reverse" ${el.reverse ? 'checked' : ''}>Al revés</label>`}<span class="sp"></span><button class="lnk" type="button" data-a="audition">Escuchar</button><button class="lnk" type="button" data-a="rec">Grabar otro</button><label class="lnk">Cambiar<input type="file" accept="audio/*,video/mp4,video/webm,.m4a,.mp3,.wav,.ogg,.aac" data-a="file" hidden></label></div>
     <span class="hint">${el.audio.asset ? 'Guardado en tu cuenta' : 'Guardado en este navegador'}</span>`;
 }
 function edHTML(el) {
   const d = EL[el.type], gl = (GROUPS.find(g => g[0] === d.g) || ['', ''])[1];
   let main = '', side = '';
   if (d.snd.length > 1) main += `<div class="erow top"><span class="lab">Sonido</span><div class="seg">${d.snd.map(([k, n]) => `<button type="button" data-a="inst" data-v="${k}" aria-pressed="${el.inst === k}">${n}</button>`).join('')}</div></div>`;
-  if (d.kind === 'drum') main += `<div class="erow"><span class="lab">Patrón</span>${vr(`${el.v + 1} de ${d.steps.length}`)}</div>${stepsHTML(el, 'Pasos de ' + el.name)}`;
+  if (d.kind === 'drum') main += `<div class="erow"><span class="lab">Patrón</span>${vr(`${el.v + 1} de ${d.steps.length}`, '<button class="dice" type="button" data-a="rnd">Al azar</button>')}</div>${stepsHTML(el, 'Pasos de ' + el.name)}`;
   if (d.kind === 'mel' || d.kind === 'gen') {
     const v = d.vars[clamp(el.v, 0, d.vars.length - 1)];
-    main += `<div class="erow"><span class="lab">${d.kind === 'gen' ? 'Densidad' : 'Patrón'}</span>${vr(v[0], d.kind === 'gen' ? `<button class="dice" type="button" data-a="seed">Otra ${d.long ? 'frase' : 'melodía'}</button>` : '')}</div>`;
+    main += `<div class="erow"><span class="lab">${d.kind === 'gen' ? 'Densidad' : 'Patrón'}</span>${vr(v[0], d.kind === 'gen' ? `<button class="dice" type="button" data-a="seed">Otra ${d.long ? 'frase' : 'melodía'}</button>` : '<button class="dice" type="button" data-a="rnd">Al azar</button>')}</div>`;
     if (d.vowel) main += `<div class="erow"><span class="lab">Vocal</span><div class="seg">${['a', 'e', 'i', 'o', 'u'].map(x => `<button type="button" data-a="vowel" data-v="${x}" aria-pressed="${el.vowel === x}">${x}</button>`).join('')}</div></div>`;
     main += isRoll(el) ? rollHTML(el) : `<div class="roll"><canvas></canvas></div>${octHTML(el)}`;
   }
-  if (d.kind === 'sample') { main += sampleHTML(el); if (el.audio && A.SAMPLES.get(el.sname)) side += voiceHTML(el); }
+  if (d.kind === 'sample') { main += sampleHTML(el); if (el.audio && A.SAMPLES.get(el.sname) && el.smode !== 'clips') side += voiceHTML(el); }
   if (d.kind === 'code') main += `<textarea class="ecode" data-a="expr" spellcheck="false" aria-label="Código de ${esc(el.name)}">${esc(el.expr || '')}</textarea>${el._err ? `<span class="eerr">${esc(el._err)}</span>` : '<span class="eerr" hidden></span>'}`;
   if (d.kind !== 'code') side += fxHTML(el);
   side += `<div class="erow"><span class="lab">Volumen</span><input class="vol" type="range" min="0" max="1.5" step=".01" value="${volOf(el)}" style="--p:${volOf(el) / 1.5}" data-a="vol" aria-label="Volumen de ${esc(el.name)}"><output class="vo">${Math.round(volOf(el) * 100)}</output></div>`;
@@ -627,6 +1200,7 @@ function renderEd(anim) {
   if (r2) { const tgt = r2.dataset.span === '2' ? stepEls2 : stepEls; r2.querySelectorAll('.rr').forEach(row => row.querySelectorAll('button').forEach((b, j) => tgt[j].push(b))); }
   const cv = c.querySelector('.roll canvas'); if (cv) pads.push({ cv, id: el.id });
   const wv = c.querySelector('.wave canvas'); if (wv) drawWave(wv, el);
+  if (c.querySelector('.cllane')) clipsAfter(el, c);
   lastStep = lastStep2 = -1; drawPads(L.on && ctx ? Math.floor(songPos(Math.max(0, cycAt(ctx.currentTime)))) : (sel ? secStart(sel) : 0));
 }
 function renderEls(anim) { renderArr(); renderAdd(); renderEd(anim); }
@@ -699,11 +1273,13 @@ function bindEd() {
     if (a === 'oct') change(() => { el.oct = clamp((el.oct || 0) + +b.dataset.v, -2, 2); }, null, re);
     if (a === 'clear') change(() => { el.notes = null; }, null, re);
     if (a === 'seed') change(() => { el.seed = (Math.random() * 1e9) | 0; el.notes = null; }, null, re);
+    if (a === 'rnd') { rndEl(el); return; }
     if (a === 'vowel') change(() => { el.vowel = b.dataset.v; }, null, re);
     if (a === 'fxreset') { openFx.delete(el.id); change(() => { el.fx = el.fx.pan != null ? { pan: el.fx.pan } : {}; }, null, re); }
     if (a === 'fxp') { const v = FXP.find(x => x[0] === b.dataset.v)[2]; change(() => { el.fx = Object.assign({}, v, el.fx.pan != null ? { pan: el.fx.pan } : {}); }, null, re); }
     if (a === 'fxhand') { if (openFx.has(el.id)) openFx.delete(el.id); else openFx.add(el.id); renderEd(); }
-    if (a === 'smode') change(() => { el.smode = b.dataset.v; }, null, re);
+    if (a === 'smode') change(() => { el.smode = b.dataset.v; if (el.smode === 'clips') clipsInit(el); }, null, re);
+    if (a && a[0] === 'c' && CLIPOPS[a]) { CLIPOPS[a](el, b); return; }
     if (a === 'every') change(() => { el.every = +b.dataset.v; }, null, re);
     if (a === 'voice') { change(() => { el.voice = b.dataset.v; }, null, re); if (!L.on) audition(el); }
     if (a === 'harm') { change(() => { el.harm = +b.dataset.v; }, null, re); if (!L.on) audition(el); }
@@ -831,8 +1407,8 @@ async function takeAudio(el, blob, name) {
   register(el, buf);
   const key = 'a' + uid('');
   await idbPut(key, { type: blob.type || 'audio/*', bytes });
-  change(() => { el.audio = { key, asset: null, name: name || 'audio', dur: buf.duration, type: blob.type || '' }; el.begin = firstSound(buf); el.end = 1; el._load = 'ok'; if (el.name.startsWith('Audio')) { const nn = (name || '').replace(/\.[^.]+$/, '').slice(0, 24); if (nn && nn !== 'grabación') el.name = nn; } }, null, () => { renderEls(); renderTL(); renderCode(); });
-  say('Listo: tu audio ya es parte de la canción');
+  change(() => { el.audio = { key, asset: null, name: name || 'audio', dur: buf.duration, type: blob.type || '' }; el.begin = firstSound(buf); el.end = 1; el._load = 'ok'; el.smode = 'clips'; el.clips = []; clipsInit(el); if (el.name.startsWith('Audio')) { const nn = (name || '').replace(/\.[^.]+$/, '').slice(0, 24); if (nn && nn !== 'grabación') el.name = nn; } }, null, () => { renderEls(); renderTL(); renderCode(); });
+  say('Listo: tu audio ya está en la canción como clip. Arrástralo para moverlo, córtalo y ponle fades');
   // copia en tu cuenta, empaquetada como JSON porque el almacén no acepta archivos de audio
   const as = await getAssets();
   if (as) try { const r = await as.upload(new Blob([JSON.stringify({ v: 1, type: blob.type || '', data: b64(bytes) })], { type: 'application/json' }), { type: 'application/json' }); el.audio.asset = r.id; touch(); renderEls(); } catch (e) { console.warn('no se subió el audio', e); }
@@ -938,7 +1514,7 @@ function paint(id, v) { const d = SL.find(x => x[0] === id), p = (v - d[2]) / (d
 function renderSide() {
   $('roots').innerHTML = ROOTS.map(r => `<button type="button" data-v="${r}" aria-pressed="${T.root === r}">${r}</button>`).join('');
   $('scale').innerHTML = SCALES.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${T.scale === k}">${n}</button>`).join('');
-  $('prog').innerHTML = PROGS.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${T.prog === k}">${n}</button>`).join('');
+  $('prog').innerHTML = PROGS.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${T.prog === k}">${n}</button>`).join('') + (T.progStr ? `<button type="button" data-v="azar" aria-pressed="${T.prog === 'azar'}">Del estilo</button>` : '');
   $('trans').checked = T.trans; $('vin').checked = T.vinyl; $('mOn').checked = T.master.on;
   $('mChar').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === T.master.char));
   paint('amt', T.master.amt); for (const k of ['rev', 'dly', 'low', 'high', 'filt']) paint(k, T.mix[k]);
@@ -1044,7 +1620,7 @@ async function renderEx() {
   $('exMeta').textContent = `${T.name} · ${mmss(len)} · ${T.root} ${scaleLabel(T.scale).toLowerCase()} · ${T.bpm} bpm`;
   if (!exDry || exDry.sig !== sig) {
     exDry = null;
-    const events = songEvents(a, b).map(x => ({ key: x.key, v: x.ev.v, t: (x.ev.b - a) / cps, dur: (x.ev.e - x.ev.b) / cps }));
+    const events = songEvents(a, b, true).map(x => ({ key: x.key, v: x.ev.v, t: (x.ev.b - a) / cps, dur: (x.ev.e - x.ev.b) / cps }));
     const gains = {}; for (const el of T.els) if (el._k) gains[el._k] = volOf(el);
     let hp = null;
     if (T.trans && T.mix.filt === 0) { hp = []; for (let p = a; p <= b; p += .25) { const f = sweepAt(p); hp.push([(p - a) / cps, f > 0 ? 20 * Math.pow(2, f / 100 * 9) : 10]); } }
@@ -1364,18 +1940,26 @@ function snap() { try { window.claude && window.claude.hot && window.claude.hot.
 function bindKeys() {
   document.addEventListener('keydown', e => {
     const mod = e.metaKey || e.ctrlKey, inField = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== 'range';
+    if ($('hola').classList.contains('on')) { if (e.key === 'Escape') { e.preventDefault(); $('hola').click(); } return; }
     if (e.key === 'Escape') { if (tourI >= 0) { tourClose(true); return; } if ($('ov').classList.contains('on')) { closeEx(); return; } if (mode === 'code') { closeCode(); return; } if ($('addOv').classList.contains('on')) { closeAdd(); return; } }
     if (tourI >= 0 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); tourStep(e.key === 'ArrowRight' ? 1 : -1); return; }
     if (tourI >= 0) return; // mientras está el recorrido, las teclas no tocan el estudio
     if (inField) return;
     if (e.code === 'Space' && !mod) { e.preventDefault(); toggle(); return; }
     if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); }
+    if (mod && e.key.toLowerCase() === 'e') { e.preventDefault(); TLOPS.split(); }
+    if (mod && e.key.toLowerCase() === 'd') { e.preventDefault(); TLOPS.dup(); }
+    if (!mod && (e.key === 'Delete' || e.key === 'Backspace') && SELB) { e.preventDefault(); TLOPS.del(); }
+    if (mod && e.key.toLowerCase() === 'c' && SEL.length && !String(window.getSelection())) { e.preventDefault(); TLOPS.copy(); }
+    if (mod && e.key.toLowerCase() === 'v' && CLIPB) { e.preventDefault(); TLOPS.paste(); }
+    if (mod && e.key.toLowerCase() === 'a' && T.els.length) { e.preventDefault(); TLOPS.all(); }
+    if (e.key === 'Escape' && SEL.length) setSel([]);
   });
 }
 function start0(data) {
   data = data || {};
   const th = lsGet(TMK, null); applyTheme(th || undefined);
-  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour();
+  buildSide(); bindArr(); bindAdd(); bindEd(); bindSide(); bindDial(); bindTracks(); bindEx(); bindKeys(); bindTour(); bindHola(); bindClips(); bindLanes(); bindVista();
   $('play').addEventListener('click', toggle);
   $('undo').addEventListener('click', undo); $('redo').addEventListener('click', redo);
   $('more').addEventListener('click', e => { if (e.target.closest('.menu button') && e.target.id !== 'del') $('more').open = false; });
@@ -1398,8 +1982,105 @@ function leave() {
   if (!counted || !booted || !pl.isConnected || pl.classList.contains('out')) return;
   pl.classList.add('out'); document.body.classList.add('ready'); setTimeout(() => pl.remove(), 700);
   requestAnimationFrame(() => { drawDial(); applyTheme(); });
-  if (!lsGet(TOURK, false)) setTimeout(() => { if (tourI < 0 && document.visibilityState === 'visible' && !$('addOv').classList.contains('on')) requestAnimationFrame(() => requestAnimationFrame(() => tourOpen(0))); }, still.matches ? 300 : 1100);
+  setTimeout(holaOpen, still.matches ? 0 : 450);
 }
+function tourAuto() {
+  if (!lsGet(TOURK, false)) setTimeout(() => { if (tourI < 0 && document.visibilityState === 'visible' && !$('addOv').classList.contains('on') && !$('hola').classList.contains('on')) requestAnimationFrame(() => requestAnimationFrame(() => tourOpen(0))); }, still.matches ? 200 : 600);
+}
+// ---------- vista: completa (todo se ve, la página baja) o fija (el estudio llena la pantalla) y paneles plegables ----------
+function bindVista() {
+  const VK = 'codedaw-vista', PK = 'codedaw-plegados', b = $('vista');
+  const poner = v => { document.body.classList.toggle('fija', v === 'fija'); b.textContent = v === 'fija' ? 'Vista: fija' : 'Vista: completa'; requestAnimationFrame(() => { layoutArr(); drawDial(); }); };
+  poner(lsGet(VK, 'completa'));
+  b.addEventListener('click', () => { const v = document.body.classList.contains('fija') ? 'completa' : 'fija'; lsSet(VK, v); poner(v); say(v === 'fija' ? 'Vista fija: el estudio llena la pantalla y cada panel baja por su cuenta' : 'Vista completa: todo se ve y la página baja'); });
+  const secs = [...document.querySelectorAll('.side>section')], pl = lsGet(PK, []);
+  secs.forEach((sc, i) => {
+    const h = sc.querySelector('h2'); if (!h) return;
+    h.setAttribute('role', 'button'); h.tabIndex = 0;
+    const set = on => { sc.classList.toggle('plegada', on); h.setAttribute('aria-expanded', String(!on)); };
+    set(Array.isArray(pl) && pl.includes(i));
+    const tog = () => { set(!sc.classList.contains('plegada')); lsSet(PK, secs.map((x, j) => x.classList.contains('plegada') ? j : -1).filter(j => j >= 0)); if (!sc.classList.contains('plegada')) requestAnimationFrame(drawDial); };
+    h.addEventListener('click', tog); h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } });
+  });
+}
+// ---------- bienvenida: te saluda y te pregunta si sigues con una canción o empiezas otra ----------
+const vacia = t => !t.els.length && !t.named;
+function hace(ms) {
+  const m = Math.round((Date.now() - ms) / 60000);
+  try {
+    const rt = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+    if (m < 1) return 'ahora';
+    if (m < 60) return rt.format(-m, 'minute');
+    if (m < 1440) return rt.format(-Math.round(m / 60), 'hour');
+    return rt.format(-Math.round(m / 1440), 'day');
+  } catch (e) { return ''; }
+}
+function holaOpen() {
+  const ov = $('hola'); if (!ov || ov.classList.contains('on')) return;
+  holaPaint();
+  ov.classList.add('on');
+  setTimeout(() => ($('holaSeguir').hidden ? $('holaNueva') : $('holaSeguir')).focus({ preventScroll: true }), 60);
+}
+function holaPaint() {
+  const h = new Date().getHours(), saludo = h < 6 ? 'Buenas noches' : h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const llenas = store.tracks.filter(t => !vacia(t)).sort((a, b) => (b.t || 0) - (a.t || 0)), ult = llenas[0];
+  $('holaK').textContent = saludo + (llenas.length ? '. Qué gusto verte de vuelta.' : '. Te doy la bienvenida a CodeDaw.');
+  $('holaT').textContent = llenas.length ? '¿Qué hacemos hoy?' : '¿Hacemos tu primera canción?';
+  $('holaS').textContent = llenas.length ? 'Sigue donde te quedaste o empieza algo nuevo. Tus canciones se guardan en este navegador.' : 'Empieza con una idea que ya suena o desde cero. Todo se guarda solo en este navegador.';
+  const seguir = $('holaSeguir');
+  seguir.hidden = !ult; if (ult) { seguir.textContent = `Seguir con ${ult.name}`; seguir.dataset.id = ult.id; }
+  $('holaNueva').textContent = llenas.length ? 'Crear una canción nueva' : 'Empezar mi canción';
+  $('holaNueva').className = 'pill' + (ult ? ' ghost' : '');
+  const lista = llenas.slice(0, 12);
+  $('holaLista').innerHTML = lista.length ? `<p class="lt">Tus canciones</p>` + lista.map(t => { const b = t.sections.reduce((a, x) => a + x.bars, 0); return `<div class="hit"><button type="button" data-id="${t.id}"><b>${esc(t.name)}</b><span>${mmss(b * 240 / t.bpm)} · ${esc(hace(t.t || t.c))}</span></button><button type="button" class="hdel" data-del="${t.id}" aria-label="Borrar ${esc(t.name)}">Borrar</button></div>`; }).join('') : '';
+}
+function holaBorrar(b) {
+  const t = store.tracks.find(x => x.id === b.dataset.del); if (!t) return;
+  if (!b.classList.contains('arm')) { $('holaLista').querySelectorAll('.hdel.arm').forEach(x => { x.classList.remove('arm'); x.textContent = 'Borrar'; }); b.classList.add('arm'); b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = 'Borrar'; } }, 3500); return; }
+  store.tracks = store.tracks.filter(x => x !== t); deleteRemote(t);
+  if (!store.tracks.length) store.tracks.push(newTrack('Mi primera canción'));
+  if (t === T) setTrack(store.tracks.slice().sort((a, c) => (c.t || 0) - (a.t || 0))[0]);
+  saveLocal(); renderTrSel(); holaPaint(); say(`Borraste ${t.name}`);
+}
+function holaClose() {
+  const ov = $('hola'); if (!ov.classList.contains('on')) return;
+  ov.classList.add('closing'); setTimeout(() => { ov.classList.remove('on', 'closing'); tourAuto(); }, still.matches ? 0 : 280);
+}
+function holaElegir(id) {
+  if (id === 'nueva') {
+    if (vacia(T)) { say('Tu canción nueva está lista'); }
+    else { const libre = store.tracks.find(vacia); const t = libre || newTrack(`Canción ${store.tracks.length + 1}`); if (!libre) store.tracks.push(t); setTrack(t); say('Canción nueva, en blanco: empieza con una idea o agrega un sonido'); }
+  } else {
+    const t = store.tracks.find(x => x.id === id); if (t && t !== T) setTrack(t); if (t) say(`Abriste ${t.name}`);
+  }
+  holaClose();
+}
+function bindHola() {
+  $('holaSeguir').addEventListener('click', e => holaElegir(e.currentTarget.dataset.id));
+  $('holaNueva').addEventListener('click', () => holaElegir('nueva'));
+  $('holaLista').addEventListener('click', e => { const d = e.target.closest('button[data-del]'); if (d) { holaBorrar(d); return; } const b = e.target.closest('button[data-id]'); if (b) holaElegir(b.dataset.id); });
+  $('hola').addEventListener('click', e => { if (e.target.id === 'hola') holaElegir($('holaSeguir').hidden ? 'nueva' : $('holaSeguir').dataset.id); });
+}
+// ---------- Sampler (sampler.js): mete los cortes de una canción como clips en una pista nueva ----------
+async function addSampler(buf, name, slices, bytes) {
+  const el = newEl('audio', T), used = new Set(T.els.map(x => x.name));
+  let nm = ('Sampler ' + (name || '')).trim().slice(0, 24), n = nm, i = 2; while (used.has(n)) n = `${nm.slice(0, 21)} ${i++}`; el.name = n;
+  register(el, buf);
+  const key = 'a' + uid('');
+  await idbPut(key, { type: 'audio/wav', bytes });
+  const cps = CPS(); let at = snapB(clipPos(), el); const start0 = at;
+  change(() => {
+    el.audio = { key, asset: null, name: 'Sampler · ' + (name || 'canción'), dur: buf.duration, type: 'audio/wav' };
+    el.begin = 0; el.end = 1; el._load = 'ok'; el.smode = 'clips';
+    el.clips = slices.map(s => { const c = { id: uid('c'), at, off: s.off, len: s.len, fi: .003, fo: .008, g: 1 }; at += s.len * cps; return c; });
+    T.els.push(el); cur = el.id;
+  }, null, () => { renderEls(); renderTL(); renderCode(); });
+  setSel(el.clips.map(c => ({ el: el.id, id: c.id })));
+  say(at > total() ? `Listo: ${slices.length} cortes desde el compás ${Math.floor(start0) + 1}. Algunos pasan del final; alarga la canción con + Parte` : `Listo: ${slices.length} cortes en la canción como clips. Muévelos, cópialos o córtalos en la línea de tiempo`);
+  const as = await getAssets();
+  if (as) try { const r = await as.upload(new Blob([JSON.stringify({ v: 1, type: 'audio/wav', data: b64(bytes) })], { type: 'application/json' }), { type: 'application/json' }); el.audio.asset = r.id; touch(); } catch (e) { console.warn('no se subió el audio', e); }
+}
+window.CDW = { ctx: () => ensureAudio(), addSampler };
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start0); else start0(hot && hot.data ? hot.data : {});
 }

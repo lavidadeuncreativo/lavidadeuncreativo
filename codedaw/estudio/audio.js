@@ -165,7 +165,7 @@ const DRUM = {
   },
   crash(e, t, c, o) {
     const ctx = e.ctx, end = t + (c.decay != null ? c.decay : 1.8), g = Gn(ctx, 0), nz = noise(ctx, t, end + .02), hp = bq(ctx, 'highpass', 3500, .7), m = tap(e, 1.7, t, end + .02, 2);
-    nz.connect(hp); hp.connect(g); m.connect(g); perc(g, t, .002, .35, end); g.connect(o); return end + .02;
+    nz.connect(hp); hp.connect(g); m.connect(Gn(ctx, .25)).connect(g); perc(g, t, .002, .35, end); g.connect(o); return end + .02;
   },
   snap(e, t, c, o) {
     const ctx = e.ctx, end = t + .06, nz = noise(ctx, t, end + .02), f = bq(ctx, 'bandpass', 2600, 3), g = Gn(ctx, 0);
@@ -380,8 +380,10 @@ function playSample(e, t, c, o, dur, buf) {
   let len = (b1 - b0) / rate;
   if (c.cut) len = Math.min(len, dur * (c.legato || 1));
   len = Math.max(.02, len);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .004);
-  g.gain.setValueAtTime(1, Math.max(t + .005, t + len - .015)); g.gain.linearRampToValueAtTime(0, t + len);
+  // fades: los clips traen fi / fo en segundos; si no, una rampa mínima para que no truene
+  const fi = clamp(c.fi > 0 ? c.fi : .004, .004, len), fo = clamp(c.fo > 0 ? c.fo : .015, .01, Math.max(.01, len - fi));
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + fi);
+  g.gain.setValueAtTime(1, Math.max(t + fi, t + len - fo)); g.gain.linearRampToValueAtTime(0, t + len);
   src.connect(g); g.connect(o); src.start(t, b0, len * rate + .01); src.stop(t + len + .02);
   return t + len + .02;
 }
