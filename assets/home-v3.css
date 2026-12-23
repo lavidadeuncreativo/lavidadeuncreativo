@@ -260,7 +260,7 @@ body.hm.hm-home{padding-bottom:0}
 body.hm.hm-home .hm-wrap{padding-bottom:0}
 /* Footer sobre fondo oscuro: blanco hueso con detalles plateados. */
 html.fondo-dark body.hm .sf{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(150,156,163,.35)}
-html.fondo-dark body.hm .sf .sf-big{background:linear-gradient(100deg,#1C1E21 0%,#5B6168 30%,#A7ADB4 48%,#4A4F55 62%,#1C1E21 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sfPlata 10s ease-in-out infinite alternate}
+html.fondo-dark body.hm .sf .sf-big{background:linear-gradient(100deg,#8A9097 0%,#B9BEC4 30%,#ECEEF0 48%,#A9AEB4 62%,#8A9097 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sfPlata 10s ease-in-out infinite alternate}
 @keyframes sfPlata{from{background-position:0% 50%}to{background-position:100% 50%}}
 html.fondo-dark body.hm .sf-cols p{color:#8A9097}
 html.fondo-dark body.hm .sf-cols a{text-decoration-color:#9AA0A6}
@@ -286,3 +286,6 @@ html.fondo-dark body.hm .sf-bot{border-top:1px solid transparent;border-image:li
 .dl-capa.entra{opacity:1}
 @media (prefers-reduced-motion:reduce){.dl-capa,.dl-capa.vieja{transition:none}}
 @media (max-width:420px){.hm-links a{padding:9px 10px;font-size:13px}}
+
+/* Footer plata claro (dic 23): el shader ya no oscurece en el modo oscuro */
+html.fondo-dark body.hm .sf-cols p{color:#9AA0A6}

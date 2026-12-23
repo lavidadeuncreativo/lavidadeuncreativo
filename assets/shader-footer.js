@@ -22,7 +22,7 @@
   var vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
   var fs = [
     "precision mediump float;",
-    "uniform vec2 r;uniform float t;uniform vec3 a;uniform vec3 b;uniform vec3 c;",
+    "uniform vec2 r;uniform float t;uniform vec3 a;uniform vec3 b;uniform vec3 c;uniform float k;",
     "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
     "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);",
     " return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}",
@@ -33,12 +33,12 @@
     " vec2 q=vec2(fbm(p+vec2(0.,s)),fbm(p+vec2(5.2,1.3)-s*.8));",
     " vec2 w=vec2(fbm(p+3.*q+vec2(1.7,9.2)+s*1.3),fbm(p+3.*q+vec2(8.3,2.8)-s));",
     " float f=fbm(p+2.2*w);",
-    " vec3 dark=a*.45;",
+    " vec3 dark=a*mix(.45,.9,k);",
     " vec3 col=mix(dark,a,smoothstep(.15,.6,f));",
     " col=mix(col,b,smoothstep(.3,.75,f*length(q)*1.2));",
     " col=mix(col,c,smoothstep(.45,.95,w.x)*.85);",
-    " col+=.18*pow(f,2.5);",
-    " col*=mix(.55,1.,smoothstep(0.,.55,uv.y));",
+    " col+=.18*(1.-.6*k)*pow(f,2.5);",
+    " col*=mix(mix(.55,.94,k),1.,smoothstep(0.,.55,uv.y));",
     " col+=(h(gl_FragCoord.xy+t)-.5)*.03;",
     " gl_FragColor=vec4(col,1.);}"
   ].join("\n");
@@ -52,7 +52,7 @@
   var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  var uR = gl.getUniformLocation(pr, "r"), uT = gl.getUniformLocation(pr, "t");
+  var uR = gl.getUniformLocation(pr, "r"), uT = gl.getUniformLocation(pr, "t"), uK = gl.getUniformLocation(pr, "k");
   gl.uniform3fv(gl.getUniformLocation(pr, "a"), c1);
   gl.uniform3fv(gl.getUniformLocation(pr, "b"), c2);
   gl.uniform3fv(gl.getUniformLocation(pr, "c"), c3);
@@ -79,6 +79,7 @@
   function draw(now) {
     size();
     gl.uniform1f(uT, base + (reduce ? 0 : (now - t0) / 1000));
+    gl.uniform1f(uK, document.documentElement.classList.contains("fondo-dark") ? 1 : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     if (on && !reduce) raf = requestAnimationFrame(draw);
   }
