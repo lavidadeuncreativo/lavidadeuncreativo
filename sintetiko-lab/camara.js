@@ -26,6 +26,15 @@
   if (!K.FM[look]) look = "portra400";
   var work = document.createElement("canvas"), wctx = work.getContext("2d", { willReadFrequently: true });
   var side = 1280, slowCount = 0;
+  /* Zoom y exposición (dic 23).
+     Zoom 1×, 1.5×, 2× y 3×: si la cámara deja hacer zoom real (Android/Chrome, Safari reciente) lo usa;
+     si no, recorta el centro de la imagen a la resolución completa. 0.5× solo sale cuando hay lente
+     ultra gran angular de verdad (iPhone la muestra como otra cámara) o el zoom real baja de 1.
+     Exposición de -2 a +2: real donde el navegador la deja mover, y si no, se aplica a la imagen.
+     Velocidad de obturación: solo donde el navegador deja fijar el tiempo de exposición (algunos Android). */
+  var ZOOMS = [1, 1.5, 2, 3], SPEEDS = [1000, 500, 250, 125, 60, 30, 15, 8];
+  var zoom = 1, dz = 1, hwZ = 1, ev = 0, swEv = 0, speed = 0, uwId = null, lens = "", caps = {};
+  var zoomRow, evBtn, evPanel, evRange, evVal, spRow;
 
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -52,6 +61,11 @@
       '<div class="cam-luz" aria-hidden="true"></div>' +
       '<div class="cam-msg" role="status"><p></p><div class="cam-msg-bt"><button type="button" class="cam-pill" data-retry hidden>Intentar de nuevo</button><button type="button" class="cam-pill ghost" data-file hidden>Usar la cámara del celular</button></div></div>' +
       '<div class="cam-bot">' +
+        '<div class="cam-ev" hidden><div class="cam-ev-h"><span>Exposición</span><b data-evval>0.0</b><button type="button" class="cam-ev-r" data-evreset>Restablecer</button></div>' +
+          '<input type="range" min="-2" max="2" step="0.1" value="0" aria-label="Exposición" data-ev>' +
+          '<div class="cam-sp" data-sp hidden><span>Obturación</span><div class="cam-sp-l"></div></div></div>' +
+        '<div class="cam-ctl"><span></span><div class="cam-zoom" role="group" aria-label="Zoom"></div>' +
+          '<button type="button" class="cam-evb" data-evb aria-label="Exposición" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><b></b></button></div>' +
         '<div class="cam-strip" role="listbox" aria-label="Look de rollo"></div>' +
         '<div class="cam-row">' +
           '<button type="button" class="cam-thumb" data-thumb aria-label="Ver tus fotos en el editor" disabled><span class="cam-count"></span></button>' +
@@ -76,6 +90,28 @@
     nameEl = ui.querySelector(".cam-name");
     flBtn = ui.querySelector("[data-fl]");
     luz = ui.querySelector(".cam-luz");
+    zoomRow = ui.querySelector(".cam-zoom");
+    evBtn = ui.querySelector("[data-evb]");
+    evPanel = ui.querySelector(".cam-ev");
+    evRange = ui.querySelector("[data-ev]");
+    evVal = ui.querySelector("[data-evval]");
+    spRow = ui.querySelector("[data-sp]");
+    zoomRow.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-z]");
+      if (b) setZoom(parseFloat(b.dataset.z));
+    });
+    evBtn.addEventListener("click", function () {
+      var on = evPanel.hidden;
+      evPanel.hidden = !on;
+      evBtn.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) evRange.focus();
+    });
+    evRange.addEventListener("input", function () { setEv(parseFloat(evRange.value) || 0); });
+    ui.querySelector("[data-evreset]").addEventListener("click", function () { setEv(0); setSpeed(0); });
+    spRow.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-speed]");
+      if (b) setSpeed(parseInt(b.dataset.speed, 10) || 0);
+    });
     pintaFlash();
     flBtn.addEventListener("click", function () {
       flMode = flMode === "auto" ? "si" : flMode === "si" ? "no" : "auto";
@@ -91,7 +127,7 @@
     ui.querySelector("[data-done]").addEventListener("click", close);
     thumb.addEventListener("click", close);
     shutter.addEventListener("click", shoot);
-    flip.addEventListener("click", function () { facing = facing === "user" ? "environment" : "user"; lsSet(FK, facing); start(); });
+    flip.addEventListener("click", function () { facing = facing === "user" ? "environment" : "user"; lsSet(FK, facing); zoom = 1; lens = ""; speed = 0; start(); });
     retry.addEventListener("click", start);
     fileBtn.addEventListener("click", function () { fileIn.click(); });
     fileIn.addEventListener("change", function () {
@@ -148,7 +184,7 @@
   }
 
   function trap(e) {
-    var f = [].slice.call(ui.querySelectorAll("button:not([disabled]):not([hidden])")).filter(function (b) { return b.offsetParent !== null; });
+    var f = [].slice.call(ui.querySelectorAll("button:not([disabled]):not([hidden]),input[type=range]")).filter(function (b) { return b.offsetParent !== null; });
     if (!f.length) return;
     var a = f[0], z = f[f.length - 1];
     if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
@@ -168,6 +204,7 @@
     trigger = from || document.activeElement;
     open = true;
     shots = 0;
+    zoom = 1; lens = ""; ev = 0; speed = 0; evRange.value = "0"; evPanel.hidden = true; evBtn.setAttribute("aria-expanded", "false");
     count.textContent = "";
     thumb.style.backgroundImage = "";
     thumb.disabled = true;
@@ -211,7 +248,9 @@
       return;
     }
     say("Abriendo la cámara…");
-    var want = { video: { facingMode: { ideal: facing }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false };
+    var vc = { width: { ideal: 1920 }, height: { ideal: 1440 } };
+    if (lens === "uw" && uwId) vc.deviceId = { exact: uwId }; else vc.facingMode = { ideal: facing };
+    var want = { video: vc, audio: false };
     md.getUserMedia(want).then(function (s) {
       if (!open) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
       stream = s;
@@ -223,14 +262,20 @@
         ui.classList.toggle("selfie", facing === "user");
         say("");
         shutter.disabled = false;
+        leeCaps();
         loop();
         return md.enumerateDevices ? md.enumerateDevices() : [];
       }).then(function (list) {
-        var n = (list || []).filter(function (d) { return d.kind === "videoinput"; }).length;
-        flip.hidden = n < 2;
+        var cams = (list || []).filter(function (d) { return d.kind === "videoinput"; });
+        flip.hidden = cams.length < 2;
+        // iPhone muestra la ultra gran angular como otra cámara ("Back Ultra Wide Camera" o en español)
+        var uw = cams.filter(function (d) { return /ultra\s*-?\s*(wide|gran|amplio)|ultrawide/i.test(d.label || ""); })[0];
+        uwId = uw ? uw.deviceId : null;
+        pintaZoom();
       });
     }).catch(function (e) {
       if (!open) return;
+      if (lens === "uw") { lens = ""; zoom = 1; uwId = null; start(); return; }
       var n = e && e.name;
       if (n === "NotAllowedError" || n === "SecurityError") say("No tengo permiso para usar la cámara. Puedes darlo en los ajustes del navegador para este sitio, o usar la cámara de tu celular.", { retry: true, file: true });
       else if (n === "NotFoundError" || n === "OverconstrainedError") say("No encontré una cámara en este equipo.", { file: true });
@@ -244,10 +289,11 @@
   // de video lo aplica a cada cuadro (WebGL), con grano y viñeta. Si no hay WebGL, uso el camino lento en 2D.
   var G = null, cubeKey = "";
   var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
-  var FS = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float gr;uniform float vg;uniform float tm;uniform vec2 res;" +
+  var FS = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float gr;uniform float vg;uniform float tm;uniform vec2 res;uniform float zm;uniform float ev;" +
     "const float N=32.;" +
     "float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}" +
-    "void main(){vec3 c=texture2D(v,uv).rgb;" +
+    "void main(){vec3 c=texture2D(v,vec2(.5)+(uv-vec2(.5))/max(zm,1.)).rgb;" +
+    "if(abs(ev)>.01)c=pow(min(pow(c,vec3(2.2))*exp2(ev),vec3(1.)),vec3(1./2.2));" +
     "float b=c.b*(N-1.),b0=floor(b),b1=min(b0+1.,N-1.),t=b-b0;" +
     "vec2 o=vec2((c.r*(N-1.)+.5)/(N*N),(c.g*(N-1.)+.5)/N);" +
     "c=mix(texture2D(lut,o+vec2(b0/N,0.)).rgb,texture2D(lut,o+vec2(b1/N,0.)).rgb,t);" +
@@ -274,7 +320,7 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
       var tv = tex(0), tl = tex(1);
       gl.uniform1i(gl.getUniformLocation(pr, "v"), 0); gl.uniform1i(gl.getUniformLocation(pr, "lut"), 1);
-      G = { gl: gl, tv: tv, tl: tl, u: { gr: gl.getUniformLocation(pr, "gr"), vg: gl.getUniformLocation(pr, "vg"), tm: gl.getUniformLocation(pr, "tm"), res: gl.getUniformLocation(pr, "res") } };
+      G = { gl: gl, tv: tv, tl: tl, u: { gr: gl.getUniformLocation(pr, "gr"), vg: gl.getUniformLocation(pr, "vg"), tm: gl.getUniformLocation(pr, "tm"), res: gl.getUniformLocation(pr, "res"), zm: gl.getUniformLocation(pr, "zm"), ev: gl.getUniformLocation(pr, "ev") } };
     } catch (e) { G = false; }
     return G;
   }
@@ -289,6 +335,106 @@
     var f = K.FM[look] || K.F[0], s = K.DEF(); s.look = f.id;
     var k = (s.k == null ? 100 : s.k) / 100;
     return { f: f, s: s, gr: f.id === "orig" ? 0 : (s.grain || 0) / 100 + (f.gr || 0) * k, vg: f.id === "orig" ? 0 : (s.vig || 0) / 100 + (f.vg || 0) * k };
+  }
+
+  // ---------- zoom ----------
+  function leeCaps() {
+    var t = pista();
+    try { caps = t && t.getCapabilities ? t.getCapabilities() || {} : {}; } catch (e) { caps = {}; }
+    hwZ = 1;
+    aplicaZoom();
+    aplicaExpo();
+    pintaSpeeds();
+  }
+  function rango(k) { var r = caps[k]; return r && typeof r.min === "number" && typeof r.max === "number" && r.max > r.min ? r : null; }
+  function zoomReal() { var r = rango("zoom"); return r && r.max > 1 ? r : null; }
+  function tieneMedio() { var r = zoomReal(); return facing !== "user" && (!!uwId || !!(r && r.min <= 0.6)); }
+  function opcionesZoom() { return (tieneMedio() ? [0.5] : []).concat(ZOOMS); }
+  function etiqueta(z) { return (z === 0.5 ? ".5" : String(z)) + "×"; }
+  function pintaZoom() {
+    if (!zoomRow) return;
+    zoomRow.innerHTML = opcionesZoom().map(function (z) {
+      var on = Math.abs(z - zoom) < 0.01;
+      return '<button type="button" data-z="' + z + '" aria-pressed="' + on + '" aria-label="Zoom ' + etiqueta(z) + '"' + (on ? ' class="on"' : "") + ">" + etiqueta(z) + "</button>";
+    }).join("");
+  }
+  function setZoom(z) {
+    if (Math.abs(z - zoom) < 0.01) return;
+    var r = zoomReal(), antes = lens;
+    zoom = z;
+    lens = z === 0.5 && uwId && !(r && r.min <= 0.6) ? "uw" : "";
+    pintaZoom();
+    if (lens !== antes) { start(); return; }
+    aplicaZoom();
+    if (navigator.vibrate) navigator.vibrate(6);
+  }
+  function aplicaZoom() {
+    var t = pista(), r = zoomReal();
+    if (lens === "uw") { dz = 1; return; }
+    if (r && t && t.applyConstraints) {
+      var want = Math.max(r.min, Math.min(r.max, zoom));
+      dz = Math.max(1, zoom / hwZ);
+      t.applyConstraints({ advanced: [{ zoom: want }] }).then(function () { hwZ = want; dz = Math.max(1, zoom / want); }, function () { hwZ = 1; dz = Math.max(1, zoom); });
+    } else dz = Math.max(1, zoom);
+  }
+  // la parte del cuadro que se ve con el zoom digital
+  function recorte(vw, vh) { var k = Math.max(1, dz), sw = vw / k, sh = vh / k; return { x: (vw - sw) / 2, y: (vh - sh) / 2, w: sw, h: sh }; }
+
+  // ---------- exposición ----------
+  function setEv(v) {
+    ev = Math.max(-2, Math.min(2, Math.round(v * 10) / 10));
+    evRange.value = String(ev);
+    aplicaExpo();
+  }
+  function txtEv(v) { return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1); }
+  function aplicaExpo() {
+    var t = pista(), r = rango("exposureCompensation");
+    if (speed) swEv = ev;
+    else if (r && t && t.applyConstraints) {
+      var want = Math.max(r.min, Math.min(r.max, ev));
+      swEv = ev - want;
+      t.applyConstraints({ advanced: [{ exposureCompensation: want }] }).catch(function () { swEv = ev; });
+    } else swEv = ev;
+    evVal.textContent = txtEv(ev);
+    evBtn.querySelector("b").textContent = ev ? txtEv(ev) : "";
+    evBtn.classList.toggle("on", !!ev || !!speed);
+  }
+  // velocidad de obturación real: el navegador cuenta el tiempo en unidades de 100 microsegundos
+  function obturacion() {
+    var r = rango("exposureTime");
+    return r && caps.exposureMode && caps.exposureMode.indexOf("manual") >= 0 && facing !== "user" ? r : null;
+  }
+  function pintaSpeeds() {
+    var r = obturacion();
+    spRow.hidden = !r;
+    if (!r) { speed = 0; return; }
+    var ok = SPEEDS.filter(function (d) { var u = 10000 / d; return u >= r.min && u <= r.max; });
+    spRow.querySelector(".cam-sp-l").innerHTML = [0].concat(ok).map(function (d) {
+      var on = d === speed;
+      return '<button type="button" data-speed="' + d + '" aria-pressed="' + on + '"' + (on ? ' class="on"' : "") + ">" + (d ? "1/" + d : "Auto") + "</button>";
+    }).join("");
+  }
+  function setSpeed(d) {
+    var t = pista(), r = obturacion();
+    speed = r ? d : 0;
+    if (r && t && t.applyConstraints) {
+      var c = speed ? { exposureMode: "manual", exposureTime: Math.max(r.min, Math.min(r.max, 10000 / speed)) } : { exposureMode: "continuous" };
+      t.applyConstraints({ advanced: [c] }).catch(function () { speed = 0; pintaSpeeds(); });
+    }
+    pintaSpeeds();
+    aplicaExpo();
+  }
+  // exposición aplicada a los pixeles (cuando la cámara no la deja mover): en luz lineal, como abrir pasos
+  var evTab = null, evTabK = null;
+  function tablaEv(v) {
+    if (evTabK === v) return evTab;
+    var t = new Uint8ClampedArray(256), g = Math.pow(2, v);
+    for (var i = 0; i < 256; i++) t[i] = Math.round(Math.min(1, Math.pow(Math.pow(i / 255, 2.2) * g, 1 / 2.2)) * 255);
+    evTab = t; evTabK = v; return t;
+  }
+  function pixelesEv(d, v) {
+    var t = tablaEv(v);
+    for (var i = 0; i < d.length; i += 4) { d[i] = t[d[i]]; d[i + 1] = t[d[i + 1]]; d[i + 2] = t[d[i + 2]]; }
   }
 
   function loop() {
@@ -317,7 +463,7 @@
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g.tv);
       try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); }
       catch (e) { G = false; return; }
-      gl.uniform1f(g.u.gr, L.gr); gl.uniform1f(g.u.vg, L.vg); gl.uniform1f(g.u.tm, (performance.now() % 1000) / 37); gl.uniform2f(g.u.res, vw, vh);
+      gl.uniform1f(g.u.gr, L.gr); gl.uniform1f(g.u.vg, L.vg); gl.uniform1f(g.u.tm, (performance.now() % 1000) / 37); gl.uniform2f(g.u.res, vw, vh); gl.uniform1f(g.u.zm, dz); gl.uniform1f(g.u.ev, swEv);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       return;
     }
@@ -329,13 +475,15 @@
     var t0 = performance.now();
     var sc = Math.min(1, side / Math.max(vw, vh)), w = Math.round(vw * sc), h = Math.round(vh * sc);
     if (work.width !== w || work.height !== h) { work.width = w; work.height = h; }
-    wctx.drawImage(video, 0, 0, w, h);
+    var rc = recorte(vw, vh);
+    wctx.drawImage(video, rc.x, rc.y, rc.w, rc.h, 0, 0, w, h);
     var L = lookParams();
-    if (L.f.id !== "orig") {
+    if (L.f.id !== "orig" || swEv) {
       var id = wctx.getImageData(0, 0, w, h);
-      K.pixels(id.data, L.f, L.s);
+      if (swEv) pixelesEv(id.data, swEv);
+      if (L.f.id !== "orig") K.pixels(id.data, L.f, L.s);
       wctx.putImageData(id, 0, 0);
-      K.effects(wctx, w, h, Object.assign({}, L.f, { ha: 0 }), L.s);
+      if (L.f.id !== "orig") K.effects(wctx, w, h, Object.assign({}, L.f, { ha: 0 }), L.s);
     }
     if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
     view.getContext("2d").drawImage(work, 0, 0);
@@ -412,7 +560,9 @@
     c.width = vw; c.height = vh;
     var x = c.getContext("2d");
     if (facing === "user") { x.translate(vw, 0); x.scale(-1, 1); } // la selfie se guarda como la viste
-    x.drawImage(video, 0, 0, vw, vh);
+    var rc = recorte(vw, vh);
+    x.drawImage(video, rc.x, rc.y, rc.w, rc.h, 0, 0, vw, vh);
+    if (swEv) { try { var ed = x.getImageData(0, 0, vw, vh); pixelesEv(ed.data, swEv); x.putImageData(ed, 0, 0); } catch (e) {} }
     if (modo === "pantalla") setTimeout(function () { luz.classList.remove("go"); }, 120);
     if (modo === "linterna") linterna(false);
     if (modo === "efecto") { try { flashDesechable(x, vw, vh); } catch (e) {} }
@@ -430,7 +580,7 @@
       count.textContent = shots;
       thumb.disabled = false;
       var tc = document.createElement("canvas"), tq = 160 / Math.max(vw, vh); tc.width = Math.round(vw * tq); tc.height = Math.round(vh * tq); tc.getContext("2d").drawImage(view, 0, 0, tc.width, tc.height); thumb.style.backgroundImage = "url(" + tc.toDataURL("image/jpeg", 0.7) + ")";
-      K.say("Foto guardada con " + K.FM[chosen].n + (modo === "efecto" ? " y efecto de flash" : modo ? " y flash" : ""));
+      K.say("Foto guardada con " + K.FM[chosen].n + (zoom !== 1 ? " a " + etiqueta(zoom) : "") + (modo === "efecto" ? " y efecto de flash" : modo ? " y flash" : ""));
       thumb.classList.remove("pop"); void thumb.offsetWidth; thumb.classList.add("pop");
     }, "image/jpeg", 0.92);
   }

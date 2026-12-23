@@ -67,3 +67,28 @@ html.cam-on,html.cam-on body{overflow:hidden;overscroll-behavior:none}
 .cam-fl:active{transform:scale(.94)}
 .cam-luz{position:absolute;inset:0;z-index:5;background:#FFF7EC;opacity:0;pointer-events:none;transition:opacity .12s ease}
 .cam-luz.go{opacity:1}
+
+/* Zoom y exposición (dic 23) */
+.cam-ctl{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:0 14px 12px}
+.cam-zoom{justify-self:center;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(255,255,255,.10)}
+.cam-zoom button{min-width:38px;height:38px;padding:0 6px;border:0;border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font:600 12.5px/1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;transition:background .15s,color .15s,transform .15s}
+.cam-zoom button.on{background:rgba(0,0,0,.6);color:#FFE27A;font-size:13.5px;transform:scale(1.06)}
+.cam-zoom button:active{transform:scale(.92)}
+.cam-evb{position:relative;width:44px;height:44px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;padding:0}
+.cam-evb svg{width:21px;height:21px}
+.cam-evb.on{color:#FFE27A}
+.cam-evb b{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font:700 10px/1 Figtree,system-ui,sans-serif;color:#FFE27A;white-space:nowrap}
+.cam-evb b:empty{display:none}
+.cam-ev{margin:0 14px 12px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.08)}
+.cam-ev[hidden]{display:none}
+.cam-ev-h{display:flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.75)}
+.cam-ev-h b{color:#FFE27A;font-variant-numeric:tabular-nums;min-width:34px}
+.cam-ev-r{margin-left:auto;min-height:32px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font:600 12.5px/1 Figtree,system-ui,sans-serif}
+.cam-ev input[type=range]{width:100%;margin:10px 0 2px;accent-color:#FFE27A;height:28px}
+.cam-sp{margin-top:8px}
+.cam-sp[hidden]{display:none}
+.cam-sp>span{font-size:13px;color:rgba(255,255,255,.75)}
+.cam-sp-l{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none}
+.cam-sp-l::-webkit-scrollbar{display:none}
+.cam-sp-l button{flex:none;min-height:34px;padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:600 12.5px/1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.cam-sp-l button.on{background:#FFE27A;color:#1A1A1A}
