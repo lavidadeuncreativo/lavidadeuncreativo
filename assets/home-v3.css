@@ -234,3 +234,15 @@ html.fondo-dark .lg-antojo{filter:brightness(0) invert(1)}
 .hm-tool-cd{display:inline-flex;align-items:center;gap:10px;font:600 clamp(22px,2.2vw,28px)/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.03em!important}
 .hm-tool-cd .cd-logo{height:24px;width:auto;display:block;margin:4px 0 2px}
 @media (min-width:980px){.hm-tools-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Fondo predeterminado del inicio: modo oscuro en azul profundo (fondo.js le pone la clase "azul"). */
+html.fondo-dark.azul body.hm{--bg:#040A22;--card:#0A1434;--ink:#EEF1FF;--mut:#97A2CF;--ln:#EEF1FF;--chip:#0A1434;background:#040A22}
+html.fondo-dark.azul body.hm .hm-nav{background:#040A22}
+html.fondo-dark.azul body.hm .hm-chip,html.fondo-dark.azul body.hm .hm-label{background:#0A1434}
+html.fondo-dark.azul body.hm .hm-chip.dark{color:#040A22}
+html.fondo-dark.azul .hm-join-box{background:#0A1434}
+/* Tarjeta de Sintétiko Lab con su propia identidad, como la de CodeDaw */
+.hm-tool-sk{display:inline-flex;align-items:center;gap:10px;font:650 clamp(22px,2.2vw,28px)/1 Figtree,system-ui,-apple-system,sans-serif!important;letter-spacing:-.035em!important}
+.hm-tool-sk svg{width:.95em;height:.95em;flex:none}
+.hm-tool-sk small{font:400 12px/1 "Share Tech Mono",ui-monospace,monospace;letter-spacing:.12em;color:#0B9A94;padding:4px 6px 3px;border-radius:5px;background:#fff;margin-left:-2px}
+html.fondo-dark .hm-tool-sk small{background:rgba(31,209,180,.14);color:#5EE6CC}
