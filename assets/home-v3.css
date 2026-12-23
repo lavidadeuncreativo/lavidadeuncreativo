@@ -289,3 +289,13 @@ html.fondo-dark body.hm .sf-bot{border-top:1px solid transparent;border-image:li
 
 /* Footer plata claro (dic 23): el shader ya no oscurece en el modo oscuro */
 html.fondo-dark body.hm .sf-cols p{color:#9AA0A6}
+
+/* Mi historia en el inicio (dic 23) */
+.hm-historia{max-width:760px;margin:clamp(56px,9vh,104px) auto 0;padding:clamp(28px,4vw,44px);border:1px solid color-mix(in srgb,var(--ink) 16%,transparent);border-radius:24px;background:color-mix(in srgb,var(--card,#fff) 70%,transparent);text-align:left}
+.hm-historia-k{margin:0 0 12px;font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--g)}
+.hm-historia h2{margin:0 0 14px;font-family:var(--serif,"Instrument Serif",Georgia,serif);font-weight:400;font-size:clamp(30px,4.4vw,48px);line-height:1.02;letter-spacing:-.02em}
+.hm-historia p{margin:0;font-size:clamp(16px,1.6vw,18px);line-height:1.6;color:var(--mut)}
+.hm-historia-btn{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:12px 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;transition:transform .2s}
+.hm-historia-btn:hover{transform:translateY(-2px)}
+html.fondo-dark .hm-historia{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+html.fondo-dark .hm-historia-btn{background:#F4F1EA;color:#0F1513}
