@@ -308,7 +308,7 @@ function draw() {
   if (!S.buf) { c.fillStyle = sub; c.font = '13px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('Aquí aparece la forma de tu canción', W / 2, H / 2); return; }
   const p = peaks(Math.round(W)), D = S.buf.duration, xa = S.a / D * W, xb = S.b / D * W, mid = H / 2;
   c.fillStyle = 'rgba(160,160,170,.14)'; c.fillRect(xa, 0, xb - xa, H);
-  for (let x = 0; x < W; x++) { const inSel = x >= xa && x <= xb; c.fillStyle = inSel ? ink : sub; const y0 = mid + p[2 * x] * mid * .92, y1 = mid + p[2 * x + 1] * mid * .92; c.fillRect(x, y1, 1, Math.max(1, y0 - y1)); }
+  for (let x = 0; x < W; x++) { const inSel = x >= xa && x <= xb; c.fillStyle = inSel ? ink : sub; const top = mid - p[2 * x + 1] * mid * .92, bot = mid - p[2 * x] * mid * .92; c.fillRect(x, top, 1, Math.max(1, bot - top)); }
   c.fillStyle = ink; c.fillRect(xa - 1, 0, 2, H); c.fillRect(xb - 1, 0, 2, H);
   c.fillRect(xa - 5, 0, 10, 6); c.fillRect(xb - 5, H - 6, 10, 6);
   c.globalAlpha = .9; c.fillStyle = '#1FD1B4';
