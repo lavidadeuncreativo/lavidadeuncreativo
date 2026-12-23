@@ -42,7 +42,7 @@ Las partes marcadas con **[Abogado]** conviene que las revise un abogado; las ma
 - Emitir facturas cuando las pidas y cumplir obligaciones fiscales.
 
 **Encargados (agregar):**
-- **Supabase (Estados Unidos):** guarda tu cuenta, tu plan y el conteo de descargas. **[Confirmar]** La región del proyecto.
+- **Notion (Estados Unidos):** guarda tu correo, tu plan y el conteo de descargas. **Resend (Estados Unidos):** manda el correo con tu enlace para entrar.
 - **Mercado Pago (México):** procesa los pagos y las suscripciones con su propio aviso de privacidad.
 - **[Confirmar]** El proveedor de facturación (PAC), si usas uno.
 

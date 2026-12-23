@@ -12,7 +12,7 @@
     "club-sin-configurar": "El Club todavía no está conectado en esta versión.", sesion: "Entra con tu correo primero.",
     "ya-suscrito": "Ya tienes el mensual activo.", "ya-vida": "Ya eres " + (N.vida || "de por vida") + ".", "ya-tiene": "Ya eres " + (N.vida || "de por vida") + ".",
     agotado: "Se acabaron los lugares de por vida por ahora.", "pagos-sin-configurar": "Los pagos todavía no están conectados.",
-    "pagos-bloqueado": "Los pagos reales todavía están apagados.", mercadopago: "Mercado Pago no respondió. Intenta otra vez.", red: "Algo falló. Intenta otra vez."
+    "pagos-bloqueado": "Los pagos reales todavía están apagados.", "correo-sin-configurar": "El correo para entrar todavía no está conectado.", "correo-fallo": "No pude mandar el correo. Intenta otra vez.", enlace: "Ese enlace ya venció. Pide otro.", "sin-suscripcion": "No encontré tu suscripción mensual.", mercadopago: "Mercado Pago no respondió. Intenta otra vez.", red: "Algo falló. Intenta otra vez."
   };
   function err(j) { return ERR[j && j.error] || ERR.red; }
   function dinero(n) { return "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 0 }); }
@@ -28,6 +28,8 @@
   }
 
   async function pintar() {
+    var lleg = Club.llegada && Club.llegada();
+    if (lleg) { var lj = await lleg; if (lj && !lj.ok) alertar(lj.error === "enlace" ? "Ese enlace ya venció. Pide otro." : err(lj)); }
     var est = await Club.estado();
     var aviso = $("[data-aviso]");
     if (est && est.modo === "prueba") { aviso.hidden = false; aviso.textContent = "Vista previa: los pagos están en modo de prueba y no se cobra nada de verdad."; }
@@ -38,9 +40,9 @@
     if (!con) return;
     $("[data-email]").textContent = est.email || "";
     $("[data-plan-actual]").textContent = est.nombre_plan || est.plan;
-    $("[data-restantes]").textContent = est.plan === "gratis" ? (est.restantes != null ? est.restantes + " este mes" : "3 al mes") : "Sin límite";
-    $("[data-cobro]").textContent = est.plan === "club" && est.proximo_cobro ? fecha(est.proximo_cobro) : "—";
-    $("[data-cancelar]").hidden = !(est.plan === "club" && est.estado === "authorized");
+    $("[data-restantes]").textContent = est.plan === "gratis" ? "3 al mes" : "Sin límite";
+    $("[data-cobro]").textContent = est.plan === "club" ? "Cada mes" : "—";
+    $("[data-cancelar]").hidden = est.plan !== "club";
     $$("[data-plan]").forEach(function (b) {
       var p = b.getAttribute("data-plan");
       if (est.plan === "vida" || (est.plan === "club" && p === "club")) { b.disabled = true; b.textContent = "Ya lo tienes"; }
@@ -82,7 +84,12 @@
   if (salir) salir.addEventListener("click", function () { Club.salir(); pintar(); });
 
   var q = location.search;
-  if (/[?&]pago=listo/.test(q)) alertar("Gracias. En cuanto Mercado Pago confirme el pago, tu plan se activa aquí.");
+  if (/[?&]pago=listo/.test(q)) {
+    alertar("Gracias. En cuanto Mercado Pago confirme el pago, tu plan se activa aquí.");
+    // Revisa unas veces si ya llegó el aviso de pago, para que el plan se vea sin esperar la hora de la sesión.
+    var veces = 0, revisar = async function () { if (!Club.sesion() || ++veces > 6) return; var n = await Club.renovar(); if (n && n.plan !== "gratis") { pintar(); alertar("Listo, ya eres " + (n.plan === "vida" ? (N.vida || "de por vida") : (N.mensual || "del Club")) + "."); } else setTimeout(revisar, 5000); };
+    setTimeout(revisar, 3000);
+  }
   else if (/[?&]pago=pendiente/.test(q)) alertar("Tu pago quedó pendiente. Cuando Mercado Pago lo confirme, se activa aquí.");
   else if (/[?&]pago=fallo/.test(q)) alertar("El pago no se completó. Puedes intentarlo otra vez.");
   pintar();
