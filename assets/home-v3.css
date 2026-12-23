@@ -299,3 +299,12 @@ html.fondo-dark body.hm .sf-cols p{color:#9AA0A6}
 .hm-historia-btn:hover{transform:translateY(-2px)}
 html.fondo-dark .hm-historia{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
 html.fondo-dark .hm-historia-btn{background:#F4F1EA;color:#0F1513}
+
+/* Footer blanco con texto negro y degradado del azul verdoso del fondo (dic 23) */
+html.fondo-dark body.hm .sf{color:#0F1513;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+html.fondo-dark body.hm .sf .sf-tag,html.fondo-dark body.hm .sf-cols a,html.fondo-dark body.hm .sf-btn{color:#0F1513}
+html.fondo-dark body.hm .sf .sf-sub{color:rgba(15,21,19,.7)}
+html.fondo-dark body.hm .sf-cols p{color:#2A7A72}
+html.fondo-dark body.hm .sf-cols a{text-decoration-color:#2A7A72}
+html.fondo-dark body.hm .sf-bot{color:rgba(15,21,19,.68);border-image:linear-gradient(90deg,transparent,rgba(15,21,19,.2) 20%,rgba(15,21,19,.35) 50%,rgba(15,21,19,.2) 80%,transparent) 1}
+html.fondo-dark body.hm .sf .sf-big{background-image:linear-gradient(100deg,#0F1513 0%,#1C3A35 35%,#2E8C84 55%,#1C3A35 75%,#0F1513 100%)}
