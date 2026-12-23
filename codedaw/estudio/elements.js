@@ -18,7 +18,7 @@ window.SB_EL = {
     steps: ['....x.......x...', '....x.......x..x', '.......x....x...', '....x...........'],
     on: ['groove', 'drop'] },
   hats: { h: 'Platillos que llevan el pulso', n: 'Hats', g: 'ritmo', kind: 'drum', gain: .45,
-    snd: [['hh', 'Cerrado'], ['hh:1', 'Suave'], ['oh', 'Abierto'], ['k_hh', 'Real'], ['k_hhp', 'Pedal'], ['k_oh', 'Abierto real']],
+    snd: [['hh', 'Cerrado'], ['hh:1', 'Suave'], ['oh', 'Abierto'], ['k_hh', 'Real'], ['k_hhp', 'Pedal'], ['k_oh', 'Abierto real'], ['k_ride', 'Ride']],
     steps: ['..x...x...x...x.', 'x.x.x.x.x.x.x.x.', '..xx..x...xx..x.', 'xxxxxxxxxxxxxxxx'],
     on: ['subida', 'groove', 'drop'] },
   shaker: { h: 'Sacudidor, maracas o pandero: da movimiento', n: 'Shaker', g: 'perc', kind: 'drum', gain: .32, accent: '.velocity("[.6 1 .7 1.15]*4")',
