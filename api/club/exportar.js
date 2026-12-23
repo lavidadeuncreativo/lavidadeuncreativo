@@ -8,6 +8,7 @@ module.exports = async (req, res) => {
   try {
     const u = await C.usuario(req);
     if (!u) return C.enviar(res, 200, { ok: true, completo: false, plan: "gratis" });
+    if (C.esDueno(u)) return C.enviar(res, 200, { ok: true, completo: true, plan: "vida" });
     const r = await C.rpc("club_exportar", { p_user: u.id, p_herramienta: h });
     return C.enviar(res, 200, Object.assign({ ok: true }, r));
   } catch (e) { console.error("exportar", e && e.message); return C.enviar(res, 502, { ok: false, error: "red" }); }

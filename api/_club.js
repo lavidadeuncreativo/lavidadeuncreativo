@@ -1,4 +1,4 @@
-// Piezas compartidas del Club (cuentas en Supabase, cobros con Mercado Pago).
+// Piezas compartidas del Club Los Inquietos (cuentas en Supabase, cobros con Mercado Pago, copia en Notion).
 // Los archivos de /api que empiezan con "_" no se publican como función: solo los usan las demás.
 //
 // Variables de entorno (se ponen en Vercel → Settings → Environment Variables, nunca en el código):
@@ -8,16 +8,26 @@
 //   MP_ACCESS_TOKEN              Access Token de Mercado Pago (de prueba: empieza con TEST-)
 //   MP_WEBHOOK_SECRET            "Clave secreta" de las notificaciones (webhooks) de Mercado Pago
 //   CLUB_COBRO_REAL              Déjala vacía. Solo con "si" se aceptan tokens de producción (cobros de verdad).
+//   OWNER_EMAILS                 Correos con acceso de por vida sin pagar (separados por coma). Solo se reconocen
+//                                después de entrar con el enlace del correo, así que nadie más puede usarlos.
+//   NOTION_TOKEN, NOTION_DB_ID   Copia de los miembros en Notion (ver api/_notion.js). Opcional.
 
 const crypto = require("crypto");
+const NOMBRE = require("../assets/club-nombre.js");
+const { copiarMiembro } = require("./_notion");
 
 // Precios en el servidor: el navegador nunca decide cuánto se cobra.
+// El mensual va aquí; los precios de por vida viven en la tabla "tandas" de Supabase (lotes de 20).
 const PLANES = {
-  club: { nombre: "Club", monto: 99, cada: 1, etiqueta: "Club lavidadeuncreativo · mensual" },
-  anual: { nombre: "Club anual", monto: 990, cada: 12, etiqueta: "Club lavidadeuncreativo · anual" },
-  fundador: { nombre: "Fundador", monto: 49, cada: 1, etiqueta: "Club lavidadeuncreativo · Fundador" }
+  club: { nombre: NOMBRE.mensual, monto: 99, cada: 1, etiqueta: NOMBRE.nombre + " · mensual" }
 };
-const CUPO_FUNDADOR = 50;
+const NOMBRES_PLAN = { gratis: "Comunidad", club: NOMBRE.mensual, vida: NOMBRE.vida };
+
+function esDueno(u) {
+  if (!u || !u.email || !u.verificado) return false;
+  const lista = String(process.env.OWNER_EMAILS || "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean);
+  return lista.includes(String(u.email).toLowerCase());
+}
 
 const ORIGENES = /^https:\/\/(www\.)?lavidadeuncreativo\.com$|^https:\/\/lavidadeuncreativo-[a-z0-9-]+-la-vida-de-un-creativos-projects\.vercel\.app$/;
 
@@ -83,7 +93,7 @@ async function usuario(req) {
   const r = await sbAuth("/user", { headers: { Authorization: "Bearer " + m[1] } });
   if (!r.ok) return null;
   const u = await r.json().catch(() => null);
-  return u && u.id ? { id: u.id, email: u.email } : null;
+  return u && u.id ? { id: u.id, email: u.email, verificado: !!(u.email_confirmed_at || u.confirmed_at) } : null;
 }
 async function suscripcionDe(userId) {
   const r = await sbRest("/suscripciones?user_id=eq." + encodeURIComponent(userId) + "&select=*");
@@ -95,6 +105,37 @@ async function rpc(nombre, args) {
   const r = await sbRest("/rpc/" + nombre, { method: "POST", body: JSON.stringify(args || {}) });
   if (!r.ok) throw new Error("rpc " + nombre + " " + r.status);
   return r.json();
+}
+// Plan que tiene la persona ahora: 'vida', 'club' o 'gratis'. El dueño del sitio siempre tiene 'vida'.
+async function planDe(u) {
+  if (esDueno(u)) return "vida";
+  const p = await rpc("club_plan", { p_user: u.id });
+  return typeof p === "string" ? p : "gratis";
+}
+// La primera vez que alguien entra, queda como miembro (Comunidad) y se copia a Notion.
+async function registrarMiembro(u) {
+  try {
+    const r = await sbRest("/miembros?on_conflict=user_id", {
+      method: "POST",
+      headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+      body: JSON.stringify({ user_id: u.id, email: u.email })
+    });
+    if (!r.ok) return;
+    const filas = await r.json().catch(() => []);
+    if (filas && filas.length) await copiarMiembro(u.email, NOMBRES_PLAN.gratis, "Activo");
+  } catch (e) { console.warn("miembro", e && e.message); }
+}
+async function correoDe(userId) {
+  const r = await sbRest("/miembros?user_id=eq." + encodeURIComponent(userId) + "&select=email");
+  const f = r.ok ? await r.json() : [];
+  return f[0] && f[0].email;
+}
+async function guardarLicencia(id, cambios) {
+  const r = await sbRest("/licencias?id=eq." + encodeURIComponent(id), {
+    method: "PATCH", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify(Object.assign({}, cambios, { actualizado: new Date().toISOString() }))
+  });
+  if (!r.ok) throw new Error("licencia " + r.status);
 }
 async function guardarSuscripcion(fila) {
   const r = await sbRest("/suscripciones?on_conflict=user_id", {
@@ -125,4 +166,4 @@ function firmaValida(req, dataId) {
   try { return crypto.timingSafeEqual(Buffer.from(esperado), Buffer.from(partes.v1)); } catch (e) { return false; }
 }
 
-module.exports = { PLANES, CUPO_FUNDADOR, enviar, configurado, modoPago, revisarPedido, cuerpo, excede, sbAuth, usuario, suscripcionDe, rpc, guardarSuscripcion, mp, firmaValida };
+module.exports = { NOMBRE, PLANES, NOMBRES_PLAN, esDueno, planDe, registrarMiembro, correoDe, guardarLicencia, copiarMiembro, enviar, configurado, modoPago, revisarPedido, cuerpo, excede, sbAuth, usuario, suscripcionDe, rpc, guardarSuscripcion, mp, firmaValida };

@@ -1,32 +1,50 @@
-/* /club: muestra el estado de la cuenta, manda el enlace para entrar, inicia la suscripción en Mercado Pago
-   y la cancela. Todo pasa por assets/club.js; el servidor decide planes, precios y permisos. */
+/* /club · Los Inquietos: estado de la cuenta, enlace para entrar, pago mensual o de por vida en Mercado Pago,
+   cancelación y contador del lote de por vida. Todo pasa por assets/club.js; el servidor decide planes y precios. */
 (function () {
   "use strict";
   var d = document; if (!window.Club) return;
+  var N = window.CLUB_NOMBRE || {};
   function $(s) { return d.querySelector(s); }
   function $$(s) { return Array.prototype.slice.call(d.querySelectorAll(s)); }
-  var NOMBRES = { gratis: "Gratis", comunidad: "Comunidad", club: "Club", anual: "Club anual", fundador: "Fundador" };
-  var ERR = { correo: "Revisa tu correo, parece que le falta algo.", muchos: "Fueron muchos intentos. Espera unos minutos.", "club-sin-configurar": "El Club todavía no está conectado en esta versión.", sesion: "Entra con tu correo primero.", "ya-suscrito": "Ya tienes el Club activo.", "sin-cupo": "Ya se ocuparon los 50 lugares de Fundador.", "pagos-sin-configurar": "Los pagos todavía no están conectados.", "pagos-bloqueado": "Los pagos reales están apagados en esta versión.", mercadopago: "Mercado Pago no respondió. Intenta otra vez.", red: "Algo falló. Intenta otra vez." };
+  $$("[data-club]").forEach(function (el) { var k = el.getAttribute("data-club"); if (N[k]) el.textContent = N[k]; });
+  var ERR = {
+    correo: "Revisa tu correo, parece que le falta algo.", muchos: "Fueron muchos intentos. Espera unos minutos.",
+    "club-sin-configurar": "El Club todavía no está conectado en esta versión.", sesion: "Entra con tu correo primero.",
+    "ya-suscrito": "Ya tienes el mensual activo.", "ya-vida": "Ya eres " + (N.vida || "de por vida") + ".", "ya-tiene": "Ya eres " + (N.vida || "de por vida") + ".",
+    agotado: "Se acabaron los lugares de por vida por ahora.", "pagos-sin-configurar": "Los pagos todavía no están conectados.",
+    "pagos-bloqueado": "Los pagos reales todavía están apagados.", mercadopago: "Mercado Pago no respondió. Intenta otra vez.", red: "Algo falló. Intenta otra vez."
+  };
   function err(j) { return ERR[j && j.error] || ERR.red; }
-
+  function dinero(n) { return "$" + Number(n).toLocaleString("es-MX", { maximumFractionDigits: 0 }); }
   function fecha(iso) { try { return new Date(iso).toLocaleDateString("es-MX", { day: "numeric", month: "long" }); } catch (e) { return "—"; } }
+
+  function lote(t) {
+    var btn = $("[data-plan=vida]");
+    if (!t) { $("[data-lote]").textContent = "Agotado por ahora"; $("[data-quedan]").textContent = "Avísame y te escribo cuando salga otro lote."; $("[data-barra]").style.width = "100%"; if (btn) btn.disabled = true; return; }
+    $("[data-lote]").textContent = "Lote " + t.tanda + " · " + t.cupo + " lugares";
+    $("[data-precio-vida]").textContent = dinero(t.precio);
+    $("[data-quedan]").textContent = "Quedan " + t.quedan + " de " + t.cupo + " en este lote";
+    $("[data-barra]").style.width = Math.round(100 * (t.cupo - t.quedan) / t.cupo) + "%";
+  }
+
   async function pintar() {
     var est = await Club.estado();
     var aviso = $("[data-aviso]");
     if (est && est.modo === "prueba") { aviso.hidden = false; aviso.textContent = "Vista previa: los pagos están en modo de prueba y no se cobra nada de verdad."; }
     else if (est && est.error === "club-sin-configurar") { aviso.hidden = false; aviso.textContent = "Vista previa: el Club todavía no está conectado, así que los botones aún no funcionan."; }
-    if (est && est.ok) {
-      var cupo = $("[data-cupo]"); if (cupo) cupo.textContent = est.fundador_libres > 0 ? "Quedan " + est.fundador_libres + " de 50" : "Sin lugares";
-    }
+    if (est && est.ok) lote(est.tanda);
     var con = !!(est && est.sesion);
     $("[data-sin-sesion]").hidden = con; $("[data-con-sesion]").hidden = !con;
     if (!con) return;
     $("[data-email]").textContent = est.email || "";
-    $("[data-plan-actual]").textContent = NOMBRES[est.plan] || est.plan;
-    var club = est.plan !== "comunidad";
-    $("[data-restantes]").textContent = club ? "Sin límite" : "3 al mes";
-    $("[data-cobro]").textContent = club && est.proximo_cobro ? fecha(est.proximo_cobro) : "—";
-    $("[data-cancelar]").hidden = !(club && est.estado === "authorized");
+    $("[data-plan-actual]").textContent = est.nombre_plan || est.plan;
+    $("[data-restantes]").textContent = est.plan === "gratis" ? (est.restantes != null ? est.restantes + " este mes" : "3 al mes") : "Sin límite";
+    $("[data-cobro]").textContent = est.plan === "club" && est.proximo_cobro ? fecha(est.proximo_cobro) : "—";
+    $("[data-cancelar]").hidden = !(est.plan === "club" && est.estado === "authorized");
+    $$("[data-plan]").forEach(function (b) {
+      var p = b.getAttribute("data-plan");
+      if (est.plan === "vida" || (est.plan === "club" && p === "club")) { b.disabled = true; b.textContent = "Ya lo tienes"; }
+    });
   }
 
   var f = $("[data-entrar]");
@@ -46,7 +64,7 @@
       if (!Club.sesion()) { alertar("Primero entra con tu correo y luego elige tu plan."); return; }
       var old = b.textContent; b.disabled = true; b.textContent = "Abriendo Mercado Pago…";
       var j = await Club.suscribir(b.getAttribute("data-plan"));
-      if (!j.ok) { b.disabled = false; b.textContent = old; alertar(err(j)); }
+      if (!j.ok) { b.disabled = false; b.textContent = old; alertar(err(j)); pintar(); }
     });
   });
   $$("[data-ir]").forEach(function (b) { b.addEventListener("click", function () { $("#cuenta").scrollIntoView({ behavior: "smooth" }); var i = $("#cl-email"); if (i) setTimeout(function () { i.focus(); }, 400); }); });
@@ -54,7 +72,7 @@
   var cancelar = $("[data-cancelar]");
   if (cancelar) cancelar.addEventListener("click", async function () {
     var msg = $("[data-msg2]");
-    if (cancelar.getAttribute("data-seguro") !== "1") { cancelar.setAttribute("data-seguro", "1"); cancelar.textContent = "Sí, cancelar mi suscripción"; msg.textContent = "Tu Club sigue activo hasta el final del periodo que ya pagaste."; return; }
+    if (cancelar.getAttribute("data-seguro") !== "1") { cancelar.setAttribute("data-seguro", "1"); cancelar.textContent = "Sí, cancelar mi suscripción"; msg.textContent = "Tu mensual sigue activo hasta el final del periodo que ya pagaste."; return; }
     cancelar.disabled = true;
     var j = await Club.cancelar();
     msg.textContent = j.ok ? "Listo, cancelaste tu suscripción." : err(j);
@@ -63,6 +81,9 @@
   var salir = $("[data-salir]");
   if (salir) salir.addEventListener("click", function () { Club.salir(); pintar(); });
 
-  if (/[?&]pago=listo/.test(location.search)) alertar("Gracias. En cuanto Mercado Pago confirme el pago, tu Club se activa aquí.");
+  var q = location.search;
+  if (/[?&]pago=listo/.test(q)) alertar("Gracias. En cuanto Mercado Pago confirme el pago, tu plan se activa aquí.");
+  else if (/[?&]pago=pendiente/.test(q)) alertar("Tu pago quedó pendiente. Cuando Mercado Pago lo confirme, se activa aquí.");
+  else if (/[?&]pago=fallo/.test(q)) alertar("El pago no se completó. Puedes intentarlo otra vez.");
   pintar();
 })();
