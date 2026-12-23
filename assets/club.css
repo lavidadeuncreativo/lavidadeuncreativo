@@ -32,7 +32,7 @@ a{color:inherit}
 .li-precio{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .li-precio b{font:400 52px/1 var(--serif);letter-spacing:-.02em}
 .li-precio span{font-size:13.5px;color:var(--mut)}
-.li-plan ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:8px;font-size:14.5px;color:#D6D4DE;flex:1}
+.li-plan ul{margin:4px 0 0;padding:0;list-style:none;display:grid;align-content:start;gap:8px;font-size:14.5px;color:#D6D4DE;flex:1}
 .li-plan li{padding-left:22px;position:relative}
 .li-plan li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--v1),var(--v2))}
 .li-vida{border:1px solid transparent;background:linear-gradient(#0E0D14,#0E0D14) padding-box,linear-gradient(135deg,var(--v1),var(--v2) 55%,var(--v3)) border-box;box-shadow:0 30px 80px -40px rgba(155,140,255,.55)}
