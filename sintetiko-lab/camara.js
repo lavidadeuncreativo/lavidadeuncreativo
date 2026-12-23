@@ -18,7 +18,7 @@
   var look = lsGet(LK) || "portra400";
   if (!K.FM[look]) look = "portra400";
   var work = document.createElement("canvas"), wctx = work.getContext("2d", { willReadFrequently: true });
-  var side = 640, slowCount = 0;
+  var side = 1280, slowCount = 0;
 
   function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -221,7 +221,58 @@
     });
   }
 
-  // Vista previa en vivo con el look: cada cuadro se revela a tamaño chico con el mismo motor del editor.
+  // Vista previa en vivo con el look, a la resolución real de la cámara.
+  // El look se calcula una vez como un cubo de color (32×32×32) con el mismo motor del editor, y la tarjeta
+  // de video lo aplica a cada cuadro (WebGL), con grano y viñeta. Si no hay WebGL, uso el camino lento en 2D.
+  var G = null, cubeKey = "";
+  var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}";
+  var FS = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 uv;uniform sampler2D v;uniform sampler2D lut;uniform float gr;uniform float vg;uniform float tm;uniform vec2 res;" +
+    "const float N=32.;" +
+    "float h(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}" +
+    "void main(){vec3 c=texture2D(v,uv).rgb;" +
+    "float b=c.b*(N-1.),b0=floor(b),b1=min(b0+1.,N-1.),t=b-b0;" +
+    "vec2 o=vec2((c.r*(N-1.)+.5)/(N*N),(c.g*(N-1.)+.5)/N);" +
+    "c=mix(texture2D(lut,o+vec2(b0/N,0.)).rgb,texture2D(lut,o+vec2(b1/N,0.)).rgb,t);" +
+    "if(gr>.005){vec2 px=floor(uv*res/max(1.,max(res.x,res.y)/2600.));float n=(h(px+tm)+h(px*1.7-tm)+h(px*.6+tm*2.))/3.;n=.5+(n-.5)*1.6;" +
+    "vec3 ov=mix(2.*c*n,1.-2.*(1.-c)*(1.-n),step(.5,c));c=mix(c,ov,min(1.,gr*.85));}" +
+    "if(vg>.005){vec2 d=(uv-.5)*res;float R=length(res)*.5,r=length(d);c*=1.-min(.95,vg*.8)*smoothstep(R*.35,R,r);}" +
+    "gl_FragColor=vec4(c,1.);}";
+
+  function glInit() {
+    if (G !== null) return G;
+    try {
+      var gl = view.getContext("webgl", { alpha: false, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true }) || view.getContext("experimental-webgl");
+      if (!gl) return (G = false);
+      var sh = function (type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+      var pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("link");
+      gl.useProgram(pr);
+      var bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      var tex = function (unit) { var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+      var tv = tex(0), tl = tex(1);
+      gl.uniform1i(gl.getUniformLocation(pr, "v"), 0); gl.uniform1i(gl.getUniformLocation(pr, "lut"), 1);
+      G = { gl: gl, tv: tv, tl: tl, u: { gr: gl.getUniformLocation(pr, "gr"), vg: gl.getUniformLocation(pr, "vg"), tm: gl.getUniformLocation(pr, "tm"), res: gl.getUniformLocation(pr, "res") } };
+    } catch (e) { G = false; }
+    return G;
+  }
+  // el look como cubo de color: cada pixel de esta imagen es un color de entrada, revelado con el motor del editor
+  function cube(f, s) {
+    var N = 32, d = new Uint8ClampedArray(N * N * N * 4), i = 0;
+    for (var g = 0; g < N; g++) for (var b = 0; b < N; b++) for (var r = 0; r < N; r++) { d[i] = r * 255 / (N - 1); d[i + 1] = g * 255 / (N - 1); d[i + 2] = b * 255 / (N - 1); d[i + 3] = 255; i += 4; }
+    if (f.id !== "orig") K.pixels(d, f, s);
+    return d;
+  }
+  function lookParams() {
+    var f = K.FM[look] || K.F[0], s = K.DEF(); s.look = f.id;
+    var k = (s.k == null ? 100 : s.k) / 100;
+    return { f: f, s: s, gr: f.id === "orig" ? 0 : (s.grain || 0) / 100 + (f.gr || 0) * k, vg: f.id === "orig" ? 0 : (s.vig || 0) / 100 + (f.vg || 0) * k };
+  }
+
   function loop() {
     var go = function () {
       if (!stream) return;
@@ -235,24 +286,43 @@
   function frame() {
     var vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || !vh) return;
+    var g = glInit();
+    if (g) {
+      var gl = g.gl, L = lookParams();
+      if (view.width !== vw || view.height !== vh) { view.width = vw; view.height = vh; }
+      gl.viewport(0, 0, vw, vh);
+      if (cubeKey !== look) {
+        cubeKey = look;
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, g.tl);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1024, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(cube(L.f, L.s).buffer));
+      }
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, g.tv);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video); }
+      catch (e) { G = false; return; }
+      gl.uniform1f(g.u.gr, L.gr); gl.uniform1f(g.u.vg, L.vg); gl.uniform1f(g.u.tm, (performance.now() % 1000) / 37); gl.uniform2f(g.u.res, vw, vh);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      return;
+    }
+    frame2d(vw, vh);
+  }
+
+  // camino sin WebGL: revela cada cuadro a tamaño medio con el motor del editor
+  function frame2d(vw, vh) {
     var t0 = performance.now();
     var sc = Math.min(1, side / Math.max(vw, vh)), w = Math.round(vw * sc), h = Math.round(vh * sc);
     if (work.width !== w || work.height !== h) { work.width = w; work.height = h; }
     wctx.drawImage(video, 0, 0, w, h);
-    var f = K.FM[look] || K.F[0];
-    if (f.id !== "orig") {
-      var s = K.DEF(); s.look = f.id;
+    var L = lookParams();
+    if (L.f.id !== "orig") {
       var id = wctx.getImageData(0, 0, w, h);
-      K.pixels(id.data, f, s);
+      K.pixels(id.data, L.f, L.s);
       wctx.putImageData(id, 0, 0);
-      var fx = Object.assign({}, f, { ha: 0 }); // la halación es pesada para video; en la foto final sí va
-      K.effects(wctx, w, h, fx, s);
+      K.effects(wctx, w, h, Object.assign({}, L.f, { ha: 0 }), L.s);
     }
     if (view.width !== w || view.height !== h) { view.width = w; view.height = h; }
     view.getContext("2d").drawImage(work, 0, 0);
-    // Si el teléfono no alcanza, bajo un poco la resolución de la vista previa (la foto se guarda completa)
     var dt = performance.now() - t0;
-    if (dt > 45) { if (++slowCount > 8 && side > 360) { side -= 80; slowCount = 0; } } else slowCount = 0;
+    if (dt > 60) { if (++slowCount > 10 && side > 640) { side -= 160; slowCount = 0; } } else slowCount = 0;
   }
 
   function shoot() {
@@ -282,7 +352,8 @@
       shots++;
       count.textContent = shots;
       thumb.disabled = false;
-      thumb.style.backgroundImage = "url(" + view.toDataURL("image/jpeg", 0.6) + ")";
+      var tc = document.createElement("canvas"), tq = 160 / Math.max(vw, vh); tc.width = Math.round(vw * tq); tc.height = Math.round(vh * tq); tc.getContext("2d").drawImage(view, 0, 0, tc.width, tc.height); thumb.style.backgroundImage = "url(" + tc.toDataURL("image/jpeg", 0.7) + ")";
+      K.say("Foto guardada con " + K.FM[chosen].n);
       thumb.classList.remove("pop"); void thumb.offsetWidth; thumb.classList.add("pop");
     }, "image/jpeg", 0.92);
   }
