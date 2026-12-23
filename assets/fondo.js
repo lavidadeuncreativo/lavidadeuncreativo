@@ -104,7 +104,7 @@
   // El footer lleva su propia paleta: un tono lejano al del fondo (entre 120° y 220° de distancia), con el texto blanco legible.
   function pie(sel) {
     var h0 = sel && sel.hue != null ? sel.hue : Math.random() * 360, fh = (h0 + 120 + Math.random() * 100) % 360;
-    if (sel && sel.dark) return [hsl2hex(fh, 55, 90), hsl2hex((fh + 25) % 360, 65, 82), hsl2hex((fh + 330) % 360, 55, 94)]; // claro sobre fondo oscuro
+    if (sel && sel.dark) return ["#F4F1EA", "#E4E3E0", "#FBFAF6"]; // blanco hueso con brillo plateado sobre fondo oscuro
     return [hsl2hex(fh, 70, 30), hsl2hex((fh + 25) % 360, 80, 47), hsl2hex((fh + 330) % 360, 65, 60)];
   }
   function azar() {

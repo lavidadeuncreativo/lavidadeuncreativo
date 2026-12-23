@@ -258,3 +258,11 @@ body.hm .sf-in{padding-bottom:calc(clamp(18px,2vw,26px) + env(safe-area-inset-bo
 @media (max-width:760px){body.hm .sf{margin-bottom:0;border-radius:22px 22px 0 0}body.hm .sf-in{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 body.hm.hm-home{padding-bottom:0}
 body.hm.hm-home .hm-wrap{padding-bottom:0}
+/* Footer sobre fondo oscuro: blanco hueso con detalles plateados. */
+html.fondo-dark body.hm .sf{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(150,156,163,.35)}
+html.fondo-dark body.hm .sf .sf-big{background:linear-gradient(100deg,#1C1E21 0%,#5B6168 30%,#A7ADB4 48%,#4A4F55 62%,#1C1E21 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sfPlata 10s ease-in-out infinite alternate}
+@keyframes sfPlata{from{background-position:0% 50%}to{background-position:100% 50%}}
+html.fondo-dark body.hm .sf-cols p{color:#8A9097}
+html.fondo-dark body.hm .sf-cols a{text-decoration-color:#9AA0A6}
+html.fondo-dark body.hm .sf-bot{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,#A7ADB4 20%,#D9DCDF 50%,#A7ADB4 80%,transparent) 1}
+@media (prefers-reduced-motion:reduce){html.fondo-dark body.hm .sf .sf-big{animation:none}}
