@@ -15,7 +15,7 @@ Las partes marcadas con **[Abogado]** conviene que las revise un abogado; las ma
 
 **Fundador.** El precio de Fundador ($49 MXN al mes) aplica a las primeras 50 suscripciones de ese tipo y se mantiene mientras la suscripción siga activa. Si la cancelas o deja de pagarse, pierdes ese precio y el lugar se libera. **[Abogado]** Revisar que "de por vida" no se lea como una promesa sin condiciones; el texto de arriba ya lo condiciona a que la suscripción siga activa.
 
-**Cancelación.** Puedes cancelar cuando quieras desde lavidadeuncreativo.com/club o desde tu cuenta de Mercado Pago. Al cancelar ya no se hacen cobros nuevos y tu Club sigue activo hasta el final del periodo que ya pagaste.
+**Cancelación.** Puedes cancelar cuando quieras desde lavidadeuncreativo.com/backstage o desde tu cuenta de Mercado Pago. Al cancelar ya no se hacen cobros nuevos y tu Club sigue activo hasta el final del periodo que ya pagaste.
 
 **Reembolsos.** **[Confirmar + Abogado]** Propuesta: no hay reembolsos por periodos ya iniciados, salvo cobros duplicados o errores, que se devuelven completos. Si quieres algo más generoso, por ejemplo reembolso total en los primeros 7 días del primer pago, aquí se escribe. Ojo: la Ley Federal de Protección al Consumidor da derechos que estos términos no pueden quitar.
 

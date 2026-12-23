@@ -1185,14 +1185,14 @@ function bindEx() {
   $('dlW').addEventListener('click', async () => { if (!exRes) return; if (await getDL()) saveFile(fileBase() + ' WAV.zip', async () => zip(fileBase() + '.wav', wav(await bufPermitido())), $('dlW'), 'Preparando…'); else saveFile(fileBase() + '.wav', async () => new Blob([wav(await bufPermitido())], { type: 'audio/wav' }), $('dlW'), 'Preparando…'); });
 }
 // ---------- Club de lavidadeuncreativo: la versión gratis exporta los primeros 30 s (con salida suave);
-// con cuenta (3 al mes) o con el Club, la canción completa. El servidor decide y lo cuenta (assets/club.js). ----------
+// con cuenta (3 al mes) o con Backstage, la canción completa. El servidor decide y lo cuenta (assets/club.js). ----------
 async function bufPermitido() {
   const p = window.Club ? await window.Club.permiso('codedaw') : { completo: true };
   if (p.completo) {
     if (p.restantes !== undefined) setTimeout(() => say(p.restantes === 1 ? 'Te queda 1 descarga completa este mes' : `Te quedan ${p.restantes} descargas completas este mes`), 1800);
     return exRes.buf;
   }
-  setTimeout(() => say('Se bajaron los primeros 30 s. Entra gratis en lavidadeuncreativo.com/club para bajarla completa'), 1800);
+  setTimeout(() => say('Se bajaron los primeros 30 s. Entra gratis en lavidadeuncreativo.com/backstage para bajarla completa'), 1800);
   const src = exRes.buf, sr = src.sampleRate, n = Math.min(src.length, Math.floor(30 * sr)), fade = Math.floor(2 * sr);
   const out = new AudioBuffer({ length: n, numberOfChannels: src.numberOfChannels, sampleRate: sr });
   for (let ch = 0; ch < src.numberOfChannels; ch++) {

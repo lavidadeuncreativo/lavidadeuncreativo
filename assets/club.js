@@ -1,4 +1,4 @@
-/* Club Los Inquietos · cliente para el navegador.
+/* Backstage (el club) · cliente para el navegador.
    Guarda la sesión firmada por el servidor en este navegador y habla solo con /api/club/* del propio sitio.
    Las herramientas llaman Club.permiso("sintetiko" | "codedaw") antes de descargar: el servidor decide si la
    exportación sale completa. Sin cuenta o si algo falla, sale la versión gratis (marca de agua o 30 s).

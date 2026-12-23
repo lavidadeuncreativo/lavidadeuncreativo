@@ -1,4 +1,4 @@
-// Piezas compartidas del Club Los Inquietos. Los miembros viven en una base de Notion; los cobros, en Mercado Pago.
+// Piezas compartidas del Club Backstage. Los miembros viven en una base de Notion; los cobros, en Mercado Pago.
 // Los archivos de /api que empiezan con "_" no se publican como función: solo los usan las demás.
 //
 // Variables de entorno (Vercel → Settings → Environment Variables; nunca en el código):
@@ -6,7 +6,7 @@
 //   NOTION_DB_ID        id de la base de miembros (la parte larga de su dirección)
 //   SESSION_SECRET      texto largo al azar (64 caracteres o más) para firmar las sesiones y los enlaces de entrada
 //   RESEND_API_KEY      llave de Resend para mandar el enlace de entrada por correo
-//   CLUB_FROM           remitente de ese correo, de un dominio verificado en Resend. Ej.: Los Inquietos <club@lavidadeuncreativo.com>
+//   CLUB_FROM           remitente de ese correo, de un dominio verificado en Resend. Ej.: Backstage <club@lavidadeuncreativo.com>
 //   MP_ACCESS_TOKEN     Access Token de Mercado Pago (de prueba: empieza con TEST-)
 //   MP_WEBHOOK_SECRET   "Clave secreta" de las notificaciones (webhooks) de Mercado Pago
 //   OWNER_EMAILS        correos con acceso de por vida sin pagar, separados por coma (solo tras entrar con el enlace)

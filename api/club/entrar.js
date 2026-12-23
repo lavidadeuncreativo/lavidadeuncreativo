@@ -11,7 +11,7 @@ module.exports = async (req, res) => {
   if (!C.correoValido(email)) return C.enviar(res, 400, { ok: false, error: "correo" });
   if (!process.env.RESEND_API_KEY || !process.env.CLUB_FROM) return C.enviar(res, 503, { ok: false, error: "correo-sin-configurar" });
   const ficha = C.firmar({ t: "l", e: email, x: Date.now() + 20 * 60e3, n: require("crypto").randomBytes(6).toString("hex") });
-  const enlace = C.host(req) + "/club#acceso=" + ficha;
+  const enlace = C.host(req) + "/backstage#acceso=" + ficha;
   const html = '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:480px">' +
     "<p>Hola,</p><p>Este es tu enlace para entrar a " + esc(C.NOMBRE.nombre) + ". Vale 20 minutos.</p>" +
     '<p><a href="' + esc(enlace) + '" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#111;color:#fff;text-decoration:none">Entrar</a></p>' +

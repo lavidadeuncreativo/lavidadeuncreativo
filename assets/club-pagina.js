@@ -1,4 +1,4 @@
-/* /club · Los Inquietos: estado de la cuenta, enlace para entrar, pago mensual o de por vida en Mercado Pago,
+/* /backstage · Backstage: estado de la cuenta, enlace para entrar, pago mensual o de por vida en Mercado Pago,
    cancelación y contador del lote de por vida. Todo pasa por assets/club.js; el servidor decide planes y precios. */
 (function () {
   "use strict";
@@ -9,7 +9,7 @@
   $$("[data-club]").forEach(function (el) { var k = el.getAttribute("data-club"); if (N[k]) el.textContent = N[k]; });
   var ERR = {
     correo: "Revisa tu correo, parece que le falta algo.", muchos: "Fueron muchos intentos. Espera unos minutos.",
-    "club-sin-configurar": "El Club todavía no está conectado en esta versión.", sesion: "Entra con tu correo primero.",
+    "club-sin-configurar": "Backstage todavía no está conectado en esta versión.", sesion: "Entra con tu correo primero.",
     "ya-suscrito": "Ya tienes el mensual activo.", "ya-vida": "Ya eres " + (N.vida || "de por vida") + ".", "ya-tiene": "Ya eres " + (N.vida || "de por vida") + ".",
     agotado: "Se acabaron los lugares de por vida por ahora.", "pagos-sin-configurar": "Los pagos todavía no están conectados.",
     "pagos-bloqueado": "Los pagos reales todavía están apagados.", "correo-sin-configurar": "El correo para entrar todavía no está conectado.", "correo-fallo": "No pude mandar el correo. Intenta otra vez.", enlace: "Ese enlace ya venció. Pide otro.", "sin-suscripcion": "No encontré tu suscripción mensual.", mercadopago: "Mercado Pago no respondió. Intenta otra vez.", red: "Algo falló. Intenta otra vez."
@@ -33,7 +33,7 @@
     var est = await Club.estado();
     var aviso = $("[data-aviso]");
     if (est && est.modo === "prueba") { aviso.hidden = false; aviso.textContent = "Vista previa: los pagos están en modo de prueba y no se cobra nada de verdad."; }
-    else if (est && est.error === "club-sin-configurar") { aviso.hidden = false; aviso.textContent = "Vista previa: el Club todavía no está conectado, así que los botones aún no funcionan."; }
+    else if (est && est.error === "club-sin-configurar") { aviso.hidden = false; aviso.textContent = "Vista previa: Backstage todavía no está conectado, así que los botones aún no funcionan."; }
     if (est && est.ok) lote(est.tanda);
     var con = !!(est && est.sesion);
     $("[data-sin-sesion]").hidden = con; $("[data-con-sesion]").hidden = !con;
@@ -87,7 +87,7 @@
   if (/[?&]pago=listo/.test(q)) {
     alertar("Gracias. En cuanto Mercado Pago confirme el pago, tu plan se activa aquí.");
     // Revisa unas veces si ya llegó el aviso de pago, para que el plan se vea sin esperar la hora de la sesión.
-    var veces = 0, revisar = async function () { if (!Club.sesion() || ++veces > 6) return; var n = await Club.renovar(); if (n && n.plan !== "gratis") { pintar(); alertar("Listo, ya eres " + (n.plan === "vida" ? (N.vida || "de por vida") : (N.mensual || "del Club")) + "."); } else setTimeout(revisar, 5000); };
+    var veces = 0, revisar = async function () { if (!Club.sesion() || ++veces > 6) return; var n = await Club.renovar(); if (n && n.plan !== "gratis") { pintar(); alertar("Listo, ya eres " + (n.plan === "vida" ? (N.vida || "de por vida") : (N.mensual || "de Backstage")) + "."); } else setTimeout(revisar, 5000); };
     setTimeout(revisar, 3000);
   }
   else if (/[?&]pago=pendiente/.test(q)) alertar("Tu pago quedó pendiente. Cuando Mercado Pago lo confirme, se activa aquí.");

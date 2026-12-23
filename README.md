@@ -180,9 +180,9 @@
 - Efectos de la landing (`codedaw/fx.css`, `codedaw/fx.js`): página toda blanca; logo hecho de código (canvas: la matriz de puntos de "CodeDaw" con caracteres que cambian y se "decodifican" al aparecer), arriba y a todo lo ancho al final con un halo suave; números que cuentan; captura del estudio con cabezal en loop y tiempo, y 9 funciones que se señalan al bajar (lista numerada en celular); onda de puntos en el fondo del hero que sigue el micro solo si la persona toca "Activa el micro" (el audio no sale del navegador). `vercel.json` da `microphone=(self)` también a `/codedaw` para eso. Todo quieto con "reducir movimiento".
 - Las capturas `codedaw/estudio-*.jpg` están recortadas limpias y sin la línea fija del cabezal (la pone `fx.js`).
 
-## Club Los Inquietos (dic 2026, vista previa)
+## Backstage, el club (dic 2026, vista previa)
 
-Planes: sin cuenta (Sintétiko Lab con marca de agua y CodeDaw con 30 s), Comunidad (gratis con correo: 3 descargas completas al mes, prompts y recursos), mensual de $99 MXN y "Inquieto de por vida" por lotes de 20 ($500, $790, $990; `LOTES` en `api/_club.js`). El nombre vive en `assets/club-nombre.js`.
+Planes: sin cuenta (Sintétiko Lab con marca de agua y CodeDaw con 30 s), Comunidad (gratis con correo: 3 descargas completas al mes, prompts y recursos), mensual de $99 MXN y "Backstage de por vida" por lotes de 20 ($500, $790, $990; `LOTES` en `api/_club.js`). El nombre vive en `assets/club-nombre.js`.
 
 Cómo funciona:
 - Miembros en una base de Notion (`api/_notion.js`); el servidor crea las columnas que falten. Solo las funciones de Vercel hablan con Notion.

@@ -1,4 +1,4 @@
-/* /club · Los Inquietos: fondo negro con degradados sutiles, para que se sienta exclusivo. Página independiente del sitio. */
+/* /backstage · Backstage: fondo negro con degradados sutiles, para que se sienta exclusivo. Página independiente del sitio. */
 :root{color-scheme:dark;--bg:#07070A;--card:rgba(255,255,255,.035);--ink:#F4F3F7;--mut:#A3A1AE;--ln:rgba(255,255,255,.10);--v1:#9B8CFF;--v2:#FF5FA2;--v3:#5CC8FF;--sans:"Figtree",system-ui,-apple-system,sans-serif;--serif:"Instrument Serif",Georgia,serif;--tech:"Share Tech Mono",ui-monospace,Menlo,monospace;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink)}

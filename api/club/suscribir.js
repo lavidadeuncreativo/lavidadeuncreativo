@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
       if (actual === "club") return C.enviar(res, 409, { ok: false, error: "ya-suscrito" });
       const P = C.PLANES.club;
       const r = await C.mp("/preapproval", { method: "POST", body: JSON.stringify({
-        reason: P.etiqueta, external_reference: "club|" + s.e, payer_email: s.e, back_url: H + "/club?pago=listo", status: "pending",
+        reason: P.etiqueta, external_reference: "club|" + s.e, payer_email: s.e, back_url: H + "/backstage?pago=listo", status: "pending",
         auto_recurring: { frequency: P.cada, frequency_type: "months", transaction_amount: P.monto, currency_id: "MXN" }
       }) });
       const j = await r.json().catch(() => ({}));
@@ -39,7 +39,7 @@ module.exports = async (req, res) => {
       items: [{ id: "vida-lote-" + t.tanda, title: C.NOMBRE.vida + " · lote " + t.tanda, quantity: 1, unit_price: t.precio, currency_id: "MXN" }],
       payer: { email: s.e },
       external_reference: "vida|" + t.tanda + "|" + s.e,
-      back_urls: { success: H + "/club?pago=listo", pending: H + "/club?pago=pendiente", failure: H + "/club?pago=fallo" },
+      back_urls: { success: H + "/backstage?pago=listo", pending: H + "/backstage?pago=pendiente", failure: H + "/backstage?pago=fallo" },
       auto_return: "approved", expires: true, expiration_date_to: vence, date_of_expiration: vence,
       payment_methods: { installments: 1 }, statement_descriptor: "LOSINQUIETOS"
     }) });
