@@ -1,10 +1,10 @@
 /* Apariencia al azar del inicio: un botón 🎲 que pone un fondo de color al azar con el motor de Bruma
    (la bruma de luz en WebGL, sin halftone) y a veces grano de película. Cada clic alterna: claro, oscuro, claro, oscuro…
-   El footer también cambia (assets/shader-footer.js), con una paleta propia que nunca es igual a la del fondo.
+   El footer también cambia (assets/shader-footer.js), con la misma familia de color que el fondo para que combine.
    En oscuro el inicio cambia sus colores (clase "fondo-dark" en <html>, estilos en home-v3.css).
    La elección se guarda en el navegador (localStorage "lvdc-apariencia") y ↺ regresa al fondo original del sitio.
-   El fondo original es oscuro con bruma verde azulada y grano. El footer siempre contrasta: claro si el fondo es oscuro
-   (con texto oscuro, clase "fondo-dark"), y de color fuerte con texto blanco si el fondo es claro. */
+   El fondo original es oscuro con bruma verde azulada y grano. El footer sigue al fondo: blanco con texto negro y degradado del color del fondo si el fondo es oscuro,
+   y un tono profundo del mismo color con texto blanco si el fondo es claro. */
 (function () {
   "use strict";
   var KEY = "lvdc-apariencia";
@@ -94,18 +94,19 @@
     grano.style.mixBlendMode = S.dark ? "screen" : "multiply";
     document.body.style.setProperty("--g", S.ink);
     grano.style.opacity = S.grain;
-    if (!S.pie) S.pie = pie(S);
+    S.pie = pie(S);
     if (window.FooterShader) window.FooterShader.colores(S.pie);
     resize(); dibujar(performance.now());
     root.classList.add("fondo-on"); reset.hidden = !!S.original;
     if (!S.original) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
     if (animar) { caja.classList.remove("gira"); void caja.offsetWidth; caja.classList.add("gira"); }
   }
-  // El footer lleva su propia paleta: un tono lejano al del fondo (entre 120° y 220° de distancia), con el texto blanco legible.
+  // El footer combina con el fondo: misma familia de color. En oscuro es blanco con texto negro y un degradado
+  // del mismo azul verdoso del fondo; en claro es un tono profundo del mismo color, con el texto blanco legible.
   function pie(sel) {
-    var h0 = sel && sel.hue != null ? sel.hue : Math.random() * 360, fh = (h0 + 120 + Math.random() * 100) % 360;
-    if (sel && sel.dark) return ["#F4F1EA", "#E4E3E0", "#FBFAF6"]; // blanco hueso con brillo plateado sobre fondo oscuro
-    return [hsl2hex(fh, 70, 30), hsl2hex((fh + 25) % 360, 80, 47), hsl2hex((fh + 330) % 360, 65, 60)];
+    var h = sel && sel.hue != null ? sel.hue : 168;
+    if (sel && sel.dark) return [hsl2hex(h, 30, 98), hsl2hex(h, 42, 90), hsl2hex((h + 6) % 360, 48, 68)];
+    return [hsl2hex(h, 42, 18), hsl2hex(h, 50, 27), hsl2hex((h + 18) % 360, 58, 40)];
   }
   function azar() {
     // Alterna: si lo último fue claro, ahora oscuro, y al revés. La primera vez es claro.
