@@ -39,6 +39,24 @@ function regsFromOn(t, on) {
   for (const s of t.sections) { if (on.includes(s.id)) { const l = out[out.length - 1]; if (l && Math.abs(l.at + l.len - a) < 1e-6) l.len += s.bars; else out.push({ id: uid('r'), at: a, len: s.bars }); } a += s.bars; }
   return out;
 }
+// automatización de un bloque: g = volumen, au = curva (sube, baja, abre, cierra)
+const AUTOS = [['sube', 'Sube poco a poco'], ['baja', 'Baja poco a poco'], ['abre', 'Filtro que abre'], ['cierra', 'Filtro que cierra']];
+function regExtra(n, r) { if (r && isFinite(r.g) && r.g > 0) n.g = clamp(+r.g, .06, 4); if (r && AUTOS.some(x => x[0] === r.au)) n.au = r.au; return n; }
+function autoAt(r, b) {
+  const p = clamp((b - r.at) / Math.max(1e-6, r.len), 0, 1), o = {};
+  let g = r.g != null ? r.g : 1;
+  if (r.au === 'sube') g *= .06 + .94 * p * p; else if (r.au === 'baja') g *= .06 + .94 * (1 - p) * (1 - p);
+  if (r.au === 'abre') o.lpf = 220 * Math.pow(2, p * 6.4); else if (r.au === 'cierra') o.lpf = 220 * Math.pow(2, (1 - p) * 6.4);
+  o.g = g; return o;
+}
+function withAuto(el, ev) {
+  if (!el.regs) return ev;
+  const r = el.regs.find(x => (x.g != null || x.au) && ev.b >= x.at - 1e-9 && ev.b < x.at + x.len - 1e-9); if (!r || !ev.v || typeof ev.v !== 'object') return ev;
+  const A2 = autoAt(r, ev.b), v = Object.assign({}, ev.v);
+  if (A2.g !== 1) v.gain = (v.gain != null ? v.gain : 1) * A2.g;
+  if (A2.lpf) v.lpf = Math.min(v.lpf != null ? v.lpf : 20000, A2.lpf);
+  return { b: ev.b, e: ev.e, v, l: ev.l };
+}
 function secLayout() { const m = new Map(); let a = 0; for (const s of T.sections) { m.set(s.id, { a, b: s.bars }); a += s.bars; } return m; }
 // Cuando cambian las partes (mover, alargar, duplicar, borrar), los bloques se van con su parte.
 function remapRegs(old, src, fresh) {
@@ -52,14 +70,14 @@ function remapRegs(old, src, fresh) {
         const s0 = Math.max(r.at, o.a), s1 = Math.min(r.at + r.len, o.a + o.b); if (s1 - s0 < 1e-6) continue;
         const todo = s0 <= o.a + 1e-6 && s1 >= o.a + o.b - 1e-6;
         const st = n.a + (s0 - o.a), ln = todo ? n.b : Math.min(s1 - s0, Math.max(0, n.b - (s0 - o.a)));
-        if (ln > 1e-6) pieces.push({ rid: r.id + (src && src.get(nid) && !old.has(nid) ? '+' : ''), at: st, len: ln });
+        if (ln > 1e-6) pieces.push({ rid: r.id + (src && src.get(nid) && !old.has(nid) ? '+' : ''), at: st, len: ln, g: r.g, au: r.au });
       }
     }
     if (fresh) for (const sid of fresh) { const n = nw.get(sid), sc = T.sections.find(x => x.id === sid); if (n && sc && EL[el.type].on.includes(sc.type)) pieces.push({ rid: uid('r'), at: n.a, len: n.b }); }
     pieces.sort((x, y) => x.at - y.at);
     const out = [];
-    for (const p of pieces) { const l = out[out.length - 1]; if (l && l._rid === p.rid && Math.abs(l.at + l.len - p.at) < 1e-6) l.len += p.len; else out.push({ id: uid('r'), at: p.at, len: p.len, _rid: p.rid }); }
-    el.regs = out.map(r => ({ id: r.id, at: r.at, len: r.len }));
+    for (const p of pieces) { const l = out[out.length - 1]; if (l && l._rid === p.rid && Math.abs(l.at + l.len - p.at) < 1e-6) l.len += p.len; else out.push({ id: uid('r'), at: p.at, len: p.len, _rid: p.rid, g: p.g, au: p.au }); }
+    el.regs = out.map(r => regExtra({ id: r.id, at: r.at, len: r.len }, r));
   }
 }
 function newEl(type, t) {
@@ -93,7 +111,7 @@ function fixTrack(t) {
   for (const e of t.els) {
     const d = EL[e.type];
     e.on = Array.isArray(e.on) ? e.on : [];
-    e.regs = Array.isArray(e.regs) ? e.regs.filter(r => r && isFinite(r.at) && isFinite(r.len) && r.len > 0).map(r => ({ id: String(r.id || uid('r')), at: Math.max(0, +r.at), len: +r.len })) : regsFromOn(t, e.on);
+    e.regs = Array.isArray(e.regs) ? e.regs.filter(r => r && isFinite(r.at) && isFinite(r.len) && r.len > 0).map(r => regExtra({ id: String(r.id || uid('r')), at: Math.max(0, +r.at), len: +r.len }, r)) : regsFromOn(t, e.on);
     e.fx = e.fx || {}; e.oct = e.oct || 0; e.vol = e.vol == null ? 1 : e.vol;
     if ((d.kind === 'drum' || d.kind === 'sample') && !Array.isArray(e.steps)) e.steps = parseSteps(d.steps[0]);
     if (d.kind === 'sample') { e.clips = Array.isArray(e.clips) ? e.clips.filter(c => c && isFinite(c.at) && isFinite(c.off) && isFinite(c.len) && c.len > 0).map(c => ({ id: String(c.id || uid('c')), at: Math.max(0, +c.at), off: Math.max(0, +c.off), len: +c.len, fi: Math.max(0, +c.fi || 0), fo: Math.max(0, +c.fo || 0), g: c.g == null ? 1 : clamp(+c.g, 0, 2) })) : []; if (e.smode === 'clips' && !e.clips.length) e.smode = 'steps';
@@ -136,6 +154,10 @@ function motif(seed, dens, long) {
 
 // ---------- notas editables ----------
 const ROLL = { lo: -3, hi: 9 };
+let ROLLDUR = 1; // duración de las notas nuevas en pasos (1 = 1/16)
+const DURS = [[1, '1/16'], [2, '1/8'], [4, '1/4'], [8, '1/2'], [16, '1 compás']];
+// pasos que siguen sonando después de cada nota (por su duración)
+function heldOf(el) { const ns = notesOf(el), ls = el.lens || [], h = new Array(16).fill(null); ns.forEach((n, s) => { if (n == null) return; const L = clamp(ls[s] | 0, 1, 16); for (let k = 1; k < L && s + k < 16 && ns[s + k] == null; k++) h[s + k] = n; }); return h; }
 const isRoll = el => { const d = EL[el.type]; return (d.kind === 'mel' && el.type !== 'pad' && !d.chords) || d.kind === 'gen'; };
 const span = el => EL[el.type].kind === 'gen' ? 2 : 1;
 function basePattern(el) { const d = EL[el.type], v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return d.kind === 'gen' ? motif(el.seed, v[1], d.long) : v[1]; }
@@ -148,7 +170,8 @@ function notesOf(el) {
 function notesStr(el) {
   const ns = notesOf(el), long = EL[el.type].long, tk = [];
   let held = false;
-  for (const n of ns) { if (n == null) { tk.push(long && held ? '_' : '~'); } else { tk.push(String(n)); held = true; } }
+  const hd = el.lens ? heldOf(el) : null;
+  ns.forEach((n, s) => { if (n == null) { tk.push((long && held) || (hd && hd[s] != null) ? '_' : '~'); } else { tk.push(String(n)); held = true; } });
   if (long) { const first = tk.findIndex(x => x !== '_' && x !== '~'); for (let i = 0; i < first; i++) tk[i] = '~'; }
   return tk.join(' ');
 }
@@ -168,6 +191,13 @@ function stepsStr(snd, on) {
     return `s("${tk.join(' ')}")`;
   }
 }
+// redobles: un paso puede sonar 2, 3 o 4 veces (los rolls de hats del trap)
+function rollStr(el) {
+  const r = el.rolls || [];
+  return `s("${el.steps.map((on, j) => !on ? '~' : (r[j] | 0) > 1 ? `[${Array(clamp(r[j] | 0, 2, 4)).fill(el.inst).join(' ')}]` : el.inst).join(' ')}")`;
+}
+// extras de los estilos: sidechain del bombo, 808 largo y su glide
+const extraStr = el => (el.duck > 0 ? `.duck(${r4(clamp(+el.duck, 0, .9))})` : '') + (el.leg > 0 ? `.legato(${r4(clamp(+el.leg, .1, 16))})` : '') + (el.glide > 0 ? `.glide(${r4(clamp(+el.glide, .01, .4))})` : '') + (el.swing > 0 ? `.swing(${r4(clamp(+el.swing, 0, 1))})` : '');
 const ident = n => { let s = n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ''); if (!/^[a-z]/.test(s)) s = 'capa' + s; return s; };
 // efectos por elemento: valores de 0 a 1 que se traducen a parámetros reales
 const FX = [
@@ -188,13 +218,13 @@ const trimDur = el => { const b = A.SAMPLES.get(el.sname); return b ? b.duration
 function sampleSpeed(el, t) { let sp = Math.pow(2, (el.pitch || 0) / 12); if (el.smode === 'loop' && el.fit) sp *= trimDur(el) / (el.every * 240 / t.bpm); return r4(clamp(sp, .05, 8)); }
 function exprOf(el, t) {
   const d = EL[el.type], prog = progOf(t), sc = () => `.scale("${t.root}${d.oct + (el.oct || 0)}:${t.scale}")`;
-  if (d.kind === 'drum') return `${stepsStr(el.inst, el.steps)}${d.accent || ''}.gain(${d.gain})${d.fx || ''}${fxStr(el)}`;
+  if (d.kind === 'drum') return `${el.rolls && el.rolls.some(n => n > 1) ? rollStr(el) : stepsStr(el.inst, el.steps)}${d.accent || ''}.gain(${d.gain})${d.fx || ''}${fxStr(el)}${extraStr(el)}`;
   if (d.kind === 'mel') {
     const v = d.vars[clamp(el.v, 0, d.vars.length - 1)], pat = el.notes ? notesStr(el) : v[1];
     const vfx = el.inst.startsWith('i_') ? v[2].replace(/\.lpf\([^)]*\)/g, '') : v[2];
-    return `n("${pat}")${d.prog && prog !== '0' ? `.add("${prog}")` : ''}${sc()}.s("${el.inst}")${vfx}.gain(${d.gain})${fxStr(el)}`;
+    return `n("${pat}")${d.prog && prog !== '0' ? `.add("${prog}")` : ''}${sc()}.s("${el.inst}")${vfx}.gain(${d.gain})${fxStr(el)}${extraStr(el)}`;
   }
-  if (d.kind === 'gen') { const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return `n("${el.notes ? notesStr(el) : motif(el.seed, v[1], d.long)}").slow(2)${sc()}.s("${el.inst}")${d.vowel ? `.vowel("${el.vowel || 'a'}")` : ''}${v[2]}.gain(${d.gain})${fxStr(el)}`; }
+  if (d.kind === 'gen') { const v = d.vars[clamp(el.v, 0, d.vars.length - 1)]; return `n("${el.notes ? notesStr(el) : motif(el.seed, v[1], d.long)}").slow(2)${sc()}.s("${el.inst}")${d.vowel ? `.vowel("${el.vowel || 'a'}")` : ''}${v[2]}.gain(${d.gain})${fxStr(el)}${extraStr(el)}`; }
   if (d.kind === 'sample') {
     if (!A.SAMPLES.get(el.sname)) return 'silence';
     if (el.smode === 'clips') return `s("${el.sname}").struct("~")`; // los clips se tocan aparte, en songEvents
@@ -257,10 +287,10 @@ function songEvents(from, to, edge) {
     if (!b.play || !el || el.mute || b.muted || (solo.size && !solo.has(el.id))) continue;
     let evs; try { evs = b.play.q(from, to); } catch (e) { continue; }
     const keep = evs.filter(ev => ev.b >= from - 1e-9 && ev.b < to - 1e-9 && elOn(el, ev.b + 1e-6)), st = strumOf(el);
-    if (!st) { for (const ev of keep) out.push({ key: b.name, ev }); continue; }
+    if (!st) { for (const ev of keep) out.push({ key: b.name, ev: withAuto(el, ev) }); continue; }
     const g = new Map(), cpsS = T.bpm / 240;
     for (const ev of keep) { const k = Math.round(ev.b * 1e5); if (!g.has(k)) g.set(k, []); g.get(k).push(ev); }
-    for (const arr of g.values()) { arr.sort((p, q) => ((p.v && p.v.note) || 0) - ((q.v && q.v.note) || 0)); arr.forEach((ev, i) => out.push({ key: b.name, ev: i ? { b: ev.b + i * st * cpsS, e: ev.e, v: ev.v, l: ev.l } : ev })); }
+    for (const arr of g.values()) { arr.sort((p, q) => ((p.v && p.v.note) || 0) - ((q.v && q.v.note) || 0)); arr.forEach((ev, i) => out.push({ key: b.name, ev: withAuto(el, i ? { b: ev.b + i * st * cpsS, e: ev.e, v: ev.v, l: ev.l } : ev) })); }
   }
   if (T.trans) {
     let a = 0;
@@ -581,6 +611,11 @@ function elDeSpec(t, x) {
   if (x.vowel) e.vowel = x.vowel;
   if (x.fx) e.fx = Object.assign({}, x.fx);
   if (x.on) { e.on = t.sections.filter(s => x.on.includes(s.type)).map(s => s.id); e.regs = regsFromOn(t, e.on); }
+  if (Array.isArray(x.rolls)) e.rolls = x.rolls.slice(0, 16);
+  if (x.duck) e.duck = x.duck;
+  if (x.leg) e.leg = x.leg;
+  if (x.glide) e.glide = x.glide;
+  if (x.swing) e.swing = x.swing;
   return e;
 }
 function applyEstilo(id) {
@@ -588,13 +623,14 @@ function applyEstilo(id) {
   const spec = E.gen(Math.random);
   const build = t => {
     Object.assign(t, { root: spec.root, scale: spec.scale, bpm: spec.bpm, vinyl: !!spec.vinyl, prog: 'azar', progStr: spec.prog, estilo: id });
+    if (spec.master && t.master) t.master.char = spec.master;
     t.els = t.els.filter(e => EL[e.type].kind === 'sample' && e.audio); // tus audios se quedan
     for (const x of spec.els) t.els.push(elDeSpec(t, x));
   };
   const enSitio = !T.els.some(e => !(EL[e.type].kind === 'sample' && e.audio)) || !!T.estilo;
   if (enSitio) change(() => { build(T); if (!T.named) T.name = E.n; cur = T.els[0] && T.els[0].id; });
   else { const t = newTrack(E.n); build(t); store.tracks.push(t); setTrack(t); cur = t.els[0] && t.els[0].id; touch(); renderAll(); }
-  SEL = []; SELB = null; LOOPR = null; preloadInst(T); syncMix(); renderSide && renderSide();
+  SEL = []; SELB = null; LOOPR = null; preloadInst(T); syncMix(); if (typeof syncMaster === 'function') syncMaster(); renderSide && renderSide();
   say(`${E.n}: ${T.root} ${scaleLabel(T.scale).toLowerCase()}, ${T.bpm} bpm. Dale play, y si no te late, tócalo otra vez${enSitio && T.els.length ? ' (Deshacer regresa a la anterior)' : ''}`);
 }
 // el dado de cada sonido: otro patrón al azar, del estilo de la canción si tiene
@@ -785,8 +821,32 @@ function laneHTML(el, tb) {
   return `<div class="cells lane${clips ? ' lclip' : ''}" data-lane="${el.id}">${list.map(b => {
     const len = clips ? b.len * cps : b.len, on = isSel(el, b.id);
     const fades = clips ? `<canvas class="wv" aria-hidden="true"></canvas><i class="fh fi" style="left:${(b.fi || 0) / b.len * 100}%" title="Fade de entrada: arrástralo"></i><i class="fh fo" style="right:${(b.fo || 0) / b.len * 100}%" title="Fade de salida: arrástralo"></i>` : '';
-    return `<div class="blk${clips ? ' clipb' : ''}${on ? ' on' : ''}" data-b="${b.id}" style="left:${b.at / tb * 100}%;width:${len / tb * 100}%" title="${clips ? 'Clip de audio' : esc(el.name)}: arrástralo, recórtalo desde sus orillas, doble clic para cortarlo, clic derecho para más">${fades}<i class="bh l"></i><i class="bh r"></i></div>`;
+    const mid = clips ? '' : midiHTML(el, b), au = clips ? '' : autoHTML(b);
+    return `<div class="blk${clips ? ' clipb' : ''}${mid ? ' hasmid' : ''}${on ? ' on' : ''}" data-b="${b.id}" style="left:${b.at / tb * 100}%;width:${len / tb * 100}%" title="${clips ? 'Clip de audio' : esc(el.name)}: arrástralo, recórtalo desde sus orillas, doble clic para cortarlo, clic derecho para volumen y automatización">${fades}${mid}${au}<i class="bh l"></i><i class="bh r"></i></div>`;
   }).join('')}</div>`;
+}
+// las notas o golpes de un sonido, dibujados como un clip MIDI (un compás que se repite)
+function midiOf(el) {
+  const d = EL[el.type], sp = span(el), pts = [];
+  if (d.kind === 'drum') { (el.steps || []).forEach((on, s) => { if (on) pts.push([s, 0, 1, 0]); }); return { sp: 1, pts, drum: true }; }
+  if (d.kind !== 'mel' && d.kind !== 'gen') return null;
+  const ns = notesOf(el), hd = el.lens ? heldOf(el) : [];
+  ns.forEach((n, s) => { if (n == null) return; let L = 1; while (s + L < 16 && hd[s + L] === n) L++; pts.push([s, n, L, 1]); });
+  if (!pts.length && d.chords) pts.push([0, 0, 16, 1]);
+  return { sp, pts, drum: false };
+}
+function midiHTML(el, b) {
+  const m = midiOf(el); if (!m || !m.pts.length) return '';
+  const ys = m.pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), rg = Math.max(1, hi - lo);
+  const r = m.pts.map(([s, n, L]) => m.drum ? `<rect x="${s * 4 + .6}" y="8" width="2.2" height="84" rx="1"/>` : `<rect x="${s * 4}" y="${r4(8 + (1 - (n - lo) / rg) * 74)}" width="${Math.max(2.4, L * 4 - .8)}" height="10" rx="2"/>`).join('');
+  const u = `url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 100" preserveAspectRatio="none" fill="#000">${r}</svg>`)}')`, sz = `${r4(100 / Math.max(1e-3, b.len / m.sp))}% 100%`;
+  return `<div class="midr" aria-hidden="true" style="-webkit-mask-image:${u};mask-image:${u};-webkit-mask-size:${sz};mask-size:${sz}"></div>`;
+}
+function autoHTML(b) {
+  if (!b.au && b.g == null) return '';
+  const N = 24, pts = []; for (let i = 0; i <= N; i++) { const x = i / N, A2 = autoAt({ at: 0, len: 1, g: b.g, au: b.au }, x), y = A2.lpf ? 1 - Math.log2(A2.lpf / 220) / 6.4 : 1 - clamp(A2.g / 1.6, 0, 1); pts.push(`${r4(x * 100)},${r4(4 + y * 92)}`); }
+  const nm = (AUTOS.find(x => x[0] === b.au) || [0, ''])[1] + (b.g != null && Math.abs(b.g - 1) > .01 ? `${b.au ? ' · ' : ''}${(20 * Math.log10(b.g)).toFixed(0)} dB` : '');
+  return `<svg class="aut" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(' ')}"/></svg><em class="autl">${esc(nm)}</em>`;
 }
 // dibuja la forma de onda y los fades dentro de cada clip
 function drawWaves() {
@@ -884,9 +944,14 @@ const TLOPS = {
     change(() => { for (const { b } of items) { const d = Math.min(b.len / 3, .5); if (kind === 'in') b.fi = b.fi ? 0 : d; else if (kind === 'out') b.fo = b.fo ? 0 : d; else { b.fi = 0; b.fo = 0; } } }, null, reTL);
   },
   gain(db) {
-    const items = selItems().filter(x => isClipEl(x.el)); if (!items.length) return;
+    const items = selItems(); if (!items.length) return;
     change(() => { for (const { b } of items) b.g = clamp((b.g == null ? 1 : b.g) * Math.pow(10, db / 20), .06, 4); }, null, reTL);
-    const g = items[0].b.g; say(`Volumen del clip: ${(20 * Math.log10(g)).toFixed(1)} dB`);
+    const g = items[0].b.g; say(`Volumen del bloque: ${(20 * Math.log10(g)).toFixed(1)} dB`);
+  },
+  auto(k) {
+    const items = selItems().filter(x => !isClipEl(x.el)); if (!items.length) { say('Primero toca un bloque'); return; }
+    change(() => { for (const { b } of items) { if (k === 'no') { delete b.au; delete b.g; } else b.au = k; } }, null, reTL);
+    const A = AUTOS.find(x => x[0] === k); say(A ? `Automatización: ${A[1].toLowerCase()} en ${items.length > 1 ? items.length + ' bloques' : 'el bloque'}` : 'Quitaste la automatización');
   },
   iman() { IMAN = !IMAN; renderArr(); say(IMAN ? 'Imán prendido: los bloques se pegan a la cuadrícula' : 'Imán apagado: mueves los bloques libres'); },
   zin() { zoomTo(ZOOM * 2); },
@@ -923,6 +988,7 @@ function openMenu(x, y, at, el) {
   }
   items.push(['paste', 'Pegar aquí', '⌘V']);
   if (clip) items.push(['-'], ['fin', 'Fade de entrada', ''], ['fout', 'Fade de salida', ''], ['fno', 'Quitar fades', ''], ['gup', 'Más volumen', '+3 dB'], ['gdn', 'Menos volumen', '−3 dB']);
+  else if (any) items.push(['-'], ['gup', 'Más volumen', '+3 dB'], ['gdn', 'Menos volumen', '−3 dB'], ['-'], ...AUTOS.map(([k, n]) => ['au_' + k, n, '']), ['au_no', 'Quitar automatización', '']);
   if (!any && el && !isClipEl(el)) items.push(['draw', 'Dibujar un bloque', '']);
   if (any) items.push(['-'], ['del', 'Borrar', 'Supr']);
   const m = document.createElement('div'); m.id = 'tlMenu'; m.className = 'tlmenu'; m.setAttribute('role', 'menu');
@@ -932,7 +998,7 @@ function openMenu(x, y, at, el) {
   m.addEventListener('click', e => {
     const b = e.target.closest('[data-m]'); if (!b) return; const k = b.dataset.m; closeMenu();
     if (k === 'split') TLOPS.split(at); else if (k === 'dup') TLOPS.dup(); else if (k === 'copy') TLOPS.copy(); else if (k === 'paste') TLOPS.paste(at); else if (k === 'del') TLOPS.del();
-    else if (k === 'fin') TLOPS.fade('in'); else if (k === 'fout') TLOPS.fade('out'); else if (k === 'fno') TLOPS.fade('none'); else if (k === 'gup') TLOPS.gain(3); else if (k === 'gdn') TLOPS.gain(-3);
+    else if (k === 'fin') TLOPS.fade('in'); else if (k === 'fout') TLOPS.fade('out'); else if (k === 'fno') TLOPS.fade('none'); else if (k === 'gup') TLOPS.gain(3); else if (k === 'gdn') TLOPS.gain(-3); else if (k.startsWith('au_')) TLOPS.auto(k.slice(3));
     else if (k === 'draw' && el) { const a0 = Math.floor(at), sc = secAt(a0), len = sc ? Math.min(4, sc.start + sc.s.bars - a0) || 4 : 4; let n; change(() => { n = { id: uid('r'), at: a0, len }; el.regs.push(n); el.regs.sort((p, q) => p.at - q.at); }, null, reTL); selBlk(el, n.id); }
   });
   const f = m.querySelector('button'); if (f) f.focus({ preventScroll: true });
@@ -1131,9 +1197,10 @@ let stepEls = [], stepEls2 = [], pads = [];
 const vr = (label, extra) => `<div class="vr"><button type="button" data-a="var" data-v="-1" aria-label="Anterior">‹</button><b>${esc(label)}</b><button type="button" data-a="var" data-v="1" aria-label="Siguiente">›</button>${extra || ''}</div>`;
 function stepsHTML(el, label) { return `<div class="steps" role="group" aria-label="${esc(label)}">${el.steps.map((on, j) => `<button type="button" data-a="step" data-v="${j}" aria-pressed="${on}" aria-label="Paso ${j + 1}"><i></i></button>`).join('')}</div>`; }
 function rollHTML(el) {
-  const ns = notesOf(el), rows = [];
-  for (let dg = ROLL.hi; dg >= ROLL.lo; dg--) rows.push(`<div class="rr${dg === 0 || dg === 7 ? ' tonic' : ''}"><span>${noteName(dg, el)}</span>${ns.map((n, s) => `<button type="button" data-a="note" data-d="${dg}" data-s="${s}" aria-pressed="${n === dg}" aria-label="${noteName(dg, el)} en el paso ${s + 1}"><i></i></button>`).join('')}</div>`);
-  return `<div class="roll2" data-span="${span(el)}">${rows.join('')}</div><div class="erow"><span class="lab">Octava</span><div class="vr"><button type="button" data-a="oct" data-v="-1" aria-label="Bajar octava">−</button><b>${el.oct > 0 ? '+' : ''}${el.oct || 0}</b><button type="button" data-a="oct" data-v="1" aria-label="Subir octava">+</button></div>${el.notes ? '<button class="lnk" type="button" data-a="clear">Restablecer notas</button>' : '<span class="hint">Toca la rejilla para escribir tus notas</span>'}</div>`;
+  const ns = notesOf(el), hd = heldOf(el), rows = [];
+  for (let dg = ROLL.hi; dg >= ROLL.lo; dg--) rows.push(`<div class="rr${dg === 0 || dg === 7 ? ' tonic' : ''}"><span>${noteName(dg, el)}</span>${ns.map((n, s) => `<button type="button" data-a="note" data-d="${dg}" data-s="${s}" aria-pressed="${n === dg}"${hd[s] === dg ? ' class="hold"' : ''} aria-label="${noteName(dg, el)} en el paso ${s + 1}"><i></i></button>`).join('')}</div>`);
+  const durs = `<div class="erow"><span class="lab">Duración</span><div class="seg" role="group" aria-label="Duración de las notas nuevas">${DURS.map(([v, n]) => `<button type="button" data-a="dur" data-v="${v}" aria-pressed="${ROLLDUR === v}">${n}</button>`).join('')}</div></div>`;
+  return `${durs}<div class="roll2" data-span="${span(el)}">${rows.join('')}</div><div class="erow"><span class="lab">Octava</span><div class="vr"><button type="button" data-a="oct" data-v="-1" aria-label="Bajar octava">−</button><b>${el.oct > 0 ? '+' : ''}${el.oct || 0}</b><button type="button" data-a="oct" data-v="1" aria-label="Subir octava">+</button></div>${el.notes ? '<button class="lnk" type="button" data-a="clear">Restablecer notas</button>' : '<span class="hint">Toca la rejilla para escribir tus notas</span>'}</div>`;
 }
 function octHTML(el) { return `<div class="erow"><span class="lab">Octava</span><div class="vr"><button type="button" data-a="oct" data-v="-1" aria-label="Bajar octava">−</button><b>${el.oct > 0 ? '+' : ''}${el.oct || 0}</b><button type="button" data-a="oct" data-v="1" aria-label="Subir octava">+</button></div></div>`; }
 const FXP = [['natural', 'Natural', {}], ['espacio', 'Espacio', { room: .45 }], ['eco', 'Eco', { delay: .4, room: .15 }], ['sucio', 'Sucio', { drive: .45 }], ['lofi', 'Lo-fi', { crush: .55, cut: .72 }], ['lejos', 'Lejos', { cut: .5, room: .65, delay: .25 }]];
@@ -1267,11 +1334,12 @@ function bindEd() {
     if (a === 'step') { const j = +b.dataset.v; change(() => { el.steps[j] = !el.steps[j]; }, null, () => { b.setAttribute('aria-pressed', el.steps[j]); renderCode(); drawOvw(); }); if (el.steps[j] && !L.on && d.kind === 'drum') preview(el); }
     if (a === 'note') {
       const dg = +b.dataset.d, s = +b.dataset.s;
-      change(() => { const ns = notesOf(el).slice(); ns[s] = ns[s] === dg ? null : dg; el.notes = ns; }, null, () => { b.closest('.roll2').querySelectorAll(`button[data-s="${s}"]`).forEach(x => x.setAttribute('aria-pressed', el.notes[s] === +x.dataset.d)); if (card.querySelector('.hint')) renderEd(); renderCode(); });
+      change(() => { const ns = notesOf(el).slice(), ls = (el.lens || new Array(16).fill(1)).slice(); if (ns[s] === dg) { ns[s] = null; ls[s] = 1; } else { ns[s] = dg; ls[s] = ROLLDUR; } el.notes = ns; el.lens = ls.some(x => x > 1) ? ls : null; }, null, () => { renderEd(); renderCode(); renderArr(); });
       if (el.notes[s] === dg && !L.on) previewNote(el, dg);
     }
+    if (a === 'dur') { ROLLDUR = +b.dataset.v; renderEd(); say(`Las notas nuevas duran ${(DURS.find(d => d[0] === ROLLDUR) || [0, ''])[1]}`); return; }
     if (a === 'oct') change(() => { el.oct = clamp((el.oct || 0) + +b.dataset.v, -2, 2); }, null, re);
-    if (a === 'clear') change(() => { el.notes = null; }, null, re);
+    if (a === 'clear') change(() => { el.notes = null; el.lens = null; }, null, re);
     if (a === 'seed') change(() => { el.seed = (Math.random() * 1e9) | 0; el.notes = null; }, null, re);
     if (a === 'rnd') { rndEl(el); return; }
     if (a === 'vowel') change(() => { el.vowel = b.dataset.v; }, null, re);

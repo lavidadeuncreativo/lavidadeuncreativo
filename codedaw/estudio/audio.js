@@ -172,11 +172,64 @@ const DRUM = {
     perc(g, t, .001, .9, end); nz.connect(f); f.connect(g); g.connect(o); return end + .02;
   },
   '808'(e, t, c, o, dur) {
-    const ctx = e.ctx, f = mtof(c.note != null ? c.note : 36), dec = c.decay != null ? c.decay : 1.4, end = t + Math.max(.15, Math.min(dec, dur * (c.legato || 1) + .05));
-    const os = osc(ctx, 'sine', f * 1.6, t, end + .05); os.frequency.exponentialRampToValueAtTime(f, t + .04);
-    const g = Gn(ctx, 0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.6, t + .003); g.gain.setTargetAtTime(.35, t + .05, dec / 2); g.gain.setTargetAtTime(0, end - .04, .015);
+    // 808 mono: si la nota anterior sigue sonando, la corta y se desliza (glide) a la nueva
+    const ctx = e.ctx, f = mtof(c.note != null ? c.note : 36), dec = c.decay != null ? c.decay : 1.4;
+    const len = c.legato != null ? Math.min(4, dur * c.legato + .05) : Math.min(dec, dur + .05), end = t + Math.max(.15, len);
+    const mono = e.m808 || (e.m808 = new Map()), key = e._curKey || '808', prev = mono.get(key);
+    const slide = prev && t < prev.end - .01 && t > prev.t + .005 && c.glide !== 0;
+    const os = osc(ctx, 'sine', slide ? prev.f : f * 1.6, t, end + .05);
+    if (slide) os.frequency.exponentialRampToValueAtTime(f, t + (c.glide > 0 ? c.glide : .075));
+    else os.frequency.exponentialRampToValueAtTime(f, t + .04);
+    const g = Gn(ctx, 0);
+    if (slide) { g.gain.setValueAtTime(.34, t); prev.g.gain.cancelScheduledValues(t); prev.g.gain.setTargetAtTime(0, t, .006); }
+    else { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.6, t + .003); }
+    g.gain.setTargetAtTime(.32, t + .05, dec / 2); g.gain.setTargetAtTime(0, end - .04, .015);
+    const sub2 = Gn(ctx, .12), h2 = osc(ctx, 'sine', slide ? prev.f * 2 : f * 2, t, end + .05);
+    if (slide) h2.frequency.exponentialRampToValueAtTime(f * 2, t + (c.glide > 0 ? c.glide : .075));
+    h2.connect(sub2); sub2.connect(g);
     const w = shaper(ctx, 'k808', x => Math.tanh(x * 1.8) / Math.tanh(1.8)); os.connect(g); g.connect(w); w.connect(o);
+    mono.set(key, { t, end, f, g });
     return end + .05;
+  },
+  // bombo de festival (big room): largo, gordo y saturado
+  bdx(e, t, c, o) {
+    const ctx = e.ctx, dec = c.decay != null ? c.decay : .62, end = t + dec;
+    const os = osc(ctx, 'sine', 230, t, end + .05); os.frequency.exponentialRampToValueAtTime(70, t + .035); os.frequency.exponentialRampToValueAtTime(46, t + .16);
+    const g = Gn(ctx, 0); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.95, t + .002); g.gain.setTargetAtTime(.55, t + .03, .08); g.gain.setTargetAtTime(0, t + dec * .55, dec / 5);
+    const w = shaper(ctx, 'bdx', x => Math.tanh(x * 3.2) / Math.tanh(3.2)), lp = bq(ctx, 'lowpass', 5200, .7);
+    os.connect(g); g.connect(w); w.connect(lp); lp.connect(o);
+    const nz = noise(ctx, t, t + .03), hp = bq(ctx, 'highpass', 3200, .8), cg = Gn(ctx, 0); perc(cg, t, .0008, .6, t + .012); nz.connect(hp); hp.connect(cg); cg.connect(o);
+    const tp = osc(ctx, 'triangle', 900, t, t + .03), tg = Gn(ctx, 0); tp.frequency.exponentialRampToValueAtTime(250, t + .02); perc(tg, t, .0005, .35, t + .02); tp.connect(tg); tg.connect(o);
+    return end + .05;
+  },
+  // bombo de trap: corto y con golpe
+  bdt(e, t, c, o) {
+    const ctx = e.ctx, dec = c.decay != null ? c.decay : .34, end = t + dec;
+    const os = osc(ctx, 'sine', 175, t, end + .05); os.frequency.exponentialRampToValueAtTime(52, t + .045);
+    const g = Gn(ctx, 0); perc(g, t, .001, .95, end);
+    const w = shaper(ctx, 'bdt', x => Math.tanh(x * 2) / Math.tanh(2)); os.connect(g); g.connect(w); w.connect(o);
+    const nz = noise(ctx, t, t + .025), hp = bq(ctx, 'highpass', 2600, .7), cg = Gn(ctx, 0); perc(cg, t, .0008, .5, t + .01); nz.connect(hp); hp.connect(cg); cg.connect(o);
+    return end + .05;
+  },
+  // caja de trap: brillante, con cola
+  sdt(e, t, c, o) {
+    const ctx = e.ctx, dec = c.decay != null ? c.decay : .2;
+    const tn = osc(ctx, 'triangle', 235, t, t + .12); tn.frequency.exponentialRampToValueAtTime(180, t + .05);
+    const tg = Gn(ctx, 0); perc(tg, t, .001, 1.1, t + .09); tn.connect(tg); tg.connect(o);
+    const nz = noise(ctx, t, t + dec + .05), bp = bq(ctx, 'bandpass', 3400, .6), hp = bq(ctx, 'highpass', 900, .7), ng = Gn(ctx, 0);
+    perc(ng, t, .001, 2.4, t + dec); nz.connect(bp); bp.connect(hp); hp.connect(ng); ng.connect(o);
+    return t + dec + .05;
+  },
+  // clap gordo: varias palmadas encimadas y cola larga
+  cpx(e, t, c, o) {
+    const ctx = e.ctx, dec = c.decay != null ? c.decay : .32;
+    const nz = noise(ctx, t, t + .08 + dec), f = bq(ctx, 'bandpass', 1300, 1.1), hp = bq(ctx, 'highpass', 700, .7), g = Gn(ctx, 0);
+    g.gain.setValueAtTime(0, t);
+    for (let k = 0; k < 4; k++) { const tk = t + k * .0095; g.gain.setValueAtTime(3.6, tk); g.gain.exponentialRampToValueAtTime(.5, tk + .0085); }
+    g.gain.setValueAtTime(3.4, t + .04); g.gain.exponentialRampToValueAtTime(.0008, t + .04 + dec);
+    const w = shaper(ctx, 'cpx', x => Math.tanh(x * 1.6) / Math.tanh(1.6));
+    nz.connect(f); f.connect(hp); hp.connect(g); g.connect(w); w.connect(o);
+    return t + .08 + dec;
   }
 };
 DRUM.perc = DRUM.conga;
@@ -326,6 +379,30 @@ const SYN = {
     nz.connect(nb); nb.connect(ng); ng.connect(lp); lp.connect(g); g.connect(o); return end;
   },
   ney(e, t, dur, c, o, f) { return SYN.flute(e, t, dur, c, o, f, true); },
+  // supersaw: 7 sierras desafinadas, el sonido de los drops de festival
+  supersaw(e, t, dur, c, o, f) {
+    const ctx = e.ctx, fl = filtEnv(ctx, t, c.lpf != null ? c.lpf : 4200, c.lpenv != null ? c.lpenv : 1.2, .12, c.lpq != null ? c.lpq : .8), g = Gn(ctx, 0);
+    const end = adsr(g, t, dur, c.attack != null ? c.attack : .004, c.decay != null ? c.decay : .25, c.sustain != null ? c.sustain : .7, c.release != null ? c.release : .2, .2);
+    for (const d of [-32, -20, -9, 0, 9, 20, 32]) { const m = Gn(ctx, .17); osc(ctx, 'sawtooth', f, t, end, d).connect(m); m.connect(fl); }
+    const sb = Gn(ctx, .25); osc(ctx, 'sawtooth', f / 2, t, end).connect(sb); sb.connect(fl);
+    fl.connect(g); g.connect(o); return end;
+  },
+  // bajo bounce: corto, con caída de tono, el que rebota a contratiempo
+  bounce(e, t, dur, c, o, f) {
+    const ctx = e.ctx, fl = filtEnv(ctx, t, c.lpf != null ? c.lpf : 900, c.lpenv != null ? c.lpenv : 4, .05, c.lpq != null ? c.lpq : 5), g = Gn(ctx, 0);
+    const end = adsr(g, t, Math.min(dur, .16), .002, c.decay != null ? c.decay : .12, c.sustain != null ? c.sustain : .15, c.release != null ? c.release : .05, .36);
+    const a = osc(ctx, 'square', f * 2, t, end), b = osc(ctx, 'sawtooth', f * 2, t, end, 7);
+    a.frequency.exponentialRampToValueAtTime(f, t + .045); b.frequency.exponentialRampToValueAtTime(f, t + .045);
+    const bg = Gn(ctx, .6); a.connect(fl); b.connect(bg); bg.connect(fl);
+    const sb = Gn(ctx, .5); osc(ctx, 'sine', f / 2, t, end).connect(sb); sb.connect(g);
+    fl.connect(g); g.connect(o); return end;
+  },
+  // cencerro afinado de phonk: dos cuadradas desafinadas que tocan la melodía
+  cowbell(e, t, dur, c, o, f) {
+    const ctx = e.ctx, dec = c.decay != null ? c.decay : .28, end = t + dec, bp = bq(ctx, 'bandpass', f * 1.8, 1.6), g = Gn(ctx, 0);
+    osc(ctx, 'square', f, t, end + .02).connect(bp); osc(ctx, 'square', f * 1.508, t, end + .02).connect(bp);
+    perc(g, t, .001, .55, end); bp.connect(g); g.connect(o); return end + .02;
+  },
   organ(e, t, dur, c, o, f) {
     const ctx = e.ctx, g = Gn(ctx, 0), end = adsr(g, t, dur, c.attack != null ? c.attack : .008, .1, 1, c.release != null ? c.release : .08, .26);
     [[1, .5], [2, .3], [3, .18], [4, .12], [6, .06]].forEach(([m, v]) => { const h = Gn(ctx, v); osc(ctx, 'sine', f * m, t, end).connect(h); h.connect(g); });
@@ -449,7 +526,7 @@ class Engine {
   }
   layer(key) {
     let L = this.layers.get(key);
-    if (!L) { const c = this.ctx; L = { bus: Gn(c, 1), rev: Gn(c, 1), dly: Gn(c, 1) }; L.bus.connect(this.sum); L.rev.connect(this.revIn); L.dly.connect(this.dlyIn); if (this.meters) { L.an = c.createAnalyser(); L.an.fftSize = 256; L.bus.connect(L.an); } this.layers.set(key, L); }
+    if (!L) { const c = this.ctx; L = { bus: Gn(c, 1), duck: Gn(c, 1), rev: Gn(c, 1), dly: Gn(c, 1) }; L.bus.connect(L.duck); L.duck.connect(this.sum); L.rev.connect(this.revIn); L.dly.connect(this.dlyIn); if (this.meters) { L.an = c.createAnalyser(); L.an.fftSize = 256; L.bus.connect(L.an); } this.layers.set(key, L); }
     return L;
   }
   setLayerGain(key, v) { const L = this.layer(key); L.bus.gain.setTargetAtTime(v, this.ctx.currentTime, .02); L.rev.gain.setTargetAtTime(v, this.ctx.currentTime, .02); L.dly.gain.setTargetAtTime(v, this.ctx.currentTime, .02); }
@@ -459,7 +536,7 @@ class Engine {
     this.gate.gain.cancelScheduledValues(now); this.gate.gain.setTargetAtTime(0, now, .015);
     this.dlyFb.gain.setValueAtTime(0, now + .06);
     this.layers = new Map();
-    setTimeout(() => { for (const L of old.values()) { try { L.bus.disconnect(); L.rev.disconnect(); L.dly.disconnect(); } catch (e) {} } }, 90);
+    setTimeout(() => { for (const L of old.values()) { try { L.bus.disconnect(); if (L.duck) L.duck.disconnect(); L.rev.disconnect(); L.dly.disconnect(); } catch (e) {} } }, 90);
     this.gate.gain.setTargetAtTime(1, now + .12, .01); this.dlyFb.gain.setValueAtTime(this.fb || .38, now + .14);
   }
   setBpm(bpm) { if (this.dly) this.dly.delayTime.setTargetAtTime(Math.min(1.9, .75 * 60 / bpm), this.ctx.currentTime, .05); }
@@ -532,6 +609,10 @@ class Engine {
     if (c.room > 0) { const r = Gn(ctx, Math.min(1.5, c.room)); last.connect(r); r.connect(L.rev); }
     if (c.delay > 0) { const d = Gn(ctx, Math.min(1.2, c.delay)); last.connect(d); d.connect(L.dly); }
     const d2 = dur * (c.legato != null ? c.legato : 1);
+    if (!isDrum || s === '808') L.mel = true;
+    // sidechain: el bombo baja un momento lo melódico para que el golpe se sienta
+    if (c.duck > 0) { const amt = clamp(c.duck, 0, .9), rel = c.duckrel || .14; for (const L2 of this.layers.values()) if (L2 !== L && L2.mel && L2.duck) { L2.duck.gain.setValueAtTime(1 - amt, t); L2.duck.gain.setTargetAtTime(1, t + .015, rel / 3); } }
+    this._curKey = key;
     if (smp) playSample(this, t, c, inp, dur, smp);
     else if (isK) playKit(this, t, c, inp, s.slice(2), idata);
     else if (isI) for (const note of notes) playInst(this, t, d2, c, inp, note, idata);
