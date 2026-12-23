@@ -788,6 +788,7 @@ function measure() {
   endPos = lastEl ? Math.max(0, lastEl.offsetTop + lastEl.offsetHeight - lhPx()) : 0;
 }
 function relayout() {
+  if (blocks.length > 1 && blocks.every(b => b.top === 0)) { measure(); pos = blocks[0].top; target = null; applyPos(); return; }
   const i = curIdx(target ?? pos), b = blocks[i], nt = blocks[i + 1] ? blocks[i + 1].top : endPos;
   const fr = b && nt > b.top ? clamp((pos - b.top) / (nt - b.top), 0, 1) : 0;
   measure();

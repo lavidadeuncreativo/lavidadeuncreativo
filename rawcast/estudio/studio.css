@@ -82,7 +82,7 @@ body.mirror-view #faceCv{transform:scaleX(-1)}
 .split-l{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--acc);box-shadow:0 0 10px rgba(242,179,61,.6)}
 .split-l span{position:absolute;top:10px;padding:3px 8px;border-radius:5px;background:rgba(20,21,24,.82);font-size:11px;white-space:nowrap}
 .split-l span:first-child{right:10px}.split-l span:last-child{left:10px}
-.count{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);font-size:min(30cqh,190px);font-weight:800;font-variation-settings:"wdth" 70;color:#fff;font-variant-numeric:tabular-nums}
+#recCount{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);font-size:min(30cqh,190px);font-weight:800;font-variation-settings:"wdth" 70;color:#fff;font-variant-numeric:tabular-nums}
 
 .empty{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#1C1E23 0%,#0D0E10 70%)}
 .empty-in{max-width:520px;text-align:center;display:grid;justify-items:center;gap:14px}
@@ -213,3 +213,4 @@ body.clean.idle,body.clean.idle *{cursor:none!important}
   .dock{overflow-x:auto}
   body.clean{grid-template-rows:0 100vh}
 }
+.tk-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--p3);color:var(--ink);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}
