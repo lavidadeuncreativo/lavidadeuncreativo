@@ -266,3 +266,23 @@ html.fondo-dark body.hm .sf-cols p{color:#8A9097}
 html.fondo-dark body.hm .sf-cols a{text-decoration-color:#9AA0A6}
 html.fondo-dark body.hm .sf-bot{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,#A7ADB4 20%,#D9DCDF 50%,#A7ADB4 80%,transparent) 1}
 @media (prefers-reduced-motion:reduce){html.fondo-dark body.hm .sf .sf-big{animation:none}}
+/* Teléfono (dic 23): imágenes de herramientas siempre visibles, formulario sin recuadro, barra que no tapa */
+.hm-tool-img{position:relative;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hm-tool-img img{position:absolute;inset:0;width:100%;height:100%}
+@media (max-width:560px){
+  html.fondo-dark .hm-join-box,html.fondo-dark.azul .hm-join-box{background:none;box-shadow:none;border:0;padding:0}
+  .hm-join-box:focus-within{box-shadow:none}
+}
+@media (max-width:640px){
+  html.fondo-dark .hm-links{background:rgba(15,21,19,.82);border-color:rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  html.fondo-dark .hm-links a{color:#E8F1EE;opacity:.8}
+  html.fondo-dark .hm-links a[aria-current=page]{background:#F4F1EA;color:#0F1513;opacity:1}
+  .hm-links{transition:transform .35s cubic-bezier(.2,1,.3,1),opacity .25s}
+  .hm-links.esconde{transform:translate(-50%,calc(100% + 28px + env(safe-area-inset-bottom)));opacity:0;pointer-events:none}
+  body.hm{--nav-h:72px}
+  body.hm.hm-home .hm-wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+/* Portada del blog: fundido simple, una imagen encima de otra sin tablillas */
+.dl-capa,.dl-capa.vieja{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0;filter:none;transform:none;transition:opacity .38s ease}
+.dl-capa.entra{opacity:1}
+@media (prefers-reduced-motion:reduce){.dl-capa,.dl-capa.vieja{transition:none}}
