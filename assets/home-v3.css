@@ -257,3 +257,4 @@ body.hm .sf{width:100vw;margin:clamp(56px,8vw,96px) 0 0 calc(50% - 50vw);border-
 body.hm .sf-in{padding-bottom:calc(clamp(18px,2vw,26px) + env(safe-area-inset-bottom,0px))}
 @media (max-width:760px){body.hm .sf{margin-bottom:0;border-radius:22px 22px 0 0}body.hm .sf-in{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
 body.hm.hm-home{padding-bottom:0}
+body.hm.hm-home .hm-wrap{padding-bottom:0}
