@@ -3,7 +3,7 @@
    El footer también cambia (assets/shader-footer.js), con la misma familia de color que el fondo para que combine.
    En oscuro el inicio cambia sus colores (clase "fondo-dark" en <html>, estilos en home-v3.css).
    La elección se guarda en el navegador (localStorage "lvdc-apariencia") y ↺ regresa al fondo original del sitio.
-   El fondo original es oscuro con bruma verde azulada y grano. El footer sigue al fondo: oscuro con texto claro si el fondo es oscuro,
+   El fondo original es oscuro con bruma verde azulada y grano. El footer sigue al fondo: blanco con texto negro y degradado del color del fondo si el fondo es oscuro,
    y un tono profundo del mismo color con texto blanco si el fondo es claro. */
 (function () {
   "use strict";
@@ -101,11 +101,11 @@
     if (!S.original) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
     if (animar) { caja.classList.remove("gira"); void caja.offsetWidth; caja.classList.add("gira"); }
   }
-  // El footer combina con el fondo: misma familia de color. En oscuro es un tono apenas más claro que la página
-  // con un brillo suave del acento; en claro es un tono profundo del mismo color, con el texto blanco legible.
+  // El footer combina con el fondo: misma familia de color. En oscuro es blanco con texto negro y un degradado
+  // del mismo azul verdoso del fondo; en claro es un tono profundo del mismo color, con el texto blanco legible.
   function pie(sel) {
     var h = sel && sel.hue != null ? sel.hue : 168;
-    if (sel && sel.dark) return [hsl2hex(h, 22, 9), hsl2hex(h, 24, 13), hsl2hex((h + 6) % 360, 42, 22)];
+    if (sel && sel.dark) return [hsl2hex(h, 30, 98), hsl2hex(h, 42, 90), hsl2hex((h + 6) % 360, 48, 68)];
     return [hsl2hex(h, 42, 18), hsl2hex(h, 50, 27), hsl2hex((h + 18) % 360, 58, 40)];
   }
   function azar() {

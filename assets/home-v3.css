@@ -300,11 +300,11 @@ html.fondo-dark body.hm .sf-cols p{color:#9AA0A6}
 html.fondo-dark .hm-historia{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
 html.fondo-dark .hm-historia-btn{background:#F4F1EA;color:#0F1513}
 
-/* Footer que combina con el fondo oscuro (dic 23): oscuro con texto claro, etiquetas en el acento y la palabra grande en plata brillante */
-html.fondo-dark body.hm .sf{color:#EEF2F0;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-html.fondo-dark body.hm .sf .sf-tag,html.fondo-dark body.hm .sf-cols a,html.fondo-dark body.hm .sf-btn{color:#F1F5F2}
-html.fondo-dark body.hm .sf .sf-sub{color:rgba(241,245,242,.66)}
-html.fondo-dark body.hm .sf-cols p{color:var(--g,#6FE3DC);opacity:.85}
-html.fondo-dark body.hm .sf-cols a{text-decoration-color:var(--g,#6FE3DC)}
-html.fondo-dark body.hm .sf-bot{color:rgba(241,245,242,.58);border-image:linear-gradient(90deg,transparent,rgba(241,245,242,.18) 20%,rgba(241,245,242,.32) 50%,rgba(241,245,242,.18) 80%,transparent) 1}
-html.fondo-dark body.hm .sf .sf-big{background-image:linear-gradient(100deg,#6F777E 0%,#AEB4BA 30%,#F4F6F7 48%,#9CA3A9 62%,#6F777E 100%)}
+/* Footer blanco con texto negro y degradado del azul verdoso del fondo (dic 23) */
+html.fondo-dark body.hm .sf{color:#0F1513;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+html.fondo-dark body.hm .sf .sf-tag,html.fondo-dark body.hm .sf-cols a,html.fondo-dark body.hm .sf-btn{color:#0F1513}
+html.fondo-dark body.hm .sf .sf-sub{color:rgba(15,21,19,.7)}
+html.fondo-dark body.hm .sf-cols p{color:#2A7A72}
+html.fondo-dark body.hm .sf-cols a{text-decoration-color:#2A7A72}
+html.fondo-dark body.hm .sf-bot{color:rgba(15,21,19,.68);border-image:linear-gradient(90deg,transparent,rgba(15,21,19,.2) 20%,rgba(15,21,19,.35) 50%,rgba(15,21,19,.2) 80%,transparent) 1}
+html.fondo-dark body.hm .sf .sf-big{background-image:linear-gradient(100deg,#0F1513 0%,#1C3A35 35%,#2E8C84 55%,#1C3A35 75%,#0F1513 100%)}
