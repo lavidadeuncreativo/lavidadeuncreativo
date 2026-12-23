@@ -360,8 +360,17 @@ function needsGL() {
   return S.look !== 'natural' || S.exp || S.con || S.sat || S.temp || S.sharp > 0 || S.prof !== '709' || S.split;
 }
 let glFail = false;
+/* Sin WebGL2: una versión simple de los looks con filtros del navegador */
+function cssLook() {
+  const lk = isCube() ? {} : lookOf(S.look).p, m = S.look === 'natural' ? 0 : S.lookMix / 100;
+  const br = 2 ** (S.exp / 100) * 2 ** ((lk.exp || 0) * m) * (1 + (lk.fade || 0) * m * .08);
+  const ct = (1 + S.con / 100 * .6) * (1 + (lk.con || 0) * m) * (1 - (lk.fade || 0) * m * .3);
+  const st = (1 + S.sat / 100) * (1 + (lk.sat || 0) * m) * (1 - (lk.bw || 0) * m);
+  const tp = S.temp / 100 + (lk.temp || 0) * m;
+  return `brightness(${br.toFixed(3)}) contrast(${ct.toFixed(3)}) saturate(${Math.max(0, st).toFixed(3)})${tp > 0 ? ` sepia(${(tp * .35).toFixed(3)})` : tp < 0 ? ` hue-rotate(${(tp * 14).toFixed(1)}deg)` : ''}`;
+}
 function glFrame(src, w, h) {
-  if (!glInit()) { if (!glFail) { glFail = true; toast('Tu navegador no soporta looks en vivo (WebGL2)', 3000); } return null; }
+  if (!glInit()) { if (!glFail) { glFail = true; toast('Tu navegador no tiene WebGL2: uso una versión simple de los looks, sin LUT ni nitidez', 3800); } return null; }
   const gl = GL.gl;
   const sc = Math.min(1, 1920 / w); const W = Math.round(w * sc), H = Math.round(h * sc);
   if (GL.w !== W || GL.h !== H) { GL.cv.width = W; GL.cv.height = H; GL.w = W; GL.h = H; gl.viewport(0, 0, W, H); }
@@ -490,13 +499,15 @@ function camSource() {
   if (!camStream || !vidOk(camV)) return null;
   const w = camV.videoWidth, h = camV.videoHeight;
   if (needsGL() && !glFail) { const c = glFrame(camV, w, h); if (c) return { el: c, w, h }; }
-  return { el: camV, w, h };
+  return { el: camV, w, h, filter: needsGL() ? cssLook() : '' };
 }
-function cover(g, src, sw, sh, x, y, w, h, cx = .5, cy = .5) {
+function cover(g, src, sw, sh, x, y, w, h, cx = .5, cy = .5, filter = '') {
   const r = w / h; let cw = sw, ch = sw / r; if (ch > sh) { ch = sh; cw = sh * r; }
   const sx = clamp(cx * sw - cw / 2, 0, sw - cw), sy = clamp(cy * sh - ch / 2, 0, sh - ch);
   const k = src.width && src.width !== sw ? src.width / sw : 1;
+  if (filter) g.filter = filter;
   try { g.drawImage(src, sx * k, sy * k, cw * k, ch * k, x, y, w, h); } catch (e) { /* cuadro omitido */ }
+  if (filter) g.filter = 'none';
 }
 function contain(g, src, sw, sh, x, y, w, h) {
   const s = Math.min(w / sw, h / sh), dw = sw * s, dh = sh * s;
@@ -523,7 +534,7 @@ function composite() {
   const lay = S.layout;
   if (cam) followFace(cam);
   if (lay === 'cam' || (!scr && lay !== 'screen')) {
-    if (cam) cover(g, cam.el, cam.w, cam.h, 0, 0, W, H, CROP.cx, CROP.cy); else slate(g, W, H, camStream ? 'Esperando imagen…' : 'Sin cámara');
+    if (cam) cover(g, cam.el, cam.w, cam.h, 0, 0, W, H, CROP.cx, CROP.cy, cam.filter); else slate(g, W, H, camStream ? 'Esperando imagen…' : 'Sin cámara');
     return;
   }
   if (lay === 'screen' || !cam) {
@@ -533,8 +544,8 @@ function composite() {
   }
   if (lay === 'split') {
     g.fillStyle = '#0b0c0e'; g.fillRect(0, 0, W, H);
-    if (W > H) { const half = Math.round(W / 2); contain(g, scr.el, scr.w, scr.h, half, 0, W - half, H); cover(g, cam.el, cam.w, cam.h, 0, 0, half, H, CROP.cx, CROP.cy); }
-    else { const half = Math.round(H / 2); cover(g, scr.el, scr.w, scr.h, 0, 0, W, half); cover(g, cam.el, cam.w, cam.h, 0, half, W, H - half, CROP.cx, CROP.cy); }
+    if (W > H) { const half = Math.round(W / 2); contain(g, scr.el, scr.w, scr.h, half, 0, W - half, H); cover(g, cam.el, cam.w, cam.h, 0, 0, half, H, CROP.cx, CROP.cy, cam.filter); }
+    else { const half = Math.round(H / 2); cover(g, scr.el, scr.w, scr.h, 0, 0, W, half); cover(g, cam.el, cam.w, cam.h, 0, half, W, H - half, CROP.cx, CROP.cy, cam.filter); }
     return;
   }
   // Burbuja
@@ -545,7 +556,7 @@ function composite() {
   const x = S.corner[1] === 'l' ? m : W - m - bw, y = S.corner[0] === 't' ? m : H - m - bh;
   g.save();
   if (S.pipRound) { g.beginPath(); g.arc(x + bw / 2, y + bh / 2, bw / 2, 0, 7); } else roundRect(g, x, y, bw, bh, Math.round(bw * .06));
-  g.clip(); cover(g, cam.el, cam.w, cam.h, x, y, bw, bh, CROP.cx, CROP.cy); g.restore();
+  g.clip(); cover(g, cam.el, cam.w, cam.h, x, y, bw, bh, CROP.cx, CROP.cy, cam.filter); g.restore();
   g.lineWidth = Math.max(2, base * .004); g.strokeStyle = 'rgba(255,255,255,.85)';
   if (S.pipRound) { g.beginPath(); g.arc(x + bw / 2, y + bh / 2, bw / 2, 0, 7); g.stroke(); } else { roundRect(g, x, y, bw, bh, Math.round(bw * .06)); g.stroke(); }
 }

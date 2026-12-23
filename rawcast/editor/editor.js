@@ -12,6 +12,7 @@ let toastT; function toast(t, ms = 1800) { const e = $('#toast'); e.textContent 
 
 /* ================= Proyecto ================= */
 const COLS = ['#F2B33D', '#FF453A', '#3DDC84', '#4DA3FF', '#B07CFF', '#FFFFFF'];
+const COL_NAME = { '#F2B33D': 'Ámbar', '#FF453A': 'Rojo', '#3DDC84': 'Verde', '#4DA3FF': 'Azul', '#B07CFF': 'Morado', '#FFFFFF': 'Blanco' };
 const blank = () => ({ v: 1, name: 'Proyecto sin título', fmt: '169', brand: { handle: '@tuusuario', col: '#F2B33D' }, media: [], vt: [], at: [], st: [], tt: [] });
 let P = blank();
 try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.v === 1) P = { ...blank(), ...d, brand: { ...blank().brand, ...(d.brand || {}) } }; } catch (e) { /* sin almacenamiento */ }
@@ -563,7 +564,7 @@ $('#tList').addEventListener('click', e => { const t = e.target.closest('[data-t
 $$('.tabs button').forEach(b => b.onclick = () => { $$('.tabs button').forEach(x => x.classList.toggle('on', x === b)); $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + b.dataset.tab)); });
 function renderBrand() {
   $('#brandHandle').value = P.brand.handle || '';
-  $('#brandCols').innerHTML = COLS.map(c => `<button type="button" data-col="${c}" style="--c:${c}" class="${P.brand.col === c ? 'on' : ''}" title="${c}"></button>`).join('');
+  $('#brandCols').innerHTML = COLS.map(c => `<button type="button" data-col="${c}" style="--c:${c}" class="${P.brand.col === c ? 'on' : ''}" title="${COL_NAME[c]}" aria-label="${COL_NAME[c]}" aria-pressed="${P.brand.col === c}"></button>`).join('');
 }
 $('#brandHandle').addEventListener('change', e => change(() => { const v = e.target.value.trim(); P.brand.handle = v; P.tt.forEach(c => { if (c.tpl === 'firma') c.text = v; }); }));
 $('#brandCols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (b) change(() => { P.brand.col = b.dataset.col; }); });
