@@ -231,3 +231,6 @@ body.recording .bar .b.rec{background:var(--rec);border-color:var(--rec)}
 .stage{background:linear-gradient(rgba(74,46,44,.22) 1px,transparent 1px) 0 0/100% 64px,linear-gradient(90deg,rgba(74,46,44,.22) 1px,transparent 1px) 0 0/64px 100%,#0E0606}
 .b.rec-solid{background:var(--wine);border-color:var(--wine)}
 .b.rec-solid:hover{background:var(--wine2)}
+body.recording .bar .tc span{color:var(--bink)}
+body.recording .bar .tc{background:#fff;border-color:rgba(255,69,58,.45)}
+body.recording.paused .bar .tc small{color:#B26A00}
