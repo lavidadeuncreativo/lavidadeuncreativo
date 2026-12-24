@@ -11,7 +11,7 @@
   ];
   const pc = $('#prC');
   pc.innerHTML = LINES.map(b => `<div class="h">${b[0]}</div>` + b.slice(1).map(l => `<p>${l}</p>`).join('')).join('') + LINES.slice(0, 1).map(b => `<div class="h">${b[0]}</div>` + b.slice(1).map(l => `<p>${l}</p>`).join('')).join('');
-  const looks = ['Cine', 'Cálido', 'Noche', 'Película', 'Natural'];
+  const looks = ['Cine', 'Cálido', 'Noche', 'Película', 'Natural', 'EVYM'];
   let y = 0, t0 = performance.now(), last = t0, lk = 0, lkT = t0, lvl = .3;
   const tc = $('#tcL'), lv = $('#lvl'), lkL = $('#lkL');
   function frame(t) {

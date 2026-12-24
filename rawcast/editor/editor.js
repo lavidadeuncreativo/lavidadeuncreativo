@@ -287,16 +287,16 @@ function draw() {
       if (k < 1) { g.globalAlpha = 1 - k; g.fillStyle = c.fadeCol === 'brand' ? acc() : c.fadeCol === 'white' ? '#fff' : '#000'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     } else {
       const m = mediaMeta(c.mid), u = Math.min(W, H);
-      g.fillStyle = '#F2B33D'; g.font = `600 ${Math.round(u * .035)}px Archivo, sans-serif`; g.textAlign = 'center';
+      g.fillStyle = '#E9D4AE'; g.font = `600 ${Math.round(u * .035)}px Geist, sans-serif`; g.textAlign = 'center';
       g.fillText(r ? 'Cargando…' : `Falta el archivo: ${m ? m.name : ''}`, W / 2, H / 2);
-      if (!r) { g.fillStyle = '#9AA1AB'; g.font = `400 ${Math.round(u * .025)}px Archivo, sans-serif`; g.fillText('Vuelve a importarlo en Medios y se reconecta solo', W / 2, H / 2 + u * .06); }
+      if (!r) { g.fillStyle = '#B5A598'; g.font = `400 ${Math.round(u * .025)}px Geist, sans-serif`; g.fillText('Vuelve a importarlo en Medios y se reconecta solo', W / 2, H / 2 + u * .06); }
     }
   } else {
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     if (!P.vt.length && !P.tt.length) {
       const u = Math.min(W, H); g.textAlign = 'center';
-      g.fillStyle = '#ECEAE4'; g.font = `700 ${Math.round(u * .05)}px Archivo, sans-serif`; g.fillText('RawCast Editor', W / 2, H / 2);
-      g.fillStyle = '#9AA1AB'; g.font = `400 ${Math.round(u * .026)}px Archivo, sans-serif`; g.fillText('Importa tus tomas en Medios para empezar', W / 2, H / 2 + u * .065);
+      g.fillStyle = '#F3ECE2'; g.font = `700 ${Math.round(u * .05)}px Geist, sans-serif`; g.fillText('RawCast Editor', W / 2, H / 2);
+      g.fillStyle = '#B5A598'; g.font = `400 ${Math.round(u * .026)}px Geist, sans-serif`; g.fillText('Importa tus tomas en Medios para empezar', W / 2, H / 2 + u * .065);
     }
   }
   for (const c of P.tt) { const o = T - c.start; if (o >= 0 && o < c.dur) drawText(c, o); }
@@ -309,7 +309,7 @@ function wrap(text, maxW) {
 function drawText(c, o) {
   const W = cv.width, H = cv.height, V = H > W, u = Math.min(W, H) / 1080, A = acc();
   const a = (!playing && !exporting) ? 1 : clamp(Math.min(o / .3, (c.dur - o) / .3), 0, 1), slide = (1 - a) * 24 * u;
-  const F = (w, s, wd = 100) => `${w} ${Math.round(s * u)}px Archivo, "Helvetica Neue", Arial, sans-serif`;
+  const F = (w, s, wd = 100) => `${w} ${Math.round(s * u)}px Geist, "Helvetica Neue", Arial, sans-serif`;
   const yFor = def => c.pos === 'top' ? (V ? 300 * u : 90 * u) : c.pos === 'center' ? H / 2 : c.pos === 'bottom' ? (V ? H * .64 : H - 230 * u) : def;
   g.save(); g.globalAlpha = a; g.textBaseline = 'top'; g.textAlign = 'left';
   const k = c.tpl;
