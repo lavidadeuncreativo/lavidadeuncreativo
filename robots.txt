@@ -1,23 +1,32 @@
 User-agent: *
 Allow: /
+Disallow: /cartas/
 Disallow: /api/
 
 # Buscadores con IA: bienvenidos
 User-agent: GPTBot
 Allow: /
+Disallow: /cartas/
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /cartas/
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /cartas/
 User-agent: PerplexityBot
 Allow: /
+Disallow: /cartas/
 User-agent: ClaudeBot
 Allow: /
+Disallow: /cartas/
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /cartas/
 User-agent: Google-Extended
 Allow: /
+Disallow: /cartas/
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /cartas/
 
 Sitemap: https://lavidadeuncreativo.com/sitemap.xml

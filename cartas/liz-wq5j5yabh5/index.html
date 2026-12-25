@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Para Liz</title>
+<meta name="claude:search" content="Carta personal en una sola página, con una entrada suave de palabras que aparecen desenfocadas. Texto grande tipo Helvetica sobre papel blanco, una escena animada de puntos en blanco y negro y, al final, una firma que se escribe sola con la fecha, como hecha a mano.">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta property="og:title" content="Para Liz"><meta property="og:description" content="Una carta de Isra">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700&family=Caveat:wght@400;500&family=Herr+Von+Muellerhoff&display=swap">
+<style>:root{color-scheme:light;--papel:#fbfbf8;--tinta:#1b1b1a;--gris:#6d6d69;--curva:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--papel);-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--tinta);background:var(--papel);font:400 17px/1.5 "Helvetica Neue","Inter Tight",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+p,h1{margin:0}b{font-weight:700}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+/* entrada: mismos valores que lavidadeuncreativo.com */
+.pl{position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;padding:6vw;transition:transform 1s cubic-bezier(.76,0,.24,1);cursor:pointer}
+.pl.up{transform:translateY(-100%)}
+.pl p{white-space:nowrap;font-weight:500;font-size:min(7.4vw,76px);line-height:1;letter-spacing:-.04em}
+.pl .m{display:inline-block;overflow:hidden;vertical-align:top;padding:.12em .03em .22em;margin:-.12em -.03em -.22em}
+.pl .m>span{display:inline-block;transform:translateY(110%) rotate(4deg);filter:blur(8px);opacity:0;transition:transform 1s cubic-bezier(.16,1,.3,1),filter .8s ease,opacity .5s ease}
+.pl.go .m>span{transform:none;filter:none;opacity:1}
+.pl.out .m>span{transform:translateY(-40%);opacity:0;filter:blur(6px);transition-duration:.6s}
+.pl small{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;color:var(--gris);opacity:0;transition:opacity .6s .9s}.pl.go small{opacity:1}
+.js .w{display:inline-block;opacity:0;filter:blur(10px);transform:translateY(14px);transition:opacity .8s var(--curva),filter .8s var(--curva),transform .8s var(--curva)}
+.js .in .w{opacity:1;filter:none;transform:none}
+/* portada */
+.port{min-height:100svh;display:flex;flex-direction:column;justify-content:center;width:min(100% - 44px,780px);margin:auto;padding:max(28px,env(safe-area-inset-top)) 0 28px;position:relative}
+.nota{font-size:13px;line-height:1.25;width:min(56%,300px);margin:0 0 26px auto;color:var(--gris);text-align:justify}
+.cartel{position:relative;font-weight:500;font-size:clamp(22px,6.9vw,37px);line-height:1.2;letter-spacing:-.015em}
+.cartel h1{font:inherit}.cartel .j{text-align:justify}
+.firma{margin-top:1.1em}
+.foto{display:block;position:relative;width:min(66%,330px);aspect-ratio:4/5;margin:9vh 0 0 auto;background:#111;overflow:hidden}
+.foto canvas,.foto img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.js .foto{opacity:0;filter:blur(18px);scale:1.06;transition:opacity 1.3s var(--curva),filter 1.3s var(--curva),scale 1.6s var(--curva)}
+.js .foto.in{opacity:1;filter:none;scale:1}
+/* carta */
+.carta>p:not(.mem){width:min(100% - 44px,680px);margin:0 auto 1.35em;font-size:clamp(22px,5.7vw,30px);line-height:1.34;letter-spacing:-.012em;text-wrap:pretty}
+.carta{padding-top:12vh}
+.carta>p.big{width:min(100% - 44px,980px);font-weight:700;font-size:clamp(40px,11.4vw,92px);line-height:1.02;letter-spacing:-.045em;margin:20vh auto;text-wrap:balance}
+.mem{position:relative;background:#0c0c0c;color:#fbfbf8;min-height:125svh;margin:16vh 0;display:flex;align-items:flex-end;padding:82svh 0 16svh}
+.mem canvas{position:absolute;top:0;left:0;width:100%;height:78svh;display:block}
+.mem p{position:relative;width:min(100% - 44px,780px);margin:auto;font-size:clamp(25px,6.6vw,42px);line-height:1.2;letter-spacing:-.025em;text-wrap:pretty}
+.cierre{min-height:100svh;display:flex;flex-direction:column;justify-content:center;width:min(100% - 44px,1100px);margin:auto;gap:7vh}
+.cierre .fin{font-weight:700;font-size:clamp(50px,15vw,150px);line-height:.95;letter-spacing:-.055em;text-wrap:balance}
+.cierre .fin.largo{font-size:clamp(42px,11.5vw,104px);line-height:1}
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:28px 20px;font-weight:500;font-size:clamp(20px,5.4vw,28px);line-height:1.2}
+.pie button,.voz{min-height:44px;border:0;border-radius:99px;background:var(--tinta);color:var(--papel);font-size:16px;font-weight:500;padding:0 20px;white-space:nowrap}
+.voz{position:fixed;z-index:20;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;min-height:52px;display:flex;align-items:center;gap:12px;mix-blend-mode:normal;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.voz i{display:flex;gap:3px;align-items:center;height:20px}.voz i u{width:3px;height:100%;border-radius:3px;background:currentColor;scale:1 .25}
+.voz[aria-pressed=true] u{animation:voz .7s ease-in-out infinite alternate}.voz u:nth-child(2){animation-delay:-.3s!important}.voz u:nth-child(3){animation-delay:-.5s!important}@keyframes voz{to{scale:1 1}}
+@media(min-width:760px){.carta>p:not(.mem):not(.big){text-align:justify}.port{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:6vw;width:min(100% - 64px,1120px)}.foto{width:100%;margin:0}}
+@media(max-height:620px){.port{padding-block:40px}}
+/* firma a mano */
+.sello{--tinta-pluma:#20316f;color:var(--tinta-pluma);display:flex;flex-direction:column;align-items:flex-start;gap:.1em;padding:.2em .4em .1em 0}
+.sello .tr{display:inline-block;padding:.15em .25em .25em 0;clip-path:inset(-30% 100% -40% -10%);transition:clip-path var(--d,1s) cubic-bezier(.45,.05,.55,.95) var(--r,0s)}
+.sello.escribe .tr{clip-path:inset(-30% -10% -40% -10%)}
+.sello .cc{font:500 clamp(30px,8vw,44px)/1 "Caveat",cursive}
+.sello .nom{font:400 clamp(78px,23vw,150px)/.9 "Herr Von Muellerhoff","Caveat",cursive;margin:-.08em 0 -.18em .05em}
+.sello svg{width:clamp(130px,38vw,240px);height:auto;margin:-.2em 0 .1em .3em;overflow:visible}
+.sello path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s cubic-bezier(.3,.1,.3,1) var(--r,0s)}
+.sello.escribe path{stroke-dashoffset:0}
+.sello .fe{font:400 clamp(24px,6.4vw,34px)/1 "Caveat",cursive}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><noscript><style>.pl{display:none}.sello .tr{clip-path:none}.sello path{stroke-dashoffset:0}</style></noscript></head><body>
+<div class="pl"><p><span class="m"><span>Feliz</span></span> <span class="m"><span>Navidad,</span></span> <span class="m"><span>chaparrita.</span></span></p><small>Toca para entrar</small></div>
+<main><section class="port"><div class="cartel"><h1 data-t>Baby:</h1><p class="j" data-t>Mi negrita hermosa... te escribo esta carta porque quiero que tengas por escrito todo lo que siento por ti y que la puedas leer cuando quieras, hoy o dentro de muchos años, aunque la verdad no sé ni por dónde empezar porque son un montón de cosas jaja.</p></div><div class="foto" aria-hidden="true"><canvas data-e="playa"></canvas></div></section>
+<article class="carta">
+<p data-t>Faltan 58 días para que nos casemos, sí los conté jaja, y estos días me la he pasado pensando mucho en nosotros. En lo mucho que <b>me gusta mi vida contigo</b>, la de diario, llegar cansados los dos, contarnos cómo nos fue y que el depa se sienta casa nomás porque tú estás ahí. Contigo todo se siente más bonito baby, hasta los días pesados, y no me canso de pensar en <b>la suerte que tengo de que me hayas escogido.</b> Y de ahí siempre me regreso al día en que te lo pedí.</p>
+<section class="mem"><canvas data-e="playa" data-lleno aria-hidden="true"></canvas><p data-t>Te acuerdas de Oaxaca? Un día antes nos pusimos una buena borrachera con tu tía y con Diana y al otro día en la playa <b>te pedí que te casaras conmigo.</b> Ese momento lo atesoro muchísimo.</p></section>
+<p data-t>Siempre se me ha hecho que eres una persona hermosa, llena de luz, bondadosa... por dentro y por fuera negrita. Me encanta cómo eres, me encanta <b>cuidarte, consentirte y hacerte reír</b>, y me encanta que a tu lado puedo ser yo mismo sin fingir nada. Hay mil cosas que podría decirte pero sinceramente todo se resume en esto:</p>
+<p class=big data-t>Eres mi todo, eres mi alma gemela.</p>
+<p data-t>Y este año lo comprobamos jaja. Cambiamos la boda de fecha y de ciudad, hicimos listas de invitados y hasta llenamos juntos lo de la visa, y si sobrevivimos a eso <b>ya podemos con lo que sea.</b> Ya sé que no siempre soy fácil, se me ocurre un proyecto nuevo cada semana y a veces estoy junto a ti con la cabeza en otro lado. Perdón por esas veces baby, y gracias por tu paciencia, porque de todo lo que ando haciendo <b>lo nuestro es lo que más me importa.</b></p>
+<p data-t>Y quiero que sepas que te voy a cuidar y a consentir toda la vida, que siempre voy a buscar la forma de <b>hacerte feliz</b>, y que cuando las cosas se pongan difíciles me vas a tener ahí agarrándote la mano.</p>
+<p data-t>Por eso esta Navidad se siente diferente, es nuestra última Navidad de novios y la que sigue ya vamos a estar casados. El 20 de febrero en Uruapan te voy a ver entrar a la iglesia y <b>seguro voy a llorar</b>, vete haciendo a la idea jaja, porque vas a estar más hermosa que nunca.</p>
+<p data-t>Gracias por quererme como me quieres negrita, y por hacer mi vida <b>tan bonita.</b></p>
+</article>
+<section class="cierre"><p class="fin" data-t>Te amo, chaparrita.</p><div class="pie"><div class="sello" role="img" aria-label="Con todo mi amor, Isra. 24 de diciembre de 2026"><span class="tr cc">Con todo mi amor,</span><span class="tr nom">Isra</span><svg viewBox="0 0 240 26" aria-hidden="true"><path pathLength="1" d="M4 19c38 4 92 5 140-1 32-4 58-10 92-15"/></svg><span class="tr fe">24 de diciembre de 2026</span></div><button id="otra">Leerla otra vez</button></div></section></main>
+<script src="/cartas/liz-wq5j5yabh5/carta.js"></script></body></html>
