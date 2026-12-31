@@ -201,3 +201,5 @@ Cómo funciona:
 - Actualizar: `UMA` en `app.js` cada febrero y `PRECIOS` (tarifa y retiro de la araña) cada enero. También el texto de precios de `index.html`.
 - Horarios: `PQ` y `estado()`. Las grúas del mapa son animación; nunca poner ubicaciones reales de policías.
 - `/zona-trampa#sos` abre directo la guía de emergencia. Nada de lo que escribe la persona sale de su navegador.
+- Sin internet: `zona-trampa-sw.js` (en la raíz). Al cambiar `app.js` o `app.css`, sube el número `?v=` en `index.html` y en ese archivo, y cambia el nombre `zt-N`.
+- "¿Puedo dejarlo aquí?" usa la lista `SE` (artículo 30). El buscador de calles usa Nominatim, solo al pedirlo.
