@@ -233,7 +233,7 @@ html.fondo-dark .lg-antojo{filter:brightness(0) invert(1)}
 .lg-codedaw .cd-logo{height:22px;width:auto;display:block}
 .hm-tool-cd{display:inline-flex;align-items:center;gap:10px;font:600 clamp(22px,2.2vw,28px)/1 Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:-.03em!important}
 .hm-tool-cd .cd-logo{height:24px;width:auto;display:block;margin:4px 0 2px}
-@media (min-width:980px){.hm-tools-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1180px){.hm-tools-g{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* Fondo predeterminado del inicio: oscuro con bruma verde azulada (fondo.js le pone la clase "azul"). */
 html.fondo-dark.azul body.hm{--bg:#0F1513;--card:#161E1B;--ink:#F1F5F2;--mut:#9DB0AA;--ln:#F1F5F2;--chip:#161E1B;background:#0F1513}

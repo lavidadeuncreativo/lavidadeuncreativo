@@ -194,3 +194,10 @@ Cómo funciona:
 - Variables en Vercel: `NOTION_TOKEN`, `NOTION_DB_ID`, `SESSION_SECRET`, `RESEND_API_KEY`, `CLUB_FROM`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `OWNER_EMAILS`, `CLUB_COBRO_REAL`.
 - Aviso de pagos en Mercado Pago: `https://lavidadeuncreativo.com/api/club/webhook`, eventos "Pagos" y "Planes y suscripciones".
 - Borrador legal: `docs/club-legal-borrador.md`.
+
+## Zona Trampa (/zona-trampa)
+- Mapa de parquímetros de la CDMX por día y hora, precio legal y guía "Me están espantando". Sin puerta de comunidad, porque se usa en una emergencia.
+- Archivos: `zona-trampa/index.html`, `app.css`, `app.js`, `zonas.json` (límites de colonias) y Leaflet local. Tiene su propia regla en `vercel.json` (permite el mapa de OpenStreetMap y la ubicación).
+- Actualizar: `UMA` en `app.js` cada febrero y `PRECIOS` (tarifa y retiro de la araña) cada enero. También el texto de precios de `index.html`.
+- Horarios: `PQ` y `estado()`. Las grúas del mapa son animación; nunca poner ubicaciones reales de policías.
+- `/zona-trampa#sos` abre directo la guía de emergencia. Nada de lo que escribe la persona sale de su navegador.
